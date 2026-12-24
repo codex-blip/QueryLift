@@ -1,0 +1,189 @@
+{
+  "sha256": {
+    "dev": "2731132c477ac6cbba881464c274f6131c3eb0e3ed35a6415f0ffc98f7026604"
+  },
+  "plan_sha256": "9f9da7973bfaecea554c9d6f9715810c3d12b53255fe6cded67f8eb3ec58ce92",
+  "split": {
+    "examples": 1034,
+    "databases": 20,
+    "distinct_sql": 564,
+    "hardness_percent": {
+      "easy": 24.0,
+      "medium": 43.1,
+      "hard": 16.8,
+      "extra": 16.1
+    },
+    "gold_empty": 49,
+    "order_ambiguous": 72
+  },
+  "examples_per_database": {
+    "world_1": 120,
+    "car_1": 92,
+    "cre_Doc_Template_Mgt": 84,
+    "dog_kennels": 82,
+    "flight_2": 80,
+    "student_transcripts_tracking": 78,
+    "wta_1": 62,
+    "tvshow": 62,
+    "network_1": 56,
+    "concert_singer": 45,
+    "pets_1": 42,
+    "poker_player": 40,
+    "orchestra": 40,
+    "employee_hire_evaluation": 38,
+    "course_teach": 30,
+    "singer": 30,
+    "museum_visit": 18,
+    "battle_death": 16,
+    "voter_1": 15,
+    "real_estate_properties": 4
+  },
+  "related_databases": {
+    "cre_Doc_Template_Mgt": [
+      "cre_Doc_Control_Systems",
+      "cre_Doc_Tracking_DB",
+      "cre_Docs_and_Epenses"
+    ],
+    "pets_1": [
+      "activity_1",
+      "allergy_1",
+      "club_1",
+      "college_3",
+      "dorm_1",
+      "game_1",
+      "restaurant_1",
+      "voter_2"
+    ],
+    "poker_player": [
+      "body_builder",
+      "candidate_poll",
+      "entrepreneur",
+      "gymnast",
+      "perpetrator"
+    ],
+    "student_transcripts_tracking": [
+      "behavior_monitoring",
+      "cre_Drama_Workshop_Groups",
+      "customer_complaints",
+      "customer_deliveries",
+      "customers_and_addresses",
+      "customers_and_invoices",
+      "customers_and_products_contacts",
+      "customers_campaigns_ecommerce",
+      "customers_card_transactions",
+      "department_store",
+      "driving_school",
+      "e_government",
+      "e_learning",
+      "solvency_ii",
+      "student_assessment",
+      "tracking_orders",
+      "tracking_software_problems"
+    ],
+    "world_1": [
+      "flight_4",
+      "flight_company"
+    ]
+  },
+  "related_databases_in_train": [
+    "cre_Doc_Template_Mgt",
+    "pets_1",
+    "poker_player",
+    "student_transcripts_tracking",
+    "world_1"
+  ],
+  "links": [
+    [
+      "activity_1",
+      "pets_1",
+      "similar table"
+    ],
+    [
+      "allergy_1",
+      "pets_1",
+      "similar table"
+    ],
+    [
+      "behavior_monitoring",
+      "student_transcripts_tracking",
+      "similar table"
+    ],
+    [
+      "body_builder",
+      "poker_player",
+      "similar table"
+    ],
+    [
+      "club_1",
+      "pets_1",
+      "similar table"
+    ],
+    [
+      "college_3",
+      "pets_1",
+      "similar table"
+    ],
+    [
+      "cre_Doc_Template_Mgt",
+      "cre_Docs_and_Epenses",
+      "similar table"
+    ],
+    [
+      "customer_deliveries",
+      "student_transcripts_tracking",
+      "similar table"
+    ],
+    [
+      "customers_and_addresses",
+      "student_transcripts_tracking",
+      "similar table"
+    ],
+    [
+      "customers_and_products_contacts",
+      "student_transcripts_tracking",
+      "similar table"
+    ],
+    [
+      "dorm_1",
+      "pets_1",
+      "similar table"
+    ],
+    [
+      "driving_school",
+      "student_transcripts_tracking",
+      "similar table"
+    ],
+    [
+      "e_learning",
+      "student_transcripts_tracking",
+      "similar table"
+    ],
+    [
+      "flight_4",
+      "world_1",
+      "122 shared values in airports.country and country.Name"
+    ],
+    [
+      "game_1",
+      "pets_1",
+      "similar table"
+    ],
+    [
+      "pets_1",
+      "restaurant_1",
+      "similar table"
+    ],
+    [
+      "pets_1",
+      "voter_2",
+      "similar table"
+    ],
+    [
+      "student_assessment",
+      "student_transcripts_tracking",
+      "similar table"
+    ]
+  ],
+  "questions_also_in_train": 5,
+  "dropped_broken_gold": []
+}

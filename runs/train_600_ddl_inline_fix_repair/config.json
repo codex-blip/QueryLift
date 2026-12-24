@@ -1,0 +1,14 @@
+{
+  "split": "train",
+  "sample": 600,
+  "format": "ddl_inline",
+  "tables": null,
+  "base": "train_600_ddl_inline",
+  "feedback": "none",
+  "trigger": "invalid",
+  "rounds": 0,
+  "repair": true,
+  "attempt_timeout_s": 5.0,
+  "max_batch_tokens": 16000,
+  "max_batch_size": 32
+}

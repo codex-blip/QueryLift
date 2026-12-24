@@ -1,0 +1,14 @@
+{
+  "split": "val",
+  "sample": null,
+  "voters": [
+    "val_ddl_inline",
+    "val_rag_none_0_tables5",
+    "val_rag_none_0_tables3",
+    "val_rag_random_3",
+    "val_rag_embed_masked_3"
+  ],
+  "repair": true,
+  "pick": "vote_found",
+  "attempt_timeout_s": 5.0
+}

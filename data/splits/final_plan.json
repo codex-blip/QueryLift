@@ -1,0 +1,37 @@
+{
+  "written": "2026-12-24, before the Spider dev set was extracted or read",
+  "split": "dev, all questions whose gold query runs",
+  "models": {
+    "original": "Qwen/Qwen2.5-Coder-1.5B-Instruct, revision 2e1fd397ee46e1388853d2af2c993145b0f1098a",
+    "fine-tuned": "the same with adapters/r16_all/step_11936, sha256 40f72ecb1b6fe044c8cbef0ccc92d6c50c84bfc85450e2160a97d73f4c28a48b"
+  },
+  "methods": {
+    "one": "one greedy answer, prompt ddl_inline, all tables",
+    "tables5": "one answer, only the 5 best tables, search hybrid_values",
+    "random3": "one answer, 3 random train examples (control)",
+    "similar3": "one answer, 3 similar train examples, search embed_masked",
+    "retry": "alias rule, then at most 3 retries with hint",
+    "first_9": "alias rule, the first of the 9 voters that finds something",
+    "vote_9": "alias rule, majority of the 9 voters",
+    "votefound_9": "alias rule, majority of the 9 voters, empty results only if nothing else is found",
+    "votefound_5": "the same with the first 5 voters (5 different prompts)"
+  },
+  "variants": "every method with both models: 18 variants, each run once by scripts/final_test.py",
+  "voters_in_order": ["one", "tables5", "one answer with the 3 best tables", "random3", "similar3", "samples at temperature 0.5 with seeds 1, 2, 3, 4"],
+  "settings": "batches of at most 32 prompts and 16000 tokens, 300 new tokens, bfloat16; 5 s limit for a query during a method, 30 s when it is scored",
+  "main_question": "fine-tuned + first_9 against original + one",
+  "main_ablation": "original + one, original + first_9, fine-tuned + one, fine-tuned + first_9",
+  "why_first_9": "The highest accuracy wins, unless a cheaper method is within 1 point. In step 4 train questions decided and val confirmed. For the fine-tuned model val decided, because the train questions are its training data. The best score on val was votefound_5 with 83.3, first_9 had 82.8.",
+  "chosen_on_val": "rank, save point and method, so the val scores are probably slightly too optimistic",
+  "main_metric": "execution accuracy by our evaluator, 95% intervals from the paired bootstrap over databases (stats.py)",
+  "also_reported": [
+    "invalid SQL and answers per question",
+    "accuracy without empty and without ambiguous gold results, and by difficulty",
+    "the rules of the official Spider script, with and without its removal of DISTINCT (official_score.py)",
+    "database not given: search hybrid_values among 160 databases, for original + one and fine-tuned + one",
+    "accuracy without dev databases that are related to a train database"
+  ],
+  "not_run": "test-suite accuracy (needs another large download), time per question (measured on val in step 5)",
+  "examples": "train examples from databases related to the question's database are not shown, as on val",
+  "after_the_results": "Nothing is tuned. A crashed run is repeated with the same settings. If a bug is found later, it is fixed and both results are published."
+}

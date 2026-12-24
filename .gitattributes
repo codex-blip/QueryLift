@@ -1,0 +1,2 @@
+# Keep every byte as it is. The final test checks the hash of its plan, and other line endings would change it.
+* -text

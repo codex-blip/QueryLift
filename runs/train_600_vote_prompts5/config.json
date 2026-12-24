@@ -1,0 +1,13 @@
+{
+  "split": "train",
+  "sample": 600,
+  "voters": [
+    "train_600_ddl_inline",
+    "train_600_rag_none_0_tables5",
+    "train_600_rag_none_0_tables3",
+    "train_600_rag_random_3",
+    "train_600_rag_embed_masked_3"
+  ],
+  "repair": false,
+  "attempt_timeout_s": 5.0
+}

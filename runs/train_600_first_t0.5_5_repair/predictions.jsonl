@@ -1,0 +1,600 @@
+{"id": "train_spider-03508", "pred_sql": "SELECT employee_id, job_id FROM employees WHERE salary < (SELECT MIN(salary) FROM employees WHERE job_id = 'MK_MAN')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03897", "pred_sql": "SELECT SUM(Amount_Claimed) FROM Claims", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00467", "pred_sql": "SELECT DISTINCT city_code FROM Student", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02429", "pred_sql": "SELECT Name FROM people WHERE Sex = 'F' ORDER BY Name", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04845", "pred_sql": "SELECT T1.resident_id, T1.other_details, COUNT(T2.service_id) FROM Residents AS T1 INNER JOIN Residents_Services AS T2 ON T1.resident_id = T2.resident_id GROUP BY T1.resident_id ORDER BY COUNT(T2.service_id) DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04637", "pred_sql": "SELECT count(*) FROM course WHERE credits  >  2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03769", "pred_sql": "SELECT count(*) FROM Courses", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02836", "pred_sql": "SELECT COUNT(*) FROM Restaurant_Type WHERE ResTypeName = 'Sandwich'", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-04561", "pred_sql": "SELECT T1.name, T1.name FROM buildings AS T1 JOIN Office_locations AS T2 ON T1.id = T2.building_id", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03286", "pred_sql": "SELECT T2.crs_credit, T2.crs_description FROM student AS T1 INNER JOIN enroll AS T2 ON T1.stu_num = T2.stu_num WHERE T1.stu_lname = 'Smithson'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-05676", "pred_sql": "SELECT T1.fname FROM Student AS T1 INNER JOIN Lives_in AS T2 ON T1.StuID = T2.stuid INNER JOIN Dorm AS T3 ON T2.dormid = T3.dormid WHERE T1.city_code = 'PHL' AND T1.age BETWEEN 20 AND 25", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02010", "pred_sql": "SELECT T1.Main_Industry, COUNT(T2.Company_ID) AS Total_Companies\nFROM company AS T1\nJOIN station_company AS T2 ON T1.Company_ID = T2.Company_ID\nGROUP BY T1.Main_Industry\nORDER BY SUM(T1.Market_Value) DESC\nLIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04791", "pred_sql": "SELECT T1.customer_id, T1.customer_name FROM Customers AS T1 INNER JOIN Customer_Addresses AS T2 ON T1.customer_id = T2.customer_id WHERE T1.payment_method_code != 'Credit Card' AND T1.customer_address LIKE '%WY%'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01316", "pred_sql": "SELECT DISTINCT LOCATION FROM performance WHERE Attendance > 2000 INTERSECT SELECT DISTINCT LOCATION FROM performance WHERE Attendance < 1000", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-02616", "pred_sql": "SELECT bedType, roomName FROM Rooms WHERE decor = 'traditional'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01320", "pred_sql": "SELECT m.Name, p.Date\nFROM member m\nJOIN member_attendance ma ON m.Member_ID = ma.Member_ID\nJOIN performance p ON ma.Performance_ID = p.Performance_ID\nORDER BY p.Attendance DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00912", "pred_sql": "SELECT T1.policy_type_code FROM Available_Policies AS T1 INNER JOIN Customers_Policies AS T2 ON T1.policy_id = T2.policy_id INNER JOIN Customers AS T3 ON T2.customer_id = T3.customer_id WHERE T3.customer_name = 'Dayana Robel'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06046", "pred_sql": "SELECT GName FROM Video_Games WHERE GameID IN (SELECT GameID FROM Plays_Games WHERE Hours_Played >= 1000)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02360", "pred_sql": "SELECT T1.Campus FROM campuses AS T1 INNER JOIN faculty AS T2 ON T1.Id = T2.Campus WHERE T2.Year = 2002 AND T2.Faculty > (SELECT MAX(Faculty) FROM faculty WHERE County = 'Orange')", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-05063", "pred_sql": "SELECT count(DISTINCT Software_Platform) FROM device", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06805", "pred_sql": "SELECT name, city, country, elevation FROM airports WHERE city = 'New York'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05827", "pred_sql": "SELECT T1.College, COUNT(T1.Author) FROM submission AS T1 INNER JOIN acceptance AS T2 ON T1.Submission_ID = T2.Submission_ID GROUP BY T1.College", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01379", "pred_sql": "SELECT dept_name, building FROM department ORDER BY budget DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02892", "pred_sql": "SELECT T1.title FROM Papers AS T1 INNER JOIN Authorship AS T2 ON T1.paperID = T2.paperID INNER JOIN Authors AS T3 ON T2.authID = T3.authID WHERE T3.fname = 'Stephanie' AND T3.lname = 'Weirich'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00945", "pred_sql": "SELECT name, Trade_Name FROM medicine WHERE FDA_approved = 'Yes'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00740", "pred_sql": "SELECT card_type_code, COUNT(*) FROM Customers_Cards GROUP BY card_type_code", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06632", "pred_sql": "SELECT date_joined_staff FROM Staff WHERE first_name = 'Janessa' AND last_name = 'Sawayn'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03056", "pred_sql": "SELECT acc_type, AVG(acc_bal) FROM customer WHERE credit_score < 50 GROUP BY acc_type", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04465", "pred_sql": "SELECT DISTINCT T1.friend FROM PersonFriend AS T1 INNER JOIN Person AS T2 ON T1.friend = T2.name WHERE T2.age < (SELECT AVG(age) FROM Person)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05366", "pred_sql": "SELECT COUNT(T1.problem_id) AS number_of_problems, T2.product_name FROM Problems AS T1 INNER JOIN Product AS T2 ON T1.product_id = T2.product_id GROUP BY T2.product_name ORDER BY number_of_problems DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00960", "pred_sql": "SELECT COUNT(*) FROM medicine WHERE FDA_approved = 'No'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03251", "pred_sql": "SELECT COUNT(DISTINCT T2.STU_NUM) FROM CLASS AS T1 INNER JOIN ENROLL AS T2 ON T1.CLASS_CODE = T2.CLASS_CODE INNER JOIN PROFESSOR AS T3 ON T1.PROF_NUM = T3.EMP_NUM INNER JOIN DEPARTMENT AS T4 ON T3.DEPT_CODE = T4.DEPT_CODE WHERE T4.DEPT_NAME = 'ACCT'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-04008", "pred_sql": "SELECT Name FROM ship ORDER BY Tonnage DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02942", "pred_sql": "SELECT country_id FROM city GROUP BY country_id HAVING count(*)  >=  3", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05985", "pred_sql": "SELECT GType FROM Video_Games GROUP BY GType ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06275", "pred_sql": "SELECT T1.City FROM city AS T1 JOIN hosting_city AS T2 ON T1.City_ID = T2.Host_City GROUP BY T1.City_ID ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01881", "pred_sql": "SELECT COUNT(DISTINCT Team) FROM Elimination", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05227", "pred_sql": "SELECT DISTINCT T2.Type FROM Songs AS T1 INNER JOIN Vocals AS T2 ON T1.SongId = T2.SongId WHERE T1.Title = 'Demon Kitty Rag'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-04564", "pred_sql": "SELECT T1.name FROM buildings AS T1 JOIN Office_locations AS T2 ON T1.id = T2.building_id GROUP BY T1.name HAVING COUNT(T2.company_id) > 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04146", "pred_sql": "SELECT Title FROM film WHERE Film_ID NOT IN (SELECT Film_ID FROM film_market_estimation)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04971", "pred_sql": "SELECT pName FROM Player WHERE HS BETWEEN 500 AND 1500", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02441", "pred_sql": "SELECT director FROM Movie WHERE title = 'Avatar'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00646", "pred_sql": "SELECT T1.name FROM tracks AS T1 INNER JOIN playlist_tracks AS T2 ON T1.id = T2.track_id INNER JOIN playlists AS T3 ON T2.playlist_id = T3.id WHERE T3.name = 'Movies' INTERSECT SELECT T1.name FROM tracks AS T1 INNER JOIN playlist_tracks AS T2 ON T1.id = T2.track_id INNER JOIN playlists AS T3 ON T2.playlist_id = T3.id WHERE T3.name = 'Music'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-05195", "pred_sql": "SELECT Label FROM Albums GROUP BY Label ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-00115", "pred_sql": "SELECT start_station_name, end_station_name FROM trip ORDER BY id ASC LIMIT 3", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00900", "pred_sql": "SELECT policy_type_code FROM Available_Policies WHERE policy_type_code IN (SELECT policy_type_code FROM Customers_Policies GROUP BY policy_type_code HAVING count(*)  >  4)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06924", "pred_sql": "SELECT T1.order_id FROM Orders AS T1 INNER JOIN Shipments AS T2 ON T1.order_id = T2.order_id ORDER BY T2.shipment_date DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03620", "pred_sql": "SELECT artist_name FROM song WHERE languages = 'bangla' GROUP BY artist_name ORDER BY count(*) DESC LIMIT 3", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06847", "pred_sql": "SELECT country, COUNT(*) FROM airports GROUP BY country ORDER BY COUNT(*) DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06502", "pred_sql": "SELECT T1.SSN, T1.Name FROM Scientists AS T1 INNER JOIN AssignedTo AS T2 ON T1.SSN = T2.Scientist INNER JOIN Projects AS T3 ON T2.Project = T3.Code ORDER BY T3.Hours DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06103", "pred_sql": "SELECT channel_code, contact_number FROM Customer_Contact_Channels WHERE active_to_date = (SELECT MAX(active_to_date) FROM Customer_Contact_Channels)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00009", "pred_sql": "SELECT T1.name, T1.Num_Employees FROM department AS T1 INNER JOIN management AS T2 ON T1.Department_ID = T2.department_ID WHERE T2.temporary_acting = 'Yes'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05993", "pred_sql": "SELECT Fname FROM STUDENT WHERE Major = 600", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04700", "pred_sql": "SELECT AVG(T3.gradepoint) FROM Student AS T1 INNER JOIN Enrolled_in AS T2 ON T1.StuID = T2.StuID INNER JOIN Gradeconversion AS T3 ON T2.Grade = T3.lettergrade WHERE T1.Lname = 'Smith'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03081", "pred_sql": "SELECT SUM(amount) FROM loan WHERE branch_ID IN (SELECT branch_ID FROM bank WHERE state = 'New York')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02306", "pred_sql": "SELECT AVG(Injured) FROM perpetrator", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03016", "pred_sql": "SELECT city, state FROM bank WHERE bname = 'morningside'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06793", "pred_sql": "SELECT activity_name FROM Activity WHERE actid = (SELECT actid FROM Participates_in GROUP BY actid ORDER BY count(*) DESC LIMIT 1)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00651", "pred_sql": "SELECT Name, Age FROM editor", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01771", "pred_sql": "SELECT T2.Hometown FROM gymnast AS T1 INNER JOIN people AS T2 ON T1.Gymnast_ID = T2.People_ID WHERE T2.Age > 23 AND T2.Age < 20", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-05430", "pred_sql": "SELECT T1.Name, T1.Hometown FROM member AS T1 INNER JOIN membership_register_branch AS T2 ON T1.Member_ID = T2.Member_ID WHERE T2.Register_Year = '2016'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02037", "pred_sql": "SELECT T1.Location, T1.Representative_Name FROM gas_station AS T1 INNER JOIN station_company AS T2 ON T1.Station_ID = T2.Station_ID WHERE T2.Company_ID IN (SELECT Company_ID FROM company ORDER BY Assets_billion DESC LIMIT 3)", "gen_ms": null, "winner": 2, "asked": 5}
+{"id": "train_spider-02262", "pred_sql": "SELECT Starting_Year FROM technician WHERE Team IN ('CLE', 'CWS')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01343", "pred_sql": "SELECT T1.title FROM course AS T1 JOIN prereq AS T2 ON T1.course_id = T2.course_id GROUP BY T1.course_id HAVING count(*) = 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05149", "pred_sql": "SELECT count(DISTINCT currency_code) FROM Drama_Workshop_Groups", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04189", "pred_sql": "SELECT count(*) FROM roles", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00883", "pred_sql": "SELECT BirthDate FROM Employee WHERE City = 'Edmonton'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00795", "pred_sql": "SELECT Address FROM member WHERE Age < 30 INTERSECT SELECT Address FROM member WHERE Age > 40", "gen_ms": null, "winner": 3, "asked": 4}
+{"id": "train_spider-02973", "pred_sql": "SELECT title FROM film WHERE rating = 'R'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04818", "pred_sql": "SELECT T1.Aircraft, T1.Description FROM aircraft AS T1 INNER JOIN airport_aircraft AS T2 ON T1.Aircraft_ID = T2.Aircraft_ID INNER JOIN airport AS T3 ON T2.Airport_ID = T3.Airport_ID WHERE T3.Total_Passengers > 10000000", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04665", "pred_sql": "SELECT T1.Lname FROM Student AS T1 INNER JOIN Faculty AS T2 ON T1.Advisor = T2.FacID WHERE T1.Sex = 'F' ORDER BY T1.Age DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01029", "pred_sql": "SELECT T1.Hardware_Model_name, T1.Company_name FROM phone AS T1 INNER JOIN chip_model AS T2 ON T1.chip_model = T2.Model_name WHERE T1.Date LIKE 'Approved%' AND (T2.Launch_year = 2002 OR T2.RAM_MiB > 32)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02821", "pred_sql": "SELECT Address FROM Restaurant WHERE ResName = 'Subway'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05216", "pred_sql": "SELECT DISTINCT T1.Instrument FROM Instruments AS T1 INNER JOIN Band AS T2 ON T1.BandmateId = T2.Id WHERE T2.Lastname = 'Heilo'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-02736", "pred_sql": "SELECT County_name, Population FROM county", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06817", "pred_sql": "SELECT name FROM airports WHERE elevation BETWEEN -50 AND 50", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01198", "pred_sql": "SELECT DISTINCT building_description FROM Apartment_Buildings", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05185", "pred_sql": "SELECT COUNT(DISTINCT Bandmate) FROM Performance WHERE SongId = (SELECT SongId FROM Songs WHERE Title = 'Flash')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03077", "pred_sql": "SELECT b.bname, b.city FROM bank b JOIN loan l ON b.branch_id = l.branch_id WHERE l.loan_type = 'Business'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05127", "pred_sql": "SELECT T1.Service_Type_Description FROM Ref_Service_Types AS T1 INNER JOIN Services AS T2 ON T1.Service_Type_Code = T2.Service_Type_Code WHERE T2.Product_Price > 100", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01870", "pred_sql": "SELECT Name FROM wrestler WHERE Days_held < 100", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05838", "pred_sql": "SELECT DISTINCT T1.Author FROM submission AS T1 JOIN Acceptance AS T2 ON T1.Submission_ID = T2.Submission_ID GROUP BY T1.Author HAVING COUNT(DISTINCT T2.Workshop_ID) > 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05183", "pred_sql": "SELECT T1.Title FROM Songs AS T1 INNER JOIN Instruments AS T2 ON T1.SongId = T2.SongId INNER JOIN Band AS T3 ON T3.Id = T2.BandmateId WHERE T3.Lastname = \"Heilo\"", "gen_ms": null, "winner": 2, "asked": 5}
+{"id": "train_spider-05710", "pred_sql": "SELECT DISTINCT amenity_name FROM dorm_amenity", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02664", "pred_sql": "SELECT Party_Theme, Location FROM party", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04165", "pred_sql": "SELECT count(*) FROM Ref_document_types", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00886", "pred_sql": "SELECT DISTINCT UnitPrice FROM TRACK", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05781", "pred_sql": "SELECT T1.phone_number FROM Customers AS T1 INNER JOIN Complaints AS T2 ON T1.customer_id = T2.customer_id ORDER BY T2.date_complaint_raised DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03506", "pred_sql": "SELECT e.EMPLOYEE_ID, e.FIRST_NAME, e.LAST_NAME, e.SALARY\nFROM employees e\nJOIN departments d ON e.DEPARTMENT_ID = d.DEPARTMENT_ID\nWHERE e.SALARY > (SELECT AVG(SALARY) FROM employees)\nAND EXISTS (\n  SELECT 1\n  FROM employees e2\n  WHERE e2.DEPARTMENT_ID = d.DEPARTMENT_ID\n  AND e2.FIRST_NAME LIKE '%J%'\n)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02949", "pred_sql": "SELECT title, rental_rate FROM film ORDER BY rental_rate DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05496", "pred_sql": "SELECT DISTINCT T1.LName FROM Student AS T1 INNER JOIN Voting_record AS T2 ON T1.StuID = T2.President_Vote WHERE T1.Advisor != 2192", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02291", "pred_sql": "SELECT Investor FROM entrepreneur GROUP BY Investor HAVING COUNT(*) >= 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02686", "pred_sql": "SELECT Name, Nationality FROM host ORDER BY Age DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01682", "pred_sql": "SELECT Name FROM artist WHERE Artist_ID NOT IN (SELECT Artist_ID FROM exhibition WHERE YEAR = 2004)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01757", "pred_sql": "SELECT AVG(Age) FROM people", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01735", "pred_sql": "SELECT COUNT(*) FROM match_result WHERE Gold = (SELECT MAX(Gold) FROM match_result)", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-00310", "pred_sql": "SELECT catalog_publisher FROM Catalogs WHERE catalog_publisher LIKE \"%Murray%\"", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06000", "pred_sql": "SELECT count(DISTINCT sportname) FROM Sportsinfo", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06408", "pred_sql": "SELECT COUNT(DISTINCT T1.Project_ID) FROM Documents AS T1 INNER JOIN Ref_Document_Types AS T2 ON T1.Document_Type_Code = T2.Document_Type_Code WHERE T2.Document_Type_Code = 'BK'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02438", "pred_sql": "SELECT COUNT(*) FROM Movie WHERE year < 2000", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04560", "pred_sql": "SELECT Stories FROM buildings ORDER BY Stories DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00701", "pred_sql": "SELECT date_valid_from, date_valid_to FROM Customers_cards WHERE card_number = '4560596484842'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00871", "pred_sql": "SELECT T2.LastName FROM Employee AS T1 INNER JOIN SupportRep AS T2 ON T1.EmployeeId = T2.SupportRepId GROUP BY T2.LastName HAVING COUNT(T1.CustomerId) <= 20", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-06589", "pred_sql": "SELECT Grape, Winery, Year FROM WINE WHERE Price > 100 ORDER BY Year", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01242", "pred_sql": "SELECT SUM(room_count) FROM Apartments WHERE building_short_name = 'Columbus Square'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-01401", "pred_sql": "SELECT T2.salary FROM department AS T1 JOIN instructor AS T2 ON T1.dept_name = T2.dept_name WHERE T1.budget > (SELECT AVG(budget) FROM department) ORDER BY T2.salary ASC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00452", "pred_sql": "SELECT COUNT(*) FROM Allergy_Type WHERE AllergyType = 'animal'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00793", "pred_sql": "SELECT T1.Time_of_purchase, T1.Age, T1.Address FROM member AS T1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06757", "pred_sql": "SELECT Rank ,  count(*) FROM Faculty GROUP BY Rank", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05129", "pred_sql": "SELECT T2.Service_Type_Description ,  T1.Service_Type_Code ,  count(*) FROM Services AS T1 JOIN Ref_Service_Types AS T2 ON T1.Service_Type_Code  =  T2.Service_Type_Code GROUP BY T2.Service_Type_Code", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06628", "pred_sql": "SELECT first_name, middle_name, last_name FROM Staff", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03558", "pred_sql": "SELECT DISTINCT T2.country FROM artist AS T1 INNER JOIN song AS T2 ON T1.artist_name = T2.artist_name WHERE T1.gender = 'Female' AND T2.languages = 'bangla'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06806", "pred_sql": "SELECT name, city, country, elevation FROM airports WHERE city = 'New York'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04998", "pred_sql": "SELECT T1.pName, T2.cName FROM Player AS T1 JOIN Tryout AS T2 ON T1.pID = T2.pID WHERE T2.decision = 'yes'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02565", "pred_sql": "SELECT Name FROM county_public_safety WHERE County_ID NOT IN (SELECT County_ID FROM city)", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-04975", "pred_sql": "SELECT cName, enr FROM College WHERE enr > 10000 AND state = 'LA'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02237", "pred_sql": "SELECT Team, Starting_Year FROM technician", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01968", "pred_sql": "SELECT count(DISTINCT product_type_code) FROM products_for_hire", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06595", "pred_sql": "SELECT AVG(Price) FROM wine WHERE Appelation != 'Sonoma County'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05728", "pred_sql": "SELECT city_code, AVG(Age) AS avg_age, COUNT(CASE WHEN Sex = 'M' THEN 1 ELSE NULL END) AS num_male_students\nFROM Student\nGROUP BY city_code", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03887", "pred_sql": "SELECT Policy_Type_Code FROM Customer_Policies GROUP BY Policy_Type_Code ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05645", "pred_sql": "SELECT Builder FROM railway GROUP BY Builder ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02562", "pred_sql": "SELECT LOCATION FROM county_public_safety GROUP BY LOCATION ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04211", "pred_sql": "SELECT Role_Code FROM Employees GROUP BY Role_Code ORDER BY COUNT(*) ASC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04692", "pred_sql": "SELECT DISTINCT T1.fname FROM Student AS T1 INNER JOIN Enrolled_in AS T2 ON T1.StuID = T2.StuID INNER JOIN Gradeconversion AS T3 ON T2.Grade = T3.lettergrade WHERE T3.gradepoint >= 3.8", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06437", "pred_sql": "SELECT T2.Project_Details FROM Documents AS T1 INNER JOIN Projects AS T2 ON T1.Project_ID = T2.Project_ID WHERE T1.Document_Name = 'King Book'", "gen_ms": null, "winner": 3, "asked": 4}
+{"id": "train_spider-06281", "pred_sql": "SELECT T1.Year FROM hosting_city AS T1 INNER JOIN city AS T2 ON T1.Host_City = T2.City_ID WHERE T2.Hanzi = 'Taizhou ( Zhejiang )'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-06765", "pred_sql": "SELECT DISTINCT activity_name FROM Activity", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03280", "pred_sql": "SELECT T2.dept_name, T2.prof_office FROM professor AS T1 INNER JOIN department AS T2 ON T1.dept_code = T2.dept_code WHERE T1.emp_lname = 'Heffington'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-00810", "pred_sql": "SELECT DISTINCT Name FROM Genre", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03008", "pred_sql": "SELECT count(*) FROM customer", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01080", "pred_sql": "SELECT COUNT(DISTINCT Official_native_language) FROM country WHERE Country_id IN (SELECT Country FROM match_season WHERE Position = 'Defender')", "gen_ms": null, "winner": 4, "asked": 5}
+{"id": "train_spider-04641", "pred_sql": "SELECT DISTINCT T1.CID FROM Course AS T1 INNER JOIN Department AS T2 ON T1.DNO = T2.DNO WHERE T1.Days LIKE '%MTW%'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05706", "pred_sql": "SELECT T1.LName FROM Student AS T1 INNER JOIN Lives_in AS T2 ON T1.StuID = T2.stuid WHERE T1.Sex = 'F' AND T2.dormid IN (SELECT dormid FROM Dorm WHERE city_code = 'BAL') OR T1.Sex = 'M' AND T1.Age < 20", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06143", "pred_sql": "SELECT count(*) FROM artist", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03098", "pred_sql": "SELECT max(monthly_rental) ,  min(monthly_rental) FROM student_addresses", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01765", "pred_sql": "SELECT T2.Hometown FROM gymnast AS T1 JOIN people AS T2 ON T1.Gymnast_ID = T2.People_ID GROUP BY T2.Hometown HAVING COUNT(*) >= 2", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-02298", "pred_sql": "SELECT Investor FROM entrepreneur WHERE People_ID IN (SELECT People_ID FROM entrepreneur WHERE Money_Requested > 140000) INTERSECT SELECT Investor FROM entrepreneur WHERE People_ID IN (SELECT People_ID FROM entrepreneur WHERE Money_Requested < 120000)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00132", "pred_sql": "SELECT DISTINCT T1.name FROM station AS T1 INNER JOIN status AS T2 ON T1.id = T2.station_id WHERE T2.bikes_available = 7", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02528", "pred_sql": "SELECT name FROM Reviewer WHERE rID IN (SELECT rID FROM Rating WHERE stars = 3 OR stars = 4)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01095", "pred_sql": "SELECT T1.Player FROM player AS T1 INNER JOIN match_season AS T2 ON T1.Team = T2.Team ORDER BY T2.College ASC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06807", "pred_sql": "SELECT count(*) FROM airlines", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02027", "pred_sql": "SELECT T1.Manager_Name FROM gas_station AS T1 INNER JOIN station_company AS T2 ON T1.Station_ID = T2.Station_ID INNER JOIN company AS T3 ON T2.Company_ID = T3.Company_ID WHERE T3.Company = 'ExxonMobil'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03400", "pred_sql": "SELECT T1.Manufacturer_ID, T1.Num_of_Shops FROM manufacturer AS T1 INNER JOIN furniture_manufacte AS T2 ON T1.Manufacturer_ID = T2.Manufacturer_ID INNER JOIN furniture AS T3 ON T2.Furniture_ID = T3.Furniture_ID ORDER BY T3.Market_Rate DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01572", "pred_sql": "SELECT T1.customer_first_name, T1.customer_id FROM Customers AS T1 JOIN Accounts AS T2 ON T1.customer_id = T2.customer_id GROUP BY T1.customer_id HAVING COUNT(*) >= 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03076", "pred_sql": "SELECT T1.city, T1.bname FROM bank AS T1 JOIN loan AS T2 ON T1.branch_id = T2.branch_id WHERE T2.loan_type = 'Business'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03942", "pred_sql": "SELECT T1.Name, T1.Position FROM Physician AS T1 INNER JOIN Prescribes AS T2 ON T1.EmployeeID = T2.Physician INNER JOIN Medication AS T3 ON T2.Medication = T3.Code WHERE T3.Brand = 'X'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00645", "pred_sql": "SELECT T1.name FROM tracks AS T1 INNER JOIN playlist_tracks AS T2 ON T1.id = T2.track_id INNER JOIN playlists AS T3 ON T2.playlist_id = T3.id WHERE T3.name = 'Movies' INTERSECT SELECT T1.name FROM tracks AS T1 INNER JOIN playlist_tracks AS T2 ON T1.id = T2.track_id INNER JOIN playlists AS T3 ON T2.playlist_id = T3.id WHERE T3.name = 'Music'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-01374", "pred_sql": "SELECT title ,  credits FROM course ORDER BY title ,  credits", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06744", "pred_sql": "SELECT rank ,  sex ,  count(*) FROM Faculty GROUP BY rank ,  sex", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02013", "pred_sql": "SELECT Station_ID, Location, Manager_Name FROM gas_station ORDER BY Open_Year", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00506", "pred_sql": "SELECT StuID FROM Has_Allergy GROUP BY StuID HAVING COUNT(*) > 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05482", "pred_sql": "SELECT T1.fname, T1.lname FROM Student AS T1 INNER JOIN Voting_record AS T2 ON T1.stuid = T2.president_vote WHERE T1.sex = 'F'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06176", "pred_sql": "SELECT Famous_Title FROM artist WHERE Artist_ID IN (SELECT Artist_ID FROM volume WHERE Weeks_on_Top > 2)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05077", "pred_sql": "SELECT Software_Platform, COUNT(*) FROM device GROUP BY Software_Platform", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05829", "pred_sql": "SELECT college FROM submission GROUP BY college ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06604", "pred_sql": "SELECT AVG(Total_Passengers) AS Average_Passengers, MAX(Total_Passengers) AS Maximum_Passengers\nFROM station\nWHERE Location = 'London' OR Location = 'Glasgow'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00742", "pred_sql": "SELECT transaction_type, COUNT(*) FROM Financial_Transactions GROUP BY transaction_type", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00218", "pred_sql": "SELECT Publication_Date FROM publication ORDER BY Price DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01195", "pred_sql": "SELECT count(*) FROM Apartment_Bookings", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06182", "pred_sql": "SELECT Category, COUNT(*) FROM music_festival GROUP BY Category", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01750", "pred_sql": "SELECT Age FROM people ORDER BY Height DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05864", "pred_sql": "SELECT lot_details FROM Lots WHERE lot_id IN (SELECT lot_id FROM Transactions WHERE share_count < 50)", "gen_ms": null, "winner": 4, "asked": 5}
+{"id": "train_spider-05499", "pred_sql": "SELECT DISTINCT T1.LName FROM Student AS T1 INNER JOIN Voting_record AS T2 ON T1.StuID = T2.President_Vote WHERE T1.Advisor = 8741", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01156", "pred_sql": "SELECT Name FROM people", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-03557", "pred_sql": "SELECT T2.country FROM artist AS T1 INNER JOIN song AS T2 ON T1.artist_name = T2.artist_name WHERE T1.gender = 'Female' AND T2.languages = 'bangla'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00885", "pred_sql": "SELECT DISTINCT UnitPrice FROM TRACK", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03385", "pred_sql": "SELECT Country FROM competition WHERE Competition_type IN ('Friendly', 'Tournament') GROUP BY Country HAVING COUNT(*) > 1", "gen_ms": null, "winner": 3, "asked": 4}
+{"id": "train_spider-01086", "pred_sql": "SELECT COUNT(DISTINCT College) FROM match_season WHERE Team = (SELECT Team_id FROM team WHERE Name = 'Columbus Crew')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00338", "pred_sql": "SELECT date_of_publication FROM Catalogs GROUP BY date_of_publication HAVING count(*)  >  1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05857", "pred_sql": "SELECT T2.transaction_type_description, T1.date_of_transaction FROM Transactions AS T1 INNER JOIN Ref_Transaction_Types AS T2 ON T1.transaction_type_code = T2.transaction_type_code WHERE T1.share_count < 10", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00177", "pred_sql": "SELECT city, COUNT(*) FROM station WHERE dock_count >= 15 GROUP BY city", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01800", "pred_sql": "SELECT a.name, SUM(c.balance) + SUM(s.balance) AS total_balance\nFROM accounts a\nJOIN checking c ON a.custid = c.custid\nJOIN savings s ON a.custid = s.custid\nWHERE s.balance > (SELECT AVG(balance) FROM savings)\nGROUP BY a.name", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01721", "pred_sql": "SELECT Gender, Occupation FROM player", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06911", "pred_sql": "SELECT customer_id FROM Orders WHERE order_status = 'On Road' INTERSECT SELECT customer_id FROM Orders WHERE order_status = 'Shipped'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01190", "pred_sql": "SELECT DISTINCT T1.State FROM representative AS T1 JOIN election AS T2 ON T1.Representative_ID = T2.Representative_ID GROUP BY T1.State HAVING COUNT(*) >= 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04582", "pred_sql": "SELECT Headquarters FROM Companies GROUP BY Headquarters HAVING COUNT(*) > 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01931", "pred_sql": "SELECT LOCATION FROM cinema WHERE Openning_year IN (2010, 2011) GROUP BY LOCATION HAVING COUNT(DISTINCT Openning_year) = 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06985", "pred_sql": "SELECT count(DISTINCT director) FROM movie", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00636", "pred_sql": "SELECT T1.name FROM tracks AS T1 INNER JOIN playlist_tracks AS T2 ON T1.id = T2.track_id INNER JOIN playlists AS T3 ON T2.playlist_id = T3.id WHERE T3.name = 'Movies'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-06594", "pred_sql": "SELECT DISTINCT T2.Appelation FROM wine AS T1 INNER JOIN appellations AS T2 ON T1.Appelation = T2.Appelation WHERE T1.Year > 2008 AND T2.Area != 'Central Coast'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-00186", "pred_sql": "SELECT date, cloud_cover FROM weather ORDER BY cloud_cover DESC LIMIT 5", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05159", "pred_sql": "SELECT T1.City_Town FROM Addresses AS T1 JOIN Clients AS T2 ON T1.Address_ID = T2.Address_ID EXCEPT SELECT T1.City_Town FROM Addresses AS T1 JOIN Performers AS T2 ON T1.Address_ID = T2.Address_ID", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-03938", "pred_sql": "SELECT count(DISTINCT roomtype) FROM room", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06064", "pred_sql": "SELECT date_became_customer FROM Customers WHERE customer_id BETWEEN 10 AND 20", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00967", "pred_sql": "SELECT DISTINCT T1.name, T1.trade_name FROM medicine AS T1 INNER JOIN medicine_enzyme_interaction AS T2 ON T1.id = T2.medicine_id WHERE T2.interaction_type = 'inhibitor' INTERSECT SELECT DISTINCT T1.name, T1.trade_name FROM medicine AS T1 INNER JOIN medicine_enzyme_interaction AS T2 ON T1.id = T2.medicine_id WHERE T2.interaction_type = 'activator'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-02437", "pred_sql": "SELECT T1.title FROM Movie AS T1 INNER JOIN Rating AS T2 ON T1.mID = T2.mID INNER JOIN Reviewer AS T3 ON T2.rID = T3.rID WHERE T3.name = 'James Cameron' AND T1.year > 2000", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00709", "pred_sql": "SELECT COUNT(*) FROM Customers_Cards WHERE customer_id = (SELECT customer_id FROM Customers WHERE customer_first_name = 'Blanche' AND customer_last_name = 'Huels') AND card_type_code = 'Credit'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02030", "pred_sql": "SELECT T1.Location FROM gas_station AS T1 INNER JOIN station_company AS T2 ON T1.Station_ID = T2.Station_ID INNER JOIN company AS T3 ON T2.Company_ID = T3.Company_ID WHERE T3.Market_Value > 100", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00725", "pred_sql": "SELECT card_type_code, COUNT(*) FROM Customers_cards GROUP BY card_type_code", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06328", "pred_sql": "SELECT service_name FROM Services WHERE service_id NOT IN (SELECT service_id FROM Party_Services)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02818", "pred_sql": "SELECT AVG(Age) ,  AVG(Years_working) FROM journalist", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03222", "pred_sql": "SELECT T1.dept_name, max(T2.stu_gpa) ,  min(T2.stu_gpa) ,  avg(T2.stu_gpa) FROM department AS T1 JOIN student AS T2 ON T1.dept_code  =  T2.dept_code GROUP BY T1.dept_name", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04024", "pred_sql": "SELECT Name FROM ship WHERE Ship_ID NOT IN (SELECT Ship_ID FROM mission)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01653", "pred_sql": "SELECT DISTINCT Country FROM artist", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04782", "pred_sql": "SELECT product_type_code, MAX(product_price) AS max_price, MIN(product_price) AS min_price FROM Products GROUP BY product_type_code ORDER BY product_type_code", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04424", "pred_sql": "SELECT job, AVG(age) FROM Person WHERE gender = 'male' GROUP BY job", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00458", "pred_sql": "SELECT AllergyType FROM Allergy_Type GROUP BY AllergyType ORDER BY COUNT(*) ASC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05783", "pred_sql": "SELECT email_address, phone_number FROM Customers WHERE customer_id NOT IN (SELECT customer_id FROM Complaints)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00962", "pred_sql": "SELECT COUNT(*) FROM enzyme WHERE id NOT IN (SELECT enzyme_id FROM medicine_enzyme_interaction)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01839", "pred_sql": "SELECT T2.name FROM Web_client_accelerator AS T1 INNER JOIN accelerator_compatible_browser AS T3 ON T1.id = T3.accelerator_id INNER JOIN browser AS T2 ON T3.browser_id = T2.id WHERE T1.name = 'CACHEbox' INTERSECT SELECT T2.name FROM Web_client_accelerator AS T1 INNER JOIN accelerator_compatible_browser AS T3 ON T1.id = T3.accelerator_id INNER JOIN browser AS T2 ON T3.browser_id = T2.id WHERE T1.name = 'Fasterfox'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-02439", "pred_sql": "SELECT COUNT(*) FROM Movie WHERE year < 2000", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03290", "pred_sql": "SELECT COUNT(*) FROM PROFESSOR WHERE DEPT_CODE IN ('ACCT', 'BIOL')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04450", "pred_sql": "SELECT name FROM Person WHERE name NOT IN (SELECT friend FROM PersonFriend GROUP BY friend HAVING COUNT(*) > 1)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05448", "pred_sql": "SELECT count(DISTINCT President_Vote) FROM Voting_record", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01563", "pred_sql": "SELECT customer_id FROM Customers WHERE customer_id NOT IN (SELECT customer_id FROM Accounts)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06539", "pred_sql": "SELECT COUNT(*) FROM appellations WHERE County = 'Napa County'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01872", "pred_sql": "SELECT Reign FROM wrestler GROUP BY Reign ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00611", "pred_sql": "SELECT name FROM media_types", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06568", "pred_sql": "SELECT DISTINCT Name FROM WINE WHERE YEAR < 2000 OR YEAR > 2010", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01472", "pred_sql": "SELECT name FROM instructor WHERE name LIKE \"%dar%\"", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-01502", "pred_sql": "SELECT P.Name, D.Date, D.Venue\nFROM debate_people DP\nJOIN debate D ON DP.Debate_ID = D.Debate_ID\nJOIN people P ON DP.Negative = P.People_ID\nWHERE DP.If_Affirmative_Win = 'F'\nORDER BY P.Name ASC", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-03157", "pred_sql": "SELECT DISTINCT local_authority, services FROM station", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05038", "pred_sql": "SELECT state FROM College WHERE enr < (SELECT MAX(enr) FROM College)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02361", "pred_sql": "SELECT T1.Campus FROM campuses AS T1 INNER JOIN faculty AS T2 ON T1.Id = T2.Campus WHERE T2.Year = 2002 AND T2.Faculty > (SELECT MAX(Faculty) FROM faculty WHERE County = 'Orange')", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-01096", "pred_sql": "SELECT Position FROM match_season GROUP BY Position ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05785", "pred_sql": "SELECT phone_number FROM Customers UNION SELECT phone_number FROM Staff", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04143", "pred_sql": "SELECT Studio FROM film GROUP BY Studio ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06481", "pred_sql": "SELECT Name FROM Projects WHERE Hours > (SELECT AVG(Hours) FROM Projects)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01608", "pred_sql": "SELECT COUNT(*) ,  order_id FROM Invoices GROUP BY order_id", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00108", "pred_sql": "SELECT T1.student_id FROM Student_Course_Attendance AS T1 INNER JOIN Courses AS T2 ON T1.course_id = T2.course_id WHERE T2.course_name = 'statistics' ORDER BY T1.date_of_attendance", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04461", "pred_sql": "SELECT DISTINCT T1.name FROM Person AS T1 INNER JOIN PersonFriend AS T2 ON T1.name = T2.name WHERE T2.friend = 'Alice' AND T1.job = 'doctor'", "gen_ms": null, "winner": 3, "asked": 4}
+{"id": "train_spider-06610", "pred_sql": "SELECT count(*) FROM train", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03809", "pred_sql": "SELECT T1.author_id, T1.address_line_1, T1.personal_name FROM Course_Authors_and_Tutors AS T1 JOIN Courses AS T2 ON T1.author_id = T2.author_id GROUP BY T1.author_id HAVING COUNT(DISTINCT T2.course_id) >= 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05443", "pred_sql": "SELECT Card_Number FROM member WHERE Hometown = 'Louisville, Kentucky'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04823", "pred_sql": "SELECT Aircraft FROM aircraft WHERE Aircraft_ID = (SELECT Winning_Aircraft FROM match GROUP BY Winning_Aircraft ORDER BY COUNT(*) DESC LIMIT 1)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02903", "pred_sql": "SELECT T1.name FROM Inst AS T1 JOIN Authorship AS T2 ON T1.instID = T2.instID GROUP BY T1.instID ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06345", "pred_sql": "SELECT T2.organization_name FROM Organization_Contact_Individuals AS T1 INNER JOIN Organizations AS T2 ON T1.organization_id = T2.organization_id GROUP BY T2.organization_name ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03278", "pred_sql": "SELECT T2.emp_lname, T1.prof_office FROM professor AS T1 INNER JOIN employee AS T2 ON T1.emp_num = T2.emp_num WHERE T1.dept_code = 'HIST'", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-03536", "pred_sql": "SELECT f_id FROM files WHERE formats = 'mp3'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06416", "pred_sql": "SELECT DISTINCT T1.Project_ID FROM Documents AS T1 JOIN Projects AS T2 ON T1.Project_ID = T2.Project_ID GROUP BY T1.Project_ID HAVING COUNT(*) >= 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02363", "pred_sql": "SELECT T1.Campus FROM campuses AS T1 INNER JOIN enrollments AS T2 ON T1.Id = T2.Campus WHERE T2.Year = 1956 AND T2.FTE_AY > 200 AND T2.TotalEnrollment_AY > 400", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01432", "pred_sql": "SELECT T1.name, T1.salary FROM instructor AS T1 INNER JOIN advisor AS T2 ON T1.ID = T2.i_ID INNER JOIN student AS T3 ON T2.s_ID = T3.ID WHERE T3.dept_name = 'Math'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05373", "pred_sql": "SELECT problem_id FROM Problems WHERE date_problem_reported > '1978-06-26'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06688", "pred_sql": "SELECT city FROM addresses GROUP BY city ORDER BY count(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00101", "pred_sql": "SELECT course_id FROM Student_Course_Registrations WHERE student_id = 121 UNION SELECT course_id FROM Student_Course_Attendance WHERE student_id = 121", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04271", "pred_sql": "SELECT T1.Fname, T1.Lname FROM Student AS T1 INNER JOIN Member_of_club AS T2 ON T1.StuID = T2.StuID INNER JOIN Club AS T3 ON T2.ClubID = T3.ClubID WHERE T3.ClubName = 'Bootup Baltimore' AND T1.Sex = 'F'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00783", "pred_sql": "SELECT T1.Name, T1.Date, T2.Name FROM race AS T1 JOIN track AS T2 ON T1.Track_ID = T2.Track_ID", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03103", "pred_sql": "SELECT * FROM Student_Addresses ORDER BY monthly_rental DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00510", "pred_sql": "SELECT COUNT(*) FROM Student WHERE Sex = 'F' AND StuID IN (SELECT StuID FROM Has_Allergy WHERE Allergy IN ('Milk', 'Eggs'))", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05160", "pred_sql": "SELECT Status_Code FROM Bookings GROUP BY Status_Code ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02608", "pred_sql": "SELECT COUNT(*) FROM Rooms WHERE bedType = 'King'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01280", "pred_sql": "SELECT T2.Season FROM injury_accident AS T1 INNER JOIN game AS T2 ON T1.game_id = T2.id WHERE T1.Player = 'Walter Samuel'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02275", "pred_sql": "SELECT T2.Name FROM entrepreneur AS T1 INNER JOIN people AS T2 ON T1.People_ID = T2.People_ID WHERE T1.Investor <> 'Rachel Elnaugh'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04604", "pred_sql": "SELECT Festival_Name FROM festival_detail WHERE Year = 2007", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03238", "pred_sql": "SELECT T1.dept_name, SUM(T2.crs_credit) as total_credits\nFROM department AS T1\nJOIN course AS T2 ON T1.dept_code = T2.dept_code\nGROUP BY T1.dept_name", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05979", "pred_sql": "SELECT GType FROM Video_Games WHERE GName = 'Call of Destiny'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02666", "pred_sql": "SELECT T1.First_year, T1.Last_year FROM party AS T1 INNER JOIN party_host AS T2 ON T1.Party_ID = T2.Party_ID WHERE T1.Party_Theme IN ('Spring', 'Technology')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06545", "pred_sql": "SELECT MAX(Price) FROM wine WHERE Appelation IN (SELECT Appelation FROM appellations WHERE Area = 'Central Coast') AND YEAR < 2005", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03295", "pred_sql": "SELECT AVG(T1.STU_GPA) FROM STUDENT AS T1 INNER JOIN ENROLL AS T2 ON T1.STU_NUM = T2.STU_NUM INNER JOIN CLASS AS T3 ON T2.CLASS_CODE = T3.CLASS_CODE WHERE T3.CRS_CODE = 'ACCT-211'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05732", "pred_sql": "SELECT T1.fname, T1.lname FROM Student AS T1 INNER JOIN Major AS T2 ON T1.major = T2.major_id WHERE T2.major_id != (SELECT MAX(major_id) FROM Major)", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-06172", "pred_sql": "SELECT T2.Song FROM artist AS T1 INNER JOIN volume AS T2 ON T1.Artist_ID = T2.Artist_ID WHERE T1.Age >= 32", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06068", "pred_sql": "SELECT T1.customer_name FROM Customers AS T1 INNER JOIN Customer_Orders AS T2 ON T1.customer_id = T2.customer_id INNER JOIN Customer_Contact_Channels AS T3 ON T1.customer_id = T3.customer_id GROUP BY T1.customer_name ORDER BY COUNT(T3.channel_code) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01260", "pred_sql": "SELECT apt_type_code FROM Apartments GROUP BY apt_type_code ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06891", "pred_sql": "SELECT order_item_id FROM Order_Items WHERE product_id = 11", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02893", "pred_sql": "SELECT T2.title FROM Authorship AS T1 INNER JOIN Papers AS T2 ON T1.paperID = T2.paperID INNER JOIN Authors AS T3 ON T1.authID = T3.authID WHERE T3.fname = 'Stephanie' AND T3.lname = 'Weirich'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-03531", "pred_sql": "SELECT f_id FROM song ORDER BY duration DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-03846", "pred_sql": "SELECT login_name FROM Course_Authors_and_Tutors INTERSECT SELECT login_name FROM Students", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-06360", "pred_sql": "SELECT max(Years_Working) ,  min(Years_Working) ,  avg(Years_Working) FROM school_bus", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00797", "pred_sql": "SELECT COUNT(*) FROM member WHERE Address != 'Hartford'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00012", "pred_sql": "SELECT DISTINCT T1.age FROM head AS T1 INNER JOIN management AS T2 ON T1.head_ID = T2.head_ID WHERE T2.temporary_acting = 'Yes'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05767", "pred_sql": "SELECT T4.amenity_name FROM dorm AS T1 INNER JOIN lives_in AS T2 ON T1.dormid = T2.dormid INNER JOIN Has_amenity AS T3 ON T3.dormid = T1.dormid INNER JOIN Dorm_amenity AS T4 ON T3.amenid = T4.amenid WHERE T2.stuid IN (SELECT stuid FROM Student WHERE LName = 'Smith')", "gen_ms": null, "winner": 4, "asked": 5}
+{"id": "train_spider-01781", "pred_sql": "SELECT SUM(balance) FROM CHECKING", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06751", "pred_sql": "SELECT StuID FROM Student WHERE Advisor IN (SELECT FacID FROM Faculty WHERE Rank = 'Professor')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03091", "pred_sql": "SELECT date_incident_start, date_incident_end FROM Behavior_Incident WHERE incident_type_code = 'NOISE'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01487", "pred_sql": "SELECT T1.dept_name, AVG(T2.salary) FROM department AS T1 JOIN instructor AS T2 ON T1.dept_name = T2.dept_name GROUP BY T1.dept_name HAVING AVG(T2.salary) > 42000", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02269", "pred_sql": "SELECT AVG(Money_Requested) FROM entrepreneur", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02048", "pred_sql": "SELECT DISTINCT T1.Minister FROM party AS T1 INNER JOIN member AS T2 ON T1.Party_ID = T2.Party_ID WHERE T1.Took_office > '1961' OR T1.Left_office < '1959'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06202", "pred_sql": "SELECT T2.Issue_Date FROM artist AS T1 INNER JOIN volume AS T2 ON T1.Artist_ID = T2.Artist_ID WHERE T1.Age <= 23", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04191", "pred_sql": "SELECT Role_Code, Role_Name, Role_Description FROM Roles", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03454", "pred_sql": "SELECT AVG(SALARY) FROM employees WHERE COMMISSION_PCT IS NOT NULL", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06848", "pred_sql": "SELECT country, COUNT(*) FROM airports GROUP BY country ORDER BY COUNT(*) DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06548", "pred_sql": "SELECT T1.Grape FROM grapes AS T1 INNER JOIN wine AS T2 ON T1.ID = T2.Grape WHERE T1.Color = 'White' AND T2.Score > 90", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-05435", "pred_sql": "SELECT DISTINCT T1.City FROM branch AS T1 JOIN membership_register_branch AS T2 ON T1.Branch_ID = T2.Branch_ID GROUP BY T1.City HAVING COUNT(T2.Member_ID) <= 100", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00298", "pred_sql": "SELECT AVG(followers) FROM user_profiles WHERE uid NOT IN (SELECT f1 FROM follows)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03747", "pred_sql": "SELECT T1.Name FROM channel AS T1 INNER JOIN broadcast AS T2 ON T1.Channel_ID = T2.Channel_ID WHERE T2.Time_of_day = 'Morning' INTERSECT SELECT T1.Name FROM channel AS T1 INNER JOIN broadcast AS T2 ON T1.Channel_ID = T2.Channel_ID WHERE T2.Time_of_day = 'Night'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06778", "pred_sql": "SELECT T3.activity_name FROM Faculty AS T1 INNER JOIN Faculty_Participates_in AS T2 ON T1.FacID = T2.FacID INNER JOIN Activity AS T3 ON T2.actid = T3.actid WHERE T1.Fname = 'Mark' AND T1.Lname = 'Giuliano'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05429", "pred_sql": "SELECT T1.Name, T1.Open_year FROM branch AS T1 INNER JOIN membership_register_branch AS T2 ON T1.Branch_ID = T2.Branch_ID WHERE T2.Register_Year = '2016' GROUP BY T1.Branch_ID ORDER BY COUNT(T2.Member_ID) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03878", "pred_sql": "SELECT Payment_Method_Code FROM Payments GROUP BY Payment_Method_Code ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06453", "pred_sql": "SELECT Budget_Type_Code, COUNT(*) FROM Documents_with_Expenses GROUP BY Budget_Type_Code", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06837", "pred_sql": "SELECT T1.name, T1.city FROM airports AS T1 INNER JOIN routes AS T2 ON T1.apid = T2.src_apid GROUP BY T1.name, T1.city ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00519", "pred_sql": "SELECT T1.LName, T1.Age FROM Student AS T1 INNER JOIN Has_Allergy AS T2 ON T1.StuID = T2.StuID WHERE T2.Allergy = 'Milk' INTERSECT SELECT T1.LName, T1.Age FROM Student AS T1 INNER JOIN Has_Allergy AS T2 ON T1.StuID = T2.StuID WHERE T2.Allergy = 'Cat'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01533", "pred_sql": "SELECT T1.Customer_Details FROM Customers AS T1 INNER JOIN Policies AS T2 ON T1.Customer_ID = T2.Customer_ID WHERE T2.Policy_Type_Code = 'Deputy' OR T2.Policy_Type_Code = 'Uniformed'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04168", "pred_sql": "SELECT Document_Type_Name, Document_Type_Description FROM Ref_Document_Types WHERE Document_Type_Code = 'RV'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00659", "pred_sql": "SELECT e.Name, j.Theme FROM journal_committee jc JOIN editor e ON jc.Editor_ID = e.Editor_ID JOIN journal j ON jc.Journal_ID = j.Journal_ID", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02431", "pred_sql": "SELECT Name FROM people WHERE Height < (SELECT AVG(Height) FROM people)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06775", "pred_sql": "SELECT COUNT(*) FROM Faculty_Participates_in WHERE FacID = (SELECT FacID FROM Faculty WHERE Lname = 'Giuliano' AND Fname = 'Mark')", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-01467", "pred_sql": "SELECT T1.name FROM instructor AS T1 JOIN teaches AS T2 ON T1.ID = T2.ID JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T3.dept_name = 'Comp. Sci.' AND T1.salary > 80000", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04176", "pred_sql": "SELECT Day_Number, Calendar_Date FROM Ref_Calendar", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05022", "pred_sql": "SELECT T1.state, T1.enr FROM College AS T1 JOIN Tryout AS T2 ON T1.cName = T2.cName WHERE T2.decision = 'yes'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04648", "pred_sql": "SELECT COUNT(DISTINCT StuID) FROM Enrolled_in WHERE Grade = 'B'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05380", "pred_sql": "SELECT DISTINCT product_name FROM Product ORDER BY product_name ASC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05844", "pred_sql": "SELECT count(*) FROM Investors", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00000", "pred_sql": "SELECT COUNT(*) FROM head WHERE age > 56", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00454", "pred_sql": "SELECT T1.AllergyType, COUNT(T2.StuID) AS NumAllergies FROM Allergy_Type AS T1 JOIN Has_Allergy AS T2 ON T1.Allergy = T2.Allergy GROUP BY T1.AllergyType", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04708", "pred_sql": "SELECT Fname FROM Student WHERE StuID NOT IN (SELECT StuID FROM Enrolled_in)", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-03022", "pred_sql": "SELECT DISTINCT customer.cust_name FROM customer INNER JOIN loan ON customer.cust_id = loan.cust_id ORDER BY loan.amount ASC", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-02908", "pred_sql": "SELECT T1.fname FROM Authors AS T1 INNER JOIN Authorship AS T2 ON T1.authID = T2.authID WHERE T2.paperID IN (SELECT paperID FROM Papers WHERE title LIKE '%Functional%')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04422", "pred_sql": "SELECT job, AVG(age) FROM Person GROUP BY job", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00544", "pred_sql": "SELECT T1.first_name, T1.last_name FROM customers AS T1 INNER JOIN invoices AS T2 ON T1.id = T2.customer_id ORDER BY T2.invoice_date DESC LIMIT 5", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03852", "pred_sql": "SELECT T1.Customer_Details, T1.Customer_ID FROM Customers AS T1 JOIN Customer_Policies AS T2 ON T1.Customer_ID = T2.Customer_ID GROUP BY T1.Customer_ID HAVING COUNT(T2.Policy_ID) >= 2 AND COUNT(T2.Policy_ID) - COUNT(T3.Claim_ID) = 0", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-01746", "pred_sql": "SELECT Name FROM gymnast", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-05194", "pred_sql": "SELECT Label FROM Albums GROUP BY Label ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-06167", "pred_sql": "SELECT T2.Song FROM music_festival AS T1 INNER JOIN volume AS T2 ON T1.Volume = T2.Volume_ID WHERE T1.Result = 'Nominated'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00819", "pred_sql": "SELECT T1.Title FROM Album AS T1 INNER JOIN Artist AS T2 ON T1.ArtistId = T2.ArtistId WHERE T2.Name = 'AC/DC'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06972", "pred_sql": "SELECT Publisher FROM book_club GROUP BY Publisher ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01245", "pred_sql": "SELECT T1.building_full_name FROM Apartment_Buildings AS T1 INNER JOIN Apartments AS T2 ON T1.building_id = T2.building_id WHERE T2.bathroom_count > 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00120", "pred_sql": "SELECT id FROM trip ORDER BY duration ASC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03743", "pred_sql": "SELECT SUM(T2.Share_in_percent) FROM channel AS T1 INNER JOIN broadcast_share AS T2 ON T1.Channel_ID = T2.Channel_ID WHERE T1.Owner = 'CCTV'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06587", "pred_sql": "SELECT W.Winery, COUNT(W.Winery) AS WineCount\nFROM wine W\nJOIN grapes G ON W.Grape = G.Grape\nWHERE G.Color = 'White'\nGROUP BY W.Winery\nORDER BY WineCount DESC\nLIMIT 3", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03872", "pred_sql": "SELECT SUM(Amount_Settled) FROM Settlements", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00027", "pred_sql": "SELECT MAX(Cows) ,  MIN(Cows) FROM farm", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01955", "pred_sql": "SELECT T1.Directed_by FROM film AS T1 JOIN schedule AS T2 ON T1.Film_ID = T2.Film_ID GROUP BY T1.Directed_by ORDER BY SUM(T2.Show_times_per_day) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00117", "pred_sql": "SELECT AVG(lat), AVG(long) FROM station WHERE city = 'San Jose'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06905", "pred_sql": "SELECT T1.customer_name FROM Customers AS T1 INNER JOIN Orders AS T2 ON T1.customer_id = T2.customer_id WHERE T2.date_order_placed BETWEEN '2009-01-01' AND '2010-01-01'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00019", "pred_sql": "SELECT T1.Farm_ID, SUM(T1.Total_Horses) AS Total_Horses\nFROM farm AS T1\nGROUP BY T1.Farm_ID\nORDER BY Total_Horses ASC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06564", "pred_sql": "SELECT T2.Area FROM wine AS T1 INNER JOIN appellations AS T2 ON T1.Appelation = T2.Appelation WHERE T1.Year < 2010 GROUP BY T2.Area ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05029", "pred_sql": "SELECT DISTINCT T1.state FROM College AS T1 JOIN Tryout AS T2 ON T1.cName = T2.cName WHERE T2.pPos = 'goalie' OR T2.pPos = 'mid'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05995", "pred_sql": "SELECT Major, AVG(Age), MIN(Age), MAX(Age) FROM Student GROUP BY Major", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00937", "pred_sql": "SELECT T1.name, T1.location FROM enzyme AS T1 INNER JOIN medicine_enzyme_interaction AS T2 ON T1.id = T2.enzyme_id", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01766", "pred_sql": "SELECT Name FROM gymnast ORDER BY Height ASC", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-01150", "pred_sql": "SELECT count(*) FROM body_builder", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05880", "pred_sql": "SELECT investor_id FROM Transactions GROUP BY investor_id HAVING count(*)  >=  2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06347", "pred_sql": "SELECT T2.individual_last_name FROM Organization_Contact_Individuals AS T1 INNER JOIN Individuals AS T2 ON T1.individual_id = T2.individual_id", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01832", "pred_sql": "SELECT T2.name FROM accelerator_compatible_browser AS T1 INNER JOIN browser AS T2 ON T1.browser_id = T2.id WHERE T1.accelerator_id = (SELECT id FROM Web_client_accelerator WHERE name = 'CProxy') AND T1.compatible_since_year > 1998", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02829", "pred_sql": "SELECT city_code FROM Student WHERE Fname = 'Linda' AND LName = 'Smith'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-02601", "pred_sql": "SELECT decor FROM Rooms ORDER BY maxOccupancy ASC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06669", "pred_sql": "SELECT date_became_customer FROM Customers WHERE first_name = 'Carole' AND last_name = 'Bernhard'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01668", "pred_sql": "SELECT artist.Name, COUNT(*) AS Exhibition_Count\nFROM artist\nJOIN exhibition ON artist.Artist_ID = exhibition.Artist_ID\nGROUP BY artist.Name", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00956", "pred_sql": "SELECT interaction_type FROM medicine_enzyme_interaction WHERE enzyme_id = (SELECT id FROM enzyme WHERE name = 'ALA synthase') AND medicine_id = (SELECT id FROM medicine WHERE name = 'Aripiprazole')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04553", "pred_sql": "SELECT MAX(Sales_billion) ,  MIN(Sales_billion) FROM Companies WHERE Industry != 'Banking'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03602", "pred_sql": "SELECT MAX(duration) AS max_duration, MAX(resolution) AS max_resolution, languages FROM song GROUP BY languages ORDER BY languages", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-06122", "pred_sql": "SELECT T2.customer_name, T1.order_date FROM Customer_Orders AS T1 INNER JOIN Customers AS T2 ON T1.customer_id = T2.customer_id WHERE T1.order_status = 'Delivered'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00802", "pred_sql": "SELECT Address, Num_of_staff FROM shop WHERE Shop_ID NOT IN (SELECT Shop_ID FROM happy_hour)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00178", "pred_sql": "SELECT city, COUNT(*) FROM station WHERE dock_count >= 15 GROUP BY city", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02558", "pred_sql": "SELECT T1.Crime_rate FROM county_public_safety AS T1 INNER JOIN city AS T2 ON T1.County_ID = T2.County_ID WHERE T2.White > 90", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04230", "pred_sql": "SELECT LOCATION_CODE FROM Document_Locations GROUP BY LOCATION_CODE HAVING COUNT(*) >= 3", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01084", "pred_sql": "SELECT T2.Position FROM team AS T1 INNER JOIN match_season AS T2 ON T1.Team_id = T2.Team WHERE T1.Name = 'Ryley Goldner'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02409", "pred_sql": "SELECT AVG(Height), AVG(Weight) FROM people WHERE Sex = 'M'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01268", "pred_sql": "SELECT COUNT(*) FROM Apartments WHERE apt_id NOT IN (SELECT apt_id FROM Apartment_Facilities)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06383", "pred_sql": "SELECT Country FROM airport GROUP BY Country HAVING count(*)  >  2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04967", "pred_sql": "SELECT avg(hours) ,  max(hours) ,  min(hours) FROM tryout", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-06312", "pred_sql": "SELECT T2.form_name FROM Party_Forms AS T1 INNER JOIN Forms AS T2 ON T1.form_id = T2.form_id GROUP BY T2.form_name ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03196", "pred_sql": "SELECT school_code, count(*) FROM department GROUP BY school_code", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-01078", "pred_sql": "SELECT DISTINCT T1.Official_native_language FROM country AS T1 INNER JOIN player AS T2 ON T1.Country_id = T2.Country WHERE T2.College = 'Maryland' OR T2.College = 'Duke'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-01441", "pred_sql": "SELECT name FROM instructor WHERE ID NOT IN (SELECT ID FROM teaches)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02588", "pred_sql": "SELECT SUM(CASE WHEN bedType = 'King' THEN 1 ELSE 0 END) FROM Rooms WHERE bedType = 'King'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00152", "pred_sql": "SELECT AVG(long) FROM station WHERE id NOT IN (SELECT station_id FROM status WHERE bikes_available > 10)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00482", "pred_sql": "SELECT count(*) FROM student WHERE city_code IN ('HKG', 'CHI')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00469", "pred_sql": "SELECT Fname, Lname, Age FROM Student WHERE Sex = 'F'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01891", "pred_sql": "SELECT avg(enrollment) ,  max(enrollment) ,  min(enrollment) FROM school", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06607", "pred_sql": "SELECT LOCATION FROM station WHERE LOCATION NOT IN (SELECT LOCATION FROM station WHERE Number_of_Platforms >= 15)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02435", "pred_sql": "SELECT title FROM Movie WHERE director = 'Steven Spielberg'", "gen_ms": null, "winner": 3, "asked": 4}
+{"id": "train_spider-05355", "pred_sql": "SELECT T1.problem_log_id, T1.problem_id FROM Problem_Log AS T1 INNER JOIN Problems AS T2 ON T1.problem_id = T2.problem_id ORDER BY T1.log_entry_date ASC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02930", "pred_sql": "SELECT district FROM address GROUP BY district HAVING count(*)  >=  2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03358", "pred_sql": "SELECT T1.name FROM club AS T1 INNER JOIN player AS T2 ON T1.club_id = T2.club_id WHERE T2.position = 'Right Wing'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00480", "pred_sql": "SELECT Advisor FROM Student WHERE StuID = 1004", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06774", "pred_sql": "SELECT FacID FROM Faculty WHERE FacID IN (SELECT FacID FROM Faculty_Participates_in WHERE actid IN (SELECT actid FROM Participates_in))", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05874", "pred_sql": "SELECT investor_id, COUNT(*) FROM Transactions GROUP BY investor_id", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06397", "pred_sql": "SELECT T1.Statement_ID, T1.Statement_Details FROM Statements AS T1 INNER JOIN Accounts AS T2 ON T1.Statement_ID = T2.Statement_ID GROUP BY T1.Statement_ID ORDER BY COUNT(T2.Statement_ID) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04707", "pred_sql": "SELECT Fname FROM STUDENT WHERE StuID NOT IN (SELECT StuID FROM ENROLLED_IN)", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-06864", "pred_sql": "SELECT country, AVG(elevation) FROM airports GROUP BY country", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-06305", "pred_sql": "SELECT T1.GDP FROM city AS T1 INNER JOIN match AS T2 ON T1.City_ID = T2.City_ID ORDER BY T1.Regional_Population DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-04277", "pred_sql": "SELECT ClubName FROM Club WHERE ClubID = (SELECT ClubID FROM Member_of_club WHERE StuID IN (SELECT StuID FROM Student WHERE Major = 600) GROUP BY ClubID ORDER BY COUNT(*) DESC LIMIT 1)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06273", "pred_sql": "SELECT T1.City FROM city AS T1 INNER JOIN hosting_city AS T2 ON T1.City_ID = T2.Host_City WHERE T2.Year > 2010", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04019", "pred_sql": "SELECT Code, Fate, Name FROM mission", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-03404", "pred_sql": "SELECT Name FROM manufacturer WHERE Manufacturer_ID IN (SELECT Manufacturer_ID FROM furniture_manufacte WHERE Furniture_ID IN (SELECT Furniture_ID FROM furniture WHERE Num_of_Component < 6) INTERSECT SELECT Manufacturer_ID FROM furniture_manufacte WHERE Furniture_ID IN (SELECT Furniture_ID FROM furniture WHERE Num_of_Component > 10))", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05107", "pred_sql": "SELECT Marketing_Region_Descriptrion FROM Marketing_Regions WHERE Marketing_Region_Name = 'China'", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-01636", "pred_sql": "SELECT COUNT(*) FROM people WHERE Is_Male = 'F' AND Age > 30", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01908", "pred_sql": "SELECT COUNT(DISTINCT School_id) FROM endowment WHERE amount < 8.5", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-03429", "pred_sql": "SELECT job_id ,  hire_date FROM employees WHERE hire_date BETWEEN '2007-11-05' AND '2009-07-05'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-00072", "pred_sql": "SELECT COUNT(DISTINCT T2.course_id) FROM People_Addresses AS T1 INNER JOIN Student_Course_Attendance AS T2 ON T1.person_address_id = T2.student_id WHERE T1.person_id = 171", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01310", "pred_sql": "SELECT T1.Attendance FROM performance AS T1 INNER JOIN member_attendance AS T2 ON T1.Performance_ID = T2.Performance_ID WHERE T1.Location = 'TD Garden' OR T1.Location = 'Bell Centre'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01413", "pred_sql": "SELECT semester, year FROM section GROUP BY semester, year ORDER BY count(*) ASC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02531", "pred_sql": "SELECT T1.title FROM Movie AS T1 INNER JOIN Rating AS T2 ON T1.mID = T2.mID WHERE T2.stars = 3 OR T2.stars = 4", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03083", "pred_sql": "SELECT AVG(credit_score) FROM customer WHERE cust_ID IN (SELECT cust_ID FROM loan)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03116", "pred_sql": "SELECT address_id, zip_postcode FROM Student_Addresses ORDER BY monthly_rental DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-03361", "pred_sql": "SELECT T1.Position, AVG(T1.Points) FROM player AS T1 JOIN club AS T2 ON T1.Club_ID = T2.Club_ID GROUP BY T1.Position", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-06914", "pred_sql": "SELECT T1.date_order_placed FROM Orders AS T1 INNER JOIN Shipments AS T2 ON T1.order_id = T2.order_id WHERE T2.shipment_tracking_number = '3452'", "gen_ms": null, "winner": 4, "asked": 5}
+{"id": "train_spider-00903", "pred_sql": "SELECT T1.Service_name FROM Services AS T1 INNER JOIN First_Notification_of_Loss AS T2 ON T1.Service_ID = T2.Service_ID GROUP BY T1.Service_name HAVING COUNT(*) > 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03122", "pred_sql": "SELECT T2.email_address FROM Addresses AS T1 INNER JOIN Teachers AS T2 ON T1.address_id = T2.address_id WHERE T1.zip_postcode = '918'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00332", "pred_sql": "SELECT T1.catalog_entry_name FROM Catalog_Contents AS T1 INNER JOIN Catalog_Contents_Additional_Attributes AS T2 ON T1.catalog_entry_id = T2.catalog_entry_id WHERE T1.length < 3 OR T1.length > 5", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00473", "pred_sql": "SELECT count(*) FROM Student WHERE age = 18", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02516", "pred_sql": "SELECT mID FROM Movie WHERE mID NOT IN (SELECT mID FROM Rating WHERE rID = (SELECT rID FROM Reviewer WHERE name = 'Brittany Harris'))", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01518", "pred_sql": "SELECT SUM(Amount_Claimed) FROM Claims_Documents WHERE Created_Date = (SELECT MAX(Created_Date) FROM Claims_Documents)", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-01400", "pred_sql": "SELECT MIN(salary) FROM instructor WHERE dept_name IN (SELECT dept_name FROM department WHERE budget > (SELECT AVG(budget) FROM department))", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02679", "pred_sql": "SELECT p.Party_Theme, h.Name \nFROM party p \nJOIN party_host ph ON p.Party_ID = ph.Party_ID \nJOIN host h ON ph.Host_ID = h.Host_ID", "gen_ms": null, "winner": 3, "asked": 4}
+{"id": "train_spider-03309", "pred_sql": "SELECT T1.emp_fname, T1.emp_lname, T2.crs_code FROM employee AS T1 JOIN professor AS T2 ON T1.emp_num = T2.emp_num", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-03587", "pred_sql": "SELECT languages FROM song WHERE resolution > 500 GROUP BY languages ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01238", "pred_sql": "SELECT facility_code FROM Apartment_Facilities WHERE apt_id IN (SELECT apt_id FROM Apartments WHERE bedroom_count > 4)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02755", "pred_sql": "SELECT DISTINCT T1.Year FROM party AS T1 INNER JOIN election AS T2 ON T1.Party_ID = T2.Party WHERE T1.Governor = 'Eliot Spitzer'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01077", "pred_sql": "SELECT DISTINCT T2.Position FROM country AS T1 INNER JOIN match_season AS T2 ON T1.Country_id = T2.Country WHERE T1.Capital = 'Dublin'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04573", "pred_sql": "SELECT Industry FROM Companies GROUP BY Industry ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02271", "pred_sql": "SELECT Name FROM people ORDER BY Weight ASC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00531", "pred_sql": "SELECT DISTINCT T1.Fname, T1.city_code FROM Student AS T1 INNER JOIN Has_Allergy AS T2 ON T1.StuID = T2.StuID WHERE T2.Allergy IN ('Milk', 'Cat')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02874", "pred_sql": "SELECT T1.fname, T1.lname FROM Authors AS T1 INNER JOIN Authorship AS T2 ON T1.authID = T2.authID INNER JOIN Inst AS T3 ON T2.instID = T3.instID WHERE T3.name = 'University of Oxford'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01647", "pred_sql": "SELECT Country, COUNT(*) FROM people GROUP BY Country", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04985", "pred_sql": "SELECT pPos FROM Tryout GROUP BY pPos ORDER BY count(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06998", "pred_sql": "SELECT T1.company_name FROM culture_company AS T1 INNER JOIN movie AS T2 ON T1.movie_id = T2.movie_id WHERE T2.year = 1999", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00716", "pred_sql": "SELECT T1.customer_id, T1.customer_first_name, T1.customer_last_name FROM Customers AS T1 JOIN Customers_Cards AS T2 ON T1.customer_id = T2.customer_id GROUP BY T1.customer_id HAVING COUNT(T2.card_id) >= 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02831", "pred_sql": "SELECT Advisor, COUNT(*) FROM Student GROUP BY Advisor ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03754", "pred_sql": "SELECT DISTINCT T1.Owner FROM program AS T1 INNER JOIN broadcast AS T2 ON T1.Program_ID = T2.Program_ID WHERE T2.Time_of_day IN ('Morning', 'Night')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03043", "pred_sql": "SELECT T1.cust_name FROM customer AS T1 INNER JOIN loan AS T2 ON T1.cust_id = T2.cust_id WHERE T2.loan_type = 'Mortgages' INTERSECT SELECT T1.cust_name FROM customer AS T1 INNER JOIN loan AS T2 ON T1.cust_id = T2.cust_id WHERE T2.loan_type = 'Auto'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02803", "pred_sql": "SELECT Name FROM journalist ORDER BY Years_working ASC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03849", "pred_sql": "SELECT T1.personal_name FROM Course_Authors_and_Tutors AS T1 INNER JOIN Students AS T2 ON T1.login_name = T2.login_name", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-01026", "pred_sql": "SELECT COUNT(Hardware_Model_name) FROM phone WHERE Company_name = 'Nokia Corporation'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00950", "pred_sql": "SELECT DISTINCT T1.name FROM medicine AS T1 JOIN medicine_enzyme_interaction AS T2 ON T1.id = T2.medicine_id GROUP BY T1.id HAVING COUNT(DISTINCT T2.enzyme_id) > 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05375", "pred_sql": "SELECT problem_id FROM Problems WHERE date_problem_reported < '1978-06-26'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04598", "pred_sql": "SELECT count(*) FROM artwork", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04481", "pred_sql": "SELECT COUNT(name) FROM Person WHERE name NOT IN (SELECT friend FROM PersonFriend WHERE city = 'austin')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03113", "pred_sql": "SELECT T2.text_of_notes FROM Teachers AS T1 INNER JOIN Assessment_Notes AS T2 ON T1.teacher_id = T2.teacher_id WHERE T1.last_name = 'Schuster'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-03168", "pred_sql": "SELECT COUNT(DISTINCT services) FROM station", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01194", "pred_sql": "SELECT count(*) FROM Apartment_Bookings", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04581", "pred_sql": "SELECT Headquarters FROM Companies GROUP BY Headquarters HAVING COUNT(*) > 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06760", "pred_sql": "SELECT T1.Fname, T1.Lname FROM Faculty AS T1 JOIN Student AS T2 ON T1.FacID = T2.Advisor GROUP BY T1.FacID ORDER BY COUNT(T2.StuID) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04734", "pred_sql": "SELECT DISTINCT T1.customer_name FROM Customers AS T1 INNER JOIN Customer_Orders AS T2 ON T1.customer_id = T2.customer_id WHERE T2.order_status_code = 'Pending' ORDER BY T1.customer_id", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-03946", "pred_sql": "SELECT Name FROM Physician WHERE Position LIKE '%Senior%'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00445", "pred_sql": "SELECT T1.Allergy, T1.AllergyType FROM Allergy_Type AS T1 INNER JOIN Has_Allergy AS T2 ON T1.Allergy = T2.Allergy", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02825", "pred_sql": "SELECT T1.ResName, T1.Rating FROM Restaurant AS T1 INNER JOIN Type_Of_Restaurant AS T2 ON T1.ResID = T2.ResID ORDER BY T1.Rating DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03096", "pred_sql": "SELECT T1.gender FROM Teachers AS T1 INNER JOIN Addresses AS T2 ON T1.address_id = T2.address_id WHERE T1.last_name = 'Medhurst'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06657", "pred_sql": "SELECT T2.state_province_county FROM Staff AS T1 INNER JOIN Addresses AS T2 ON T1.staff_address_id = T2.address_id GROUP BY T2.state_province_county HAVING count(*) BETWEEN 2 AND 4", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01451", "pred_sql": "SELECT T1.title, T1.credits FROM course AS T1 JOIN teaches AS T2 ON T1.course_id = T2.course_id JOIN section AS T3 ON T2.course_id = T3.course_id JOIN classroom AS T4 ON T3.building = T4.building AND T3.room_number = T4.room_number ORDER BY T4.capacity DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01540", "pred_sql": "SELECT T1.Customer_Details FROM Customers AS T1 INNER JOIN Policies AS T2 ON T1.Customer_ID = T2.Customer_ID GROUP BY T1.Customer_ID ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06115", "pred_sql": "SELECT SUM(order_quantity) FROM Order_Items WHERE customer_id = (SELECT customer_id FROM Customers WHERE customer_name = 'Rodrick Heaney')", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-05405", "pred_sql": "SELECT T1.Name FROM branch AS T1 JOIN membership_register_branch AS T2 ON T1.Branch_ID = T2.Branch_ID GROUP BY T1.Branch_ID ORDER BY COUNT(*) DESC LIMIT 3", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06214", "pred_sql": "SELECT T1.Name, T2.Name FROM roller_coaster AS T1 JOIN country AS T2 ON T1.Country_ID = T2.Country_ID", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00848", "pred_sql": "SELECT COUNT(*) FROM Customer WHERE Email LIKE '%gmail.com%'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00675", "pred_sql": "SELECT COUNT(*) FROM Customers WHERE customer_first_name = 'Art' AND customer_last_name = 'Turcotte'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-00829", "pred_sql": "SELECT AVG(UnitPrice) FROM Track", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01828", "pred_sql": "SELECT id, name, market_share FROM browser", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02031", "pred_sql": "SELECT T1.Manager_Name FROM gas_station AS T1 JOIN station_company AS T2 ON T1.Station_ID = T2.Station_ID WHERE T1.Open_Year > 2000 GROUP BY T1.Manager_Name ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03505", "pred_sql": "SELECT employee_id, first_name, last_name, salary FROM employees WHERE salary > (SELECT AVG(salary) FROM employees) AND department_id IN (SELECT department_id FROM employees WHERE first_name LIKE '%J%')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00064", "pred_sql": "SELECT DISTINCT T1.student_id FROM Student_Course_Attendance AS T1 INNER JOIN Student_Course_Registrations AS T2 ON T1.course_id = T2.course_id", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00939", "pred_sql": "SELECT MAX(OMIM) FROM enzyme", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03579", "pred_sql": "SELECT song_name FROM song ORDER BY resolution", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05259", "pred_sql": "SELECT T2.Firstname FROM Performance AS T1 INNER JOIN Band AS T2 ON T1.Bandmate = T2.Id GROUP BY T1.Bandmate ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-04952", "pred_sql": "SELECT count(*) FROM college WHERE enr  >  15000", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02682", "pred_sql": "SELECT T1.Location FROM party AS T1 INNER JOIN party_host AS T2 ON T1.Party_ID = T2.Party_ID INNER JOIN host AS T3 ON T2.Host_ID = T3.Host_ID WHERE T3.Age > 50", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04194", "pred_sql": "SELECT Role_Description FROM Roles WHERE Role_Name = 'Proof Reader'", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-04659", "pred_sql": "SELECT * FROM Course ORDER BY Credits ASC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05688", "pred_sql": "SELECT AVG(student_capacity) ,  SUM(student_capacity) FROM dorm WHERE gender = 'X'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06881", "pred_sql": "SELECT T1.src_ap FROM routes AS T1 INNER JOIN airports AS T2 ON T1.src_apid = T2.apid WHERE T2.country = 'China' GROUP BY T1.src_ap ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06593", "pred_sql": "SELECT T2.Appelation FROM wine AS T1 INNER JOIN appellations AS T2 ON T1.Appelation = T2.Appelation WHERE T1.Year > 2008 AND T2.Area != 'Central Coast'", "gen_ms": null, "winner": 3, "asked": 4}
+{"id": "train_spider-02000", "pred_sql": "SELECT Company, Headquarters FROM company ORDER BY Market_Value DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03917", "pred_sql": "SELECT T2.Name FROM Appointment AS T1 INNER JOIN Patient AS T2 ON T1.Patient = T2.SSN ORDER BY T1.Start DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00821", "pred_sql": "SELECT COUNT(*) FROM Album WHERE ArtistId = (SELECT ArtistId FROM Artist WHERE Name = 'Metallica')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03370", "pred_sql": "SELECT Competition_type FROM competition GROUP BY Competition_type ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02024", "pred_sql": "SELECT company.Company, COUNT(station_company.Station_ID) AS Number_of_Gas_Stations\nFROM company\nJOIN station_company ON company.Company_ID = station_company.Company_ID\nGROUP BY company.Company", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02445", "pred_sql": "SELECT rID FROM Reviewer WHERE name LIKE \"%Mike%\"", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05691", "pred_sql": "SELECT COUNT(DISTINCT dormid) FROM Has_amenity", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03984", "pred_sql": "SELECT T1.Name FROM Procedures AS T1 INNER JOIN Trained_In AS T2 ON T1.Code = T2.Treatment WHERE T2.Physician = (SELECT EmployeeID FROM Physician WHERE Name = 'John Wen') AND T1.Cost < 5000", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01778", "pred_sql": "SELECT count(*) FROM accounts", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03289", "pred_sql": "SELECT COUNT(*) FROM PROFESSOR WHERE DEPT_CODE = 'ACCT' OR DEPT_CODE = 'BIOL'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06779", "pred_sql": "SELECT T1.Fname, T1.Lname, COUNT(T2.FacID) AS num_activities\nFROM Faculty AS T1\nJOIN Faculty_Participates_in AS T2 ON T1.FacID = T2.FacID\nGROUP BY T1.FacID", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00226", "pred_sql": "SELECT publisher, COUNT(*) FROM publication GROUP BY publisher", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05008", "pred_sql": "SELECT T2.state FROM Player AS T1 INNER JOIN Tryout AS T2 ON T1.pID = T2.pID WHERE T1.pName = 'Charles'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-04219", "pred_sql": "SELECT DISTINCT LOCATION_CODE FROM DOCUMENT_LOCATIONS", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06574", "pred_sql": "SELECT MAX(Price), MAX(Score) FROM wine WHERE Appelation = 'St. Helena'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01858", "pred_sql": "SELECT T1.Name, T2.Team FROM wrestler AS T1 INNER JOIN Elimination AS T2 ON T1.Wrestler_ID = T2.Wrestler_ID ORDER BY T1.Days_held DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04729", "pred_sql": "SELECT T1.staff_name, T2.job_title_code FROM Staff AS T1 INNER JOIN Staff_Department_Assignments AS T2 ON T1.staff_id = T2.staff_id ORDER BY T2.date_assigned_to DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03613", "pred_sql": "SELECT song_name FROM song WHERE rating < (SELECT MIN(rating) FROM song WHERE languages = 'english')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01903", "pred_sql": "SELECT donator_name FROM endowment", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06280", "pred_sql": "SELECT T1.Year FROM hosting_city AS T1 INNER JOIN city AS T2 ON T1.Host_City = T2.City_ID WHERE T2.City = 'Taizhou ( Zhejiang )'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-01974", "pred_sql": "SELECT COUNT(product_id) FROM Products_Booked WHERE booked_amount > 200", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06088", "pred_sql": "SELECT DISTINCT city FROM Addresses", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00993", "pred_sql": "SELECT LOCATION, All_Games FROM basketball_match WHERE Team_Name = 'Clemson'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-01827", "pred_sql": "SELECT name FROM browser ORDER BY market_share DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04275", "pred_sql": "SELECT T1.Fname, T1.Lname FROM Student AS T1 INNER JOIN Member_of_club AS T2 ON T1.StuID = T2.StuID INNER JOIN Club AS T3 ON T2.ClubID = T3.ClubID WHERE T3.ClubName = 'Bootup Baltimore' AND T1.Major = 600", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03449", "pred_sql": "SELECT T1.department_name FROM departments AS T1 JOIN employees AS T2 ON T1.department_id = T2.department_id WHERE T2.commission_pct > 0 GROUP BY T1.department_name HAVING COUNT(*) > 10", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03315", "pred_sql": "SELECT T1.emp_fname, T1.prof_office, T2.crs_description, T3.dept_name FROM professor AS T1 JOIN course AS T2 ON T1.dept_code = T2.dept_code JOIN department AS T3 ON T3.dept_code = T2.dept_code", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-05177", "pred_sql": "SELECT * FROM Albums WHERE YEAR = 2012", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-01415", "pred_sql": "SELECT DISTINCT T2.ID FROM advisor AS T1 INNER JOIN student AS T2 ON T1.s_ID = T2.ID INNER JOIN department AS T3 ON T2.dept_name = T3.dept_name WHERE T3.dept_name = 'History'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-00994", "pred_sql": "SELECT All_Games, Location FROM basketball_match WHERE Team_Name = 'Clemson'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-04653", "pred_sql": "SELECT T1.fname ,  T1.lname FROM Faculty AS T1 JOIN Member_of AS T2 ON T1.facid  =  T2.facid WHERE T1.building  =  'NEB' AND T1.sex  =  'M'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01391", "pred_sql": "SELECT DISTINCT T2.name FROM advisor AS T1 JOIN student AS T2 ON T1.s_ID = T2.ID GROUP BY T2.name HAVING COUNT(*) > 1", "gen_ms": null, "winner": 4, "asked": 5}
+{"id": "train_spider-05400", "pred_sql": "SELECT COUNT(*) FROM branch WHERE membership_amount > (SELECT AVG(membership_amount) FROM branch)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03777", "pred_sql": "SELECT login_name, family_name FROM Course_Authors_and_Tutors", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06210", "pred_sql": "SELECT Status, COUNT(*) FROM roller_coaster GROUP BY Status", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06598", "pred_sql": "SELECT T2.County FROM wine AS T1 INNER JOIN appellations AS T2 ON T1.Appelation = T2.Appelation WHERE T1.Score > 90 GROUP BY T2.County ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-03919", "pred_sql": "SELECT COUNT(*) FROM Stay WHERE Room = 112", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04970", "pred_sql": "SELECT pName FROM Player WHERE HS BETWEEN 500 AND 1500", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04715", "pred_sql": "SELECT customer_address FROM Customers WHERE customer_id = 10", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02993", "pred_sql": "SELECT T1.title FROM film AS T1 INNER JOIN film_category AS T2 ON T1.film_id = T2.film_id INNER JOIN category AS T3 ON T2.category_id = T3.category_id WHERE T1.length > 100 OR T1.rating <> 'PG' AND T1.replacement_cost > 200", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04740", "pred_sql": "SELECT DISTINCT T2.dept_store_id, T2.store_name FROM Departments AS T1 INNER JOIN Department_Stores AS T2 ON T1.dept_store_id = T2.dept_store_id WHERE T1.department_name = 'marketing' INTERSECT SELECT DISTINCT T2.dept_store_id, T2.store_name FROM Departments AS T1 INNER JOIN Department_Stores AS T2 ON T1.dept_store_id = T2.dept_store_id WHERE T1.department_name = 'managing'", "gen_ms": null, "winner": 4, "asked": 5}
+{"id": "train_spider-04741", "pred_sql": "SELECT dept_store_chain_id FROM Department_Store_Chain GROUP BY dept_store_chain_id ORDER BY count(*) DESC LIMIT 2", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06183", "pred_sql": "SELECT Result FROM music_festival GROUP BY Result ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06518", "pred_sql": "SELECT Name FROM wine ORDER BY Score DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01860", "pred_sql": "SELECT T2.Time FROM wrestler AS T1 INNER JOIN Elimination AS T2 ON T1.Wrestler_ID = T2.Wrestler_ID ORDER BY T1.Days_held DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05147", "pred_sql": "SELECT Order_Date FROM Customer_Orders WHERE Product_Price > 1000", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-05976", "pred_sql": "SELECT GName, GType FROM Video_Games ORDER BY GName", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00079", "pred_sql": "SELECT T1.student_id, COUNT(T1.course_id) FROM Student_Course_Registrations AS T1 INNER JOIN Students AS T2 ON T1.student_id = T2.student_id GROUP BY T1.student_id", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03139", "pred_sql": "SELECT count(DISTINCT fault_status) FROM fault_log_parts", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06809", "pred_sql": "SELECT COUNT(DISTINCT alid) FROM airlines WHERE country = 'Russia'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02959", "pred_sql": "SELECT SUM(amount) FROM payment", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02988", "pred_sql": "SELECT payment_date FROM payment ORDER BY payment_date ASC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00330", "pred_sql": "SELECT catalog_entry_name FROM Catalog_Contents WHERE catalog_level_number = 8", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05002", "pred_sql": "SELECT T1.pName, T1.HS FROM Player AS T1 INNER JOIN Tryout AS T2 ON T1.pID = T2.pID WHERE T2.decision = 'yes'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02412", "pred_sql": "SELECT sex, AVG(weight) AS avg_weight, MIN(weight) AS min_weight\nFROM people\nGROUP BY sex", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05833", "pred_sql": "SELECT T1.Author, T2.Result FROM submission AS T1 INNER JOIN Acceptance AS T2 ON T1.Submission_ID = T2.Submission_ID", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01453", "pred_sql": "SELECT name FROM student WHERE id NOT IN (SELECT id FROM takes WHERE course_id = (SELECT course_id FROM course WHERE dept_name = 'Biology'))", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03457", "pred_sql": "SELECT job_id FROM job_history GROUP BY job_id HAVING COUNT(*) >= 2 AND MAX(end_date) - MIN(start_date) > 300", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-05672", "pred_sql": "SELECT COUNT(*) FROM Student WHERE sex = 'F' AND age < 25", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02763", "pred_sql": "SELECT COUNT(DISTINCT T1.Delegate) FROM election AS T1 INNER JOIN county AS T2 ON T1.Counties_Represented LIKE CONCAT('%', T2.County_Id, '%') WHERE T2.Population > 50000", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06815", "pred_sql": "SELECT country FROM airlines WHERE name LIKE 'Orbit%'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04451", "pred_sql": "SELECT name FROM Person WHERE name NOT IN (SELECT friend FROM PersonFriend GROUP BY friend HAVING COUNT(*) > 1)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00679", "pred_sql": "SELECT customer_id, COUNT(*) FROM Accounts GROUP BY customer_id ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04888", "pred_sql": "SELECT Denomination, COUNT(*) FROM school GROUP BY Denomination ORDER BY COUNT(*) DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02064", "pred_sql": "SELECT Party_name FROM party WHERE Party_ID NOT IN (SELECT Party_ID FROM member)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00468", "pred_sql": "SELECT DISTINCT city_code FROM Student", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02813", "pred_sql": "SELECT T1.Name, T1.Name FROM journalist AS T1 JOIN news_report AS T2 ON T1.journalist_ID = T2.journalist_ID ORDER BY T1.Name, T1.Name", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00125", "pred_sql": "SELECT count(DISTINCT bike_id) FROM trip", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03060", "pred_sql": "SELECT b.branch_ID, SUM(l.amount) as total_loans\nFROM bank b\nJOIN loan l ON b.branch_ID = l.branch_ID\nGROUP BY b.branch_ID", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01492", "pred_sql": "SELECT count(*) FROM debate", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01395", "pred_sql": "SELECT T1.building, MAX(T1.capacity) AS max_capacity, AVG(T1.capacity) AS avg_capacity\nFROM classroom AS T1\nGROUP BY T1.building", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06403", "pred_sql": "SELECT Document_ID, Document_Name FROM Documents", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04294", "pred_sql": "SELECT T1.Fname, T1.Lname FROM Student AS T1 INNER JOIN Member_of_club AS T2 ON T1.StuID = T2.StuID WHERE T2.ClubID = (SELECT ClubID FROM Club WHERE ClubName = 'Bootup Baltimore') AND T2.Position = 'President'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03394", "pred_sql": "SELECT T1.Name FROM furniture AS T1 INNER JOIN furniture_manufacte AS T2 ON T1.Furniture_ID = T2.Furniture_ID WHERE T2.Price_in_Dollar < (SELECT MAX(Price_in_Dollar) FROM furniture_manufacte)", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-04793", "pred_sql": "SELECT AVG(product_price) FROM Products WHERE product_type_code = 'Clothes'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03484", "pred_sql": "SELECT * FROM employees WHERE department_id = (SELECT department_id FROM departments WHERE department_name = 'Marketing')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05041", "pred_sql": "SELECT cName FROM College WHERE enr > (SELECT MAX(enr) FROM College WHERE state = 'FL')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04772", "pred_sql": "SELECT supplier_id FROM Product_Suppliers WHERE total_amount_purchased > 50000 OR total_amount_purchased < 30000", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00315", "pred_sql": "SELECT T1.catalog_entry_name FROM Catalog_Contents AS T1 INNER JOIN Catalog_Contents_Additional_Attributes AS T2 ON T1.catalog_entry_id = T2.catalog_entry_id GROUP BY T2.attribute_id ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00878", "pred_sql": "SELECT Name FROM Artist WHERE ArtistId NOT IN (SELECT ArtistId FROM Album)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04944", "pred_sql": "SELECT sum(enr) FROM college", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05813", "pred_sql": "SELECT state FROM Customers GROUP BY state ORDER BY count(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00761", "pred_sql": "SELECT count(*) FROM race", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03944", "pred_sql": "SELECT Brand, COUNT(*) FROM Medication GROUP BY Brand", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01894", "pred_sql": "SELECT donator_name, amount FROM endowment ORDER BY amount DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02680", "pred_sql": "SELECT T3.Location, T2.Name FROM party_host AS T1 INNER JOIN host AS T2 ON T1.Host_ID = T2.Host_ID INNER JOIN party AS T3 ON T1.Party_ID = T3.Party_ID ORDER BY T2.Age ASC", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-05087", "pred_sql": "SELECT Carrier FROM device WHERE Device_ID NOT IN (SELECT Device_ID FROM stock)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05800", "pred_sql": "SELECT COUNT(*) FROM Customers WHERE customer_type_code = (SELECT customer_type_code FROM Customers GROUP BY customer_type_code ORDER BY COUNT(*) DESC LIMIT 1)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03874", "pred_sql": "SELECT T1.Customer_Details, T1.Customer_ID FROM Customers AS T1 JOIN Customer_Policies AS T2 ON T1.Customer_ID = T2.Customer_ID GROUP BY T1.Customer_ID HAVING COUNT(T2.Customer_ID) > 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04607", "pred_sql": "SELECT a.Name, f.Festival_Name FROM nomination n JOIN artwork a ON n.Artwork_ID = a.Artwork_ID JOIN festival_detail f ON n.Festival_ID = f.Festival_ID", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-05873", "pred_sql": "SELECT investor_id, COUNT(*) FROM Transactions WHERE transaction_type_code = 'SALE' GROUP BY investor_id HAVING COUNT(*) > 0", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-05700", "pred_sql": "SELECT count(DISTINCT major) ,  count(DISTINCT city_code) FROM student", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02141", "pred_sql": "SELECT Participant_ID, Participant_Type_Code, Participant_Details FROM Participants", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00167", "pred_sql": "SELECT T1.date FROM weather AS T1 INNER JOIN trip AS T2 ON T1.zip_code = T2.zip_code WHERE T1.events = '' AND T1.events != 'Fog' AND T1.events != 'Rain'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06411", "pred_sql": "SELECT Project_ID, COUNT(*) FROM Documents GROUP BY Project_ID", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00001", "pred_sql": "SELECT name, born_state, age FROM head ORDER BY age", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01666", "pred_sql": "SELECT Theme, Year FROM exhibition WHERE Ticket_Price < 15", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04809", "pred_sql": "SELECT Name FROM pilot WHERE Age >= 25", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05452", "pred_sql": "SELECT T1.LName FROM Student AS T1 INNER JOIN Voting_record AS T2 ON T1.StuID = T2.StuID WHERE T1.Major = 50", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-02392", "pred_sql": "SELECT count(*) FROM campuses", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00673", "pred_sql": "SELECT T1.customer_first_name, T1.customer_last_name, T1.customer_phone FROM Customers AS T1 INNER JOIN Accounts AS T2 ON T1.customer_id = T2.customer_id WHERE T2.account_name = '162'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04699", "pred_sql": "SELECT AVG(gradepoint) FROM Enrolled_in AS T1 INNER JOIN Gradeconversion AS T2 ON T1.Grade = T2.lettergrade WHERE T1.StuID IN (SELECT StuID FROM Student WHERE LName = 'Smith')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02454", "pred_sql": "SELECT M.director, M.title FROM Rating AS R JOIN Movie AS M ON R.mID = M.mID WHERE R.stars = 5", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-02832", "pred_sql": "SELECT T1.Major, COUNT(T1.StuID) AS NumberOfStudents\nFROM Student AS T1\nGROUP BY T1.Major\nORDER BY NumberOfStudents ASC\nLIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03794", "pred_sql": "SELECT subject_name FROM Subjects", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03500", "pred_sql": "SELECT T1.first_name, T1.last_name, T1.hire_date FROM employees AS T1 INNER JOIN departments AS T2 ON T1.department_id = T2.department_id WHERE T1.first_name = 'Clara'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-03496", "pred_sql": "SELECT * FROM employees WHERE salary BETWEEN (SELECT min_salary FROM jobs WHERE job_id = 'IT_PROG') AND (SELECT max_salary FROM jobs WHERE job_id = 'IT_PROG')", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-01517", "pred_sql": "SELECT SUM(t2.Amount_Claimed) FROM Claims_Documents AS t1 INNER JOIN Claim_Headers AS t2 ON t1.Claim_ID = t2.Claim_Header_ID ORDER BY t1.Created_Date DESC LIMIT 1", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-06279", "pred_sql": "SELECT Jan FROM temperature WHERE City_ID = (SELECT City_ID FROM city WHERE City = 'Shanghai')", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01219", "pred_sql": "SELECT date_of_birth FROM Guests WHERE gender_code = 'Male'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02265", "pred_sql": "SELECT Company FROM entrepreneur ORDER BY Money_Requested DESC", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-02659", "pred_sql": "SELECT DISTINCT source_system_code FROM CMI_Cross_References WHERE source_system_code LIKE '%en%'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03088", "pred_sql": "SELECT COUNT(*) FROM Addresses WHERE zip_postcode = '197'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00590", "pred_sql": "SELECT T1.first_name, T1.last_name FROM employees AS T1 INNER JOIN employees AS T2 ON T1.id = T2.reports_to WHERE T2.first_name = 'Nancy' AND T2.last_name = 'Edwards'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00334", "pred_sql": "SELECT attribute_name, attribute_id FROM Attribute_Definitions WHERE attribute_value = '0'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-04600", "pred_sql": "SELECT Name FROM artwork WHERE Type != 'Program Talent Show'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03875", "pred_sql": "SELECT T1.Customer_Details, T1.Customer_ID FROM Customers AS T1 JOIN Customer_Policies AS T2 ON T1.Customer_ID = T2.Customer_ID GROUP BY T1.Customer_ID HAVING COUNT(T2.Customer_ID) > 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01330", "pred_sql": "SELECT dept_name, building FROM department ORDER BY budget DESC LIMIT 1", "gen_ms": null, "winner": 2, "asked": 3}
+{"id": "train_spider-04686", "pred_sql": "SELECT T1.Fname, T1.Lname FROM Faculty AS T1 INNER JOIN Course AS T2 ON T1.FacID = T2.Instructor WHERE T2.CName = 'COMPUTER LITERACY'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05828", "pred_sql": "SELECT college FROM submission GROUP BY college ORDER BY count(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06904", "pred_sql": "SELECT T2.date_order_placed FROM Customers AS T1 INNER JOIN Orders AS T2 ON T1.customer_id = T2.customer_id WHERE T1.customer_name = 'Jeramie'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-00804", "pred_sql": "SELECT shop_id, COUNT(*) as num_of_hh FROM happy_hour GROUP BY shop_id ORDER BY num_of_hh DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06546", "pred_sql": "SELECT MAX(Price) FROM wine WHERE Appelation IN (SELECT Appelation FROM appellations WHERE Area = 'Central Coast') AND YEAR < 2005", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06752", "pred_sql": "SELECT DISTINCT T1.stuid FROM Student AS T1 INNER JOIN Faculty AS T2 ON T1.advisor = T2.facid", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01416", "pred_sql": "SELECT T1.name, T1.salary FROM instructor AS T1 INNER JOIN advisor AS T2 ON T1.ID = T2.i_ID INNER JOIN student AS T3 ON T2.s_ID = T3.ID INNER JOIN department AS T4 ON T3.dept_name = T4.dept_name WHERE T4.dept_name = 'History'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03242", "pred_sql": "SELECT COUNT(T2.STU_NUM) FROM CLASS AS T1 INNER JOIN ENROLL AS T2 ON T1.CLASS_CODE = T2.CLASS_CODE WHERE T1.CRS_CODE = 'ACCT-211'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03820", "pred_sql": "SELECT T1.course_name FROM Courses AS T1 INNER JOIN Student_Course_Enrolment AS T2 ON T1.course_id = T2.course_id GROUP BY T1.course_name ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00328", "pred_sql": "SELECT catalog_entry_name FROM Catalog_Contents WHERE product_stock_number LIKE '2%'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-05992", "pred_sql": "SELECT StuID FROM STUDENT WHERE Advisor = 1121", "gen_ms": null, "winner": 4, "asked": 5}
+{"id": "train_spider-04417", "pred_sql": "SELECT name FROM Person WHERE age < 30", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03520", "pred_sql": "SELECT e.FIRST_NAME, e.LAST_NAME, l.CITY FROM employees e JOIN locations l ON e.LOCATION_ID = l.LOCATION_ID WHERE e.FIRST_NAME LIKE '%Z%'", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-04279", "pred_sql": "SELECT T2.ClubName FROM Member_of_club AS T1 INNER JOIN Club AS T2 ON T1.ClubID = T2.ClubID WHERE T1.Position = 'President' AND T1.StuID IN (SELECT StuID FROM Student WHERE Sex = 'F') GROUP BY T2.ClubName ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00521", "pred_sql": "SELECT T2.Allergy, T1.AllergyType FROM Allergy_Type AS T1 INNER JOIN Has_Allergy AS T2 ON T1.Allergy = T2.Allergy WHERE T2.StuID = (SELECT StuID FROM Student WHERE Fname = 'Lisa') ORDER BY T1.Allergy", "gen_ms": null, "winner": 4, "asked": 5}
+{"id": "train_spider-04455", "pred_sql": "SELECT friend FROM PersonFriend WHERE name = 'Bob'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00165", "pred_sql": "SELECT COUNT(*) FROM trip WHERE end_station_name != 'San Francisco Caltrain 2 (330 Townsend)'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-00305", "pred_sql": "SELECT attribute_data_type FROM Attribute_Definitions WHERE attribute_name = 'Green'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05798", "pred_sql": "SELECT last_name FROM Staff WHERE email_address LIKE \"%wrau%\"", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06038", "pred_sql": "SELECT DISTINCT T1.StuID FROM SportsInfo AS T1 INNER JOIN Plays_Games AS T2 ON T1.StuID = T2.StuID", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01263", "pred_sql": "SELECT apt_type_code FROM Apartments WHERE bathroom_count > 1 GROUP BY apt_type_code ORDER BY COUNT(*) DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06141", "pred_sql": "SELECT DISTINCT T1.customer_name FROM Customers AS T1 INNER JOIN Customer_Orders AS T2 ON T1.customer_id = T2.customer_id INNER JOIN Order_Items AS T3 ON T2.order_id = T3.order_id INNER JOIN Products AS T4 ON T3.product_id = T4.product_id WHERE T4.product_details = 'Latte' INTERSECT SELECT DISTINCT T1.customer_name FROM Customers AS T1 INNER JOIN Customer_Orders AS T2 ON T1.customer_id = T2.customer_id INNER JOIN Order_Items AS T3 ON T2.order_id = T3.order_id INNER JOIN Products AS T4 ON T3.product_id = T4.product_id WHERE T4.product_details = 'Americano'", "gen_ms": null, "winner": 1, "asked": 2}
+{"id": "train_spider-03005", "pred_sql": "SELECT T1.first_name FROM customer AS T1 JOIN rental AS T2 ON T1.customer_id = T2.customer_id WHERE T2.rental_date < '2005-08-23 02:06:01'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00998", "pred_sql": "SELECT Enrollment, Primary_conference FROM university ORDER BY Founded ASC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06764", "pred_sql": "SELECT FacID FROM Faculty WHERE FacID NOT IN (SELECT FacID FROM Faculty_Participates_in)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-05199", "pred_sql": "SELECT T1.Lastname FROM Band AS T1 INNER JOIN Performance AS T2 ON T1.Id = T2.Bandmate ORDER BY T2.StagePosition DESC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 5}
+{"id": "train_spider-03192", "pred_sql": "SELECT count(DISTINCT dept_address) ,  school_code FROM department GROUP BY school_code", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-01803", "pred_sql": "SELECT T2.name, T1.balance FROM CHECKING AS T1 INNER JOIN ACCOUNTS AS T2 ON T1.custid = T2.custid ORDER BY T1.balance ASC LIMIT 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03493", "pred_sql": "SELECT T1.first_name, T1.job_id FROM employees AS T1 INNER JOIN departments AS T2 ON T1.department_id = T2.department_id WHERE T2.department_name = 'Finance'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04673", "pred_sql": "SELECT DName FROM Department WHERE DNO NOT IN (SELECT DNO FROM Minor_in)", "gen_ms": null, "winner": 3, "asked": 4}
+{"id": "train_spider-01045", "pred_sql": "SELECT * FROM chip_model", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-00628", "pred_sql": "SELECT T1.title FROM albums AS T1 INNER JOIN tracks AS T2 ON T1.id = T2.album_id GROUP BY T1.id HAVING COUNT(*) > 10", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06770", "pred_sql": "SELECT COUNT(*) FROM Faculty_Participates_in", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-04425", "pred_sql": "SELECT T1.job, AVG(T1.age) FROM Person AS T1 INNER JOIN PersonFriend AS T2 ON T1.name = T2.name WHERE T1.gender = 'male' GROUP BY T1.job", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06013", "pred_sql": "SELECT StuID, COUNT(SportName) AS SportsCount, SUM(GamesPlayed) AS TotalGamesPlayed FROM SportsInfo GROUP BY StuID", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06160", "pred_sql": "SELECT Song FROM volume WHERE Weeks_on_Top > 1", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-03119", "pred_sql": "SELECT T1.first_name, T1.last_name FROM Students AS T1 INNER JOIN Addresses AS T2 ON T1.address_id = T2.address_id WHERE T2.state_province_county = 'Wisconsin'", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06357", "pred_sql": "SELECT Name FROM driver WHERE Driver_ID NOT IN (SELECT Driver_ID FROM school_bus)", "gen_ms": null, "winner": 0, "asked": 1}
+{"id": "train_spider-06620", "pred_sql": "SELECT T1.Name FROM train AS T1 JOIN train_station AS T2 ON T1.Train_ID = T2.Train_ID JOIN station AS T3 ON T2.Station_ID = T3.Station_ID WHERE T3.Location != 'London'", "gen_ms": null, "winner": 0, "asked": 1}

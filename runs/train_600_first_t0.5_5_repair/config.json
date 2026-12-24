@@ -1,0 +1,14 @@
+{
+  "split": "train",
+  "sample": 600,
+  "voters": [
+    "train_600_ddl_inline",
+    "train_600_ddl_inline_t0.5_s1",
+    "train_600_ddl_inline_t0.5_s2",
+    "train_600_ddl_inline_t0.5_s3",
+    "train_600_ddl_inline_t0.5_s4"
+  ],
+  "repair": true,
+  "pick": "first",
+  "attempt_timeout_s": 5.0
+}

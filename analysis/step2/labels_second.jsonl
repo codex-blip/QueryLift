@@ -1,0 +1,50 @@
+{"id": "train_spider-00244", "cause": "aggregation", "second": null, "note": "MAX(Duration) takes the largest text; the oldest actor (highest age) is never looked up."}
+{"id": "train_spider-00408", "cause": "output_shape", "second": null, "note": "Right origin, but also returns the count num_flights."}
+{"id": "train_spider-00438", "cause": "gold_wrong", "second": null, "note": "Returns salary and name as asked (Lisa Walker, 256481); the gold returns only the name."}
+{"id": "train_spider-02164", "cause": "wrong_column", "second": "alias_swap", "note": "Uses results.milliseconds (race time) instead of lapTimes.milliseconds; nationality is in T2 (drivers), not T1."}
+{"id": "train_spider-02170", "cause": "wrong_column", "second": "column_not_there", "note": "Uses results.position (race result) instead of lapTimes.position; results has no column lap."}
+{"id": "train_spider-02184", "cause": "wrong_condition", "second": "column_not_there", "note": "Filter position = wins also keeps second place with 2 wins; forename is in drivers, which is not joined."}
+{"id": "train_spider-02185", "cause": "column_not_there", "second": "gold_wrong", "note": "forename is in drivers, which is not joined; gold's wins = 1 wrongly drops drivers with more wins."}
+{"id": "train_spider-02189", "cause": "aggregation", "second": "ambiguous", "note": "Counts rows of results (one per car, McLaren 1625) instead of different raceId (780)."}
+{"id": "train_spider-02190", "cause": "aggregation", "second": null, "note": "No GROUP BY constructorId: one total for constructorStandings instead of one count per constructor."}
+{"id": "train_spider-02227", "cause": "wrong_column", "second": null, "note": "Returns drivers.number (car number) instead of COUNT(*) as the number of races."}
+{"id": "train_spider-02704", "cause": "output_shape", "second": null, "note": "Adds SUM(Number_Deaths) and SUM(Damage_millions_USD) into one number instead of two columns."}
+{"id": "train_spider-03665", "cause": "column_not_there", "second": null, "note": "postseason has no column h; the score is postseason.wins. With MAX(wins) the answer is right (5)."}
+{"id": "train_spider-03672", "cause": "wrong_join", "second": "alias_swap", "note": "Joins postseason.team_id_winner to team.team_id ('BS1', no rows) instead of team_id_br ('BOS'); team_id_winner is in T1, not T2."}
+{"id": "train_spider-03694", "cause": "wrong_value", "second": "gold_wrong", "note": "team_id 'BS1' exists only in 1871-1875; home_game has 'BOS' for 2000-2010. Gold sums attendance, five times over."}
+{"id": "train_spider-03700", "cause": "wrong_value", "second": "wrong_column", "note": "team_id 'BS1' exists only in 1871-1875, later it is 'BOS'; also sums attendance instead of games."}
+{"id": "train_spider-03701", "cause": "wrong_column", "second": null, "note": "Returns team_id 'MIN' instead of team.name 'Minnesota Twins'; joined team but did not use its name."}
+{"id": "train_spider-04036", "cause": "output_shape", "second": null, "note": "No DISTINCT: each (Classroom, Grade) pair is listed once per student, 60 rows instead of 12."}
+{"id": "train_spider-04051", "cause": "extra_join", "second": "output_shape", "note": "The join with list is not needed and repeats teacher GEORGETTA once per student (6 times)."}
+{"id": "train_spider-04067", "cause": "gold_wrong", "second": null, "note": "2 is right; the gold finds nobody because FirstName is stored as ' LORIA' with a leading space."}
+{"id": "train_spider-04080", "cause": "aggregation", "second": null, "note": "COUNT(T2.Classroom) counts students instead of different classrooms; SUM(T1.Grade) adds grades instead of counting students."}
+{"id": "train_spider-04323", "cause": "column_not_there", "second": null, "note": "project_details is in Projects, which is not joined; with that join the answer is right."}
+{"id": "train_spider-04324", "cause": "column_not_there", "second": null, "note": "organisation_type is in Organisations, which is not joined to Grants; with that join the answer is right."}
+{"id": "train_spider-04339", "cause": "set_logic", "second": null, "note": "role_code != 'researcher' still keeps projects that also have researchers (2, 5) and misses projects without staff."}
+{"id": "train_spider-04341", "cause": "aggregation", "second": "wrong_column", "note": "COUNT in WHERE without GROUP BY and HAVING; 'omnis' is searched in outcome_details instead of Projects.project_details."}
+{"id": "train_spider-04369", "cause": "output_shape", "second": null, "note": "Right grant (13, 5 documents), but adds an arbitrary document_id as a third column."}
+{"id": "train_spider-04385", "cause": "aggregation", "second": null, "note": "GROUP BY organisation_id collapses the three projects of organisation 4 into one row; needs a subquery."}
+{"id": "train_spider-04393", "cause": "output_shape", "second": "wrong_condition", "note": "Lists role 'leader' twice, once per staff member; the filter also ignores date_to."}
+{"id": "train_spider-04510", "cause": "extra_join", "second": "column_not_there", "note": "Document_Sections drops the least accessed document (349, no sections); the description is in Document_Structures, which is not joined."}
+{"id": "train_spider-04526", "cause": "missing_table", "second": "column_not_there", "note": "Document_Sections, which links images to documents, is left out; Document_Sections_Images has no document_code, so zero rows."}
+{"id": "train_spider-04534", "cause": "aggregation", "second": "alias_swap", "note": "Never counts users per role, sorts by user_id instead; role_description is in T2 (Roles), not T1."}
+{"id": "train_spider-04920", "cause": "column_not_there", "second": null, "note": "store has no District_ID; the link table store_district is not joined."}
+{"id": "train_spider-04923", "cause": "column_not_there", "second": null, "note": "store has no Headquartered_City; it is in district, reached through store_district, which is not joined."}
+{"id": "train_spider-04939", "cause": "gold_wrong", "second": null, "note": "Right: the two products whose max_page_size is not 'A4'; the gold compares product with the page size."}
+{"id": "train_spider-05295", "cause": "set_logic", "second": "wrong_column", "note": "'Both Creative Labs and Sony' written as IN (either one); also returns T2.Name, the maker, not the product name."}
+{"id": "train_spider-05306", "cause": "wrong_column", "second": "extra_join", "note": "Sums Products.Price instead of Manufacturers.Revenue; the join with Products would also repeat Revenue once per product."}
+{"id": "train_spider-05309", "cause": "alias_swap", "second": "ambiguous", "note": "H.Headquarter and P.Revenue in the subquery belong to M (Manufacturers); repaired it is right, gold adds Headquarter."}
+{"id": "train_spider-05317", "cause": "wrong_value", "second": "ambiguous", "note": "Guesses Manufacturer 5 (Fujitsu) for Sony, which is 1; gold counts distinct names (9), not products (10)."}
+{"id": "train_spider-05350", "cause": "aggregation", "second": "gold_wrong", "note": "Groups by Manufacturer instead of product Name and never takes MIN(Price); gold returns two columns not asked for."}
+{"id": "train_spider-05554", "cause": "alias_swap", "second": null, "note": "characteristic_id is in T2 and T3, not in T1 (Products); repaired the count is right (2)."}
+{"id": "train_spider-05557", "cause": "alias_swap", "second": "gold_wrong", "note": "characteristic_name is in T3, not T1 (Products); the gold looks up 'sesame' instead of 'cumin'."}
+{"id": "train_spider-05569", "cause": "wrong_value", "second": "column_not_there", "note": "color_code '4' is blue, red is '9'; product_name is in T1 and Characteristics is not joined."}
+{"id": "train_spider-05592", "cause": "alias_swap", "second": "ambiguous", "note": "color_description is in T1 (Ref_Colors), not T2; repaired it gives yellow, tied with gold's black (1 product each)."}
+{"id": "train_spider-05629", "cause": "missing_table", "second": "wrong_column", "note": "record is left out, so it counts events, not swimmers; T2.name is the event, not the stadium."}
+{"id": "train_spider-05911", "cause": "extra_join", "second": "alias_swap", "note": "Street_Markets is not needed and keeps only 2 of 11 attractions; How_to_Get_There is in T1, not T2."}
+{"id": "train_spider-05912", "cause": "extra_join", "second": "alias_swap", "note": "Street_Markets is not needed and keeps only 2 of 11 attractions; How_to_Get_There is in T1, not T2."}
+{"id": "train_spider-05921", "cause": "wrong_column", "second": "column_not_there", "note": "Returns Tourist_Attractions.Name instead of Royal_Family_Details; the join key in Royal_Family is Royal_Family_ID, not Tourist_Attraction_ID."}
+{"id": "train_spider-05930", "cause": "column_not_there", "second": null, "note": "Tourist_Details is in Visitors, which is not joined; with that join the answer is right."}
+{"id": "train_spider-05944", "cause": "wrong_column", "second": "alias_swap", "note": "star_rating_description is 'star' for every hotel, the rating is star_rating_code; the description is also in T2, not T1."}
+{"id": "train_spider-06231", "cause": "gold_wrong", "second": null, "note": "Returns the rank with fewest captains (1); the gold sorts DESC and returns Midshipman, the most common (4)."}
+{"id": "train_spider-06263", "cause": "ambiguous", "second": null, "note": "Two captains share the lowest age 38; the model lists both ships, the gold only HMS Destiny."}

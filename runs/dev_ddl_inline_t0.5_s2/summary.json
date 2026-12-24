@@ -1,0 +1,165 @@
+{
+  "split": "dev",
+  "split_sha256": "2731132c477ac6cbba881464c274f6131c3eb0e3ed35a6415f0ffc98f7026604",
+  "execution_accuracy": {
+    "correct": 649,
+    "n": 1034,
+    "percent": 62.77
+  },
+  "invalid_sql_percent": 19.34,
+  "timeout_percent": 0.0,
+  "by_hardness": {
+    "easy": {
+      "correct": 209,
+      "n": 248,
+      "percent": 84.27
+    },
+    "medium": {
+      "correct": 300,
+      "n": 446,
+      "percent": 67.26
+    },
+    "hard": {
+      "correct": 84,
+      "n": 174,
+      "percent": 48.28
+    },
+    "extra": {
+      "correct": 56,
+      "n": 166,
+      "percent": 33.73
+    }
+  },
+  "gold_not_empty": {
+    "correct": 616,
+    "n": 985,
+    "percent": 62.54
+  },
+  "gold_not_ambiguous": {
+    "correct": 617,
+    "n": 962,
+    "percent": 64.14
+  },
+  "statuses": {
+    "ok": 834,
+    "error": 200
+  },
+  "reasons": {
+    "match": 619,
+    "error": 200,
+    "row_count": 88,
+    "values": 64,
+    "match_permuted": 30,
+    "column_count": 21,
+    "duplicates": 10,
+    "row_order": 2
+  },
+  "generation_latency": null,
+  "execution_latency": {
+    "n": 834,
+    "median_ms": 0.06,
+    "p95_ms": 1.0
+  },
+  "per_database": {
+    "battle_death": {
+      "correct": 10,
+      "n": 16,
+      "percent": 62.5
+    },
+    "car_1": {
+      "correct": 42,
+      "n": 92,
+      "percent": 45.65
+    },
+    "concert_singer": {
+      "correct": 31,
+      "n": 45,
+      "percent": 68.89
+    },
+    "course_teach": {
+      "correct": 16,
+      "n": 30,
+      "percent": 53.33
+    },
+    "cre_Doc_Template_Mgt": {
+      "correct": 59,
+      "n": 84,
+      "percent": 70.24
+    },
+    "dog_kennels": {
+      "correct": 44,
+      "n": 82,
+      "percent": 53.66
+    },
+    "employee_hire_evaluation": {
+      "correct": 31,
+      "n": 38,
+      "percent": 81.58
+    },
+    "flight_2": {
+      "correct": 65,
+      "n": 80,
+      "percent": 81.25
+    },
+    "museum_visit": {
+      "correct": 13,
+      "n": 18,
+      "percent": 72.22
+    },
+    "network_1": {
+      "correct": 41,
+      "n": 56,
+      "percent": 73.21
+    },
+    "orchestra": {
+      "correct": 36,
+      "n": 40,
+      "percent": 90.0
+    },
+    "pets_1": {
+      "correct": 23,
+      "n": 42,
+      "percent": 54.76
+    },
+    "poker_player": {
+      "correct": 27,
+      "n": 40,
+      "percent": 67.5
+    },
+    "real_estate_properties": {
+      "correct": 2,
+      "n": 4,
+      "percent": 50.0
+    },
+    "singer": {
+      "correct": 26,
+      "n": 30,
+      "percent": 86.67
+    },
+    "student_transcripts_tracking": {
+      "correct": 46,
+      "n": 78,
+      "percent": 58.97
+    },
+    "tvshow": {
+      "correct": 49,
+      "n": 62,
+      "percent": 79.03
+    },
+    "voter_1": {
+      "correct": 10,
+      "n": 15,
+      "percent": 66.67
+    },
+    "world_1": {
+      "correct": 43,
+      "n": 120,
+      "percent": 35.83
+    },
+    "wta_1": {
+      "correct": 35,
+      "n": 62,
+      "percent": 56.45
+    }
+  }
+}

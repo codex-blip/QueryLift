@@ -1,0 +1,19 @@
+{
+  "split": "train",
+  "sample": 600,
+  "format": "ddl",
+  "rules": "none",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+  "dtype": "bfloat16",
+  "decoding": "greedy",
+  "repetition_penalty": 1.0,
+  "answer_start": "```sql\n",
+  "max_new_tokens": 300,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.27.1",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "max_batch_tokens": 16000,
+  "max_batch_size": 32,
+  "prompts_sha256": "36cd4ebb2955edf63a456ae543695b46e3c5c00454a9b01800eef7d353a499a4"
+}

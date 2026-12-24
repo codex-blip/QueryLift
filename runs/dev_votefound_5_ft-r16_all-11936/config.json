@@ -1,0 +1,15 @@
+{
+  "split": "dev",
+  "sample": null,
+  "voters": [
+    "dev_rag_none_0_ft-r16_all-11936",
+    "dev_rag_none_0_tables5_ft-r16_all-11936",
+    "dev_rag_none_0_tables3_ft-r16_all-11936",
+    "dev_rag_random_3_ft-r16_all-11936",
+    "dev_rag_embed_masked_3_ft-r16_all-11936"
+  ],
+  "repair": true,
+  "pick": "vote_found",
+  "attempt_timeout_s": 5.0,
+  "adapter": "r16_all/step_11936"
+}

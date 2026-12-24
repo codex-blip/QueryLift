@@ -1,0 +1,217 @@
+{"id": "train_spider-00244", "change": "better", "cause": "learned_structure", "note": "Examples 1 and 2 show ORDER BY Age DESC LIMIT 1 for the oldest. Old query took MAX(Duration)."}
+{"id": "train_spider-00251", "change": "worse", "cause": "other_logic", "note": "Shows the musical's id instead of its name, although both names are asked for. No example shows an id."}
+{"id": "train_spider-00255", "change": "worse", "cause": "copied_structure", "note": "Selects T2.Name like example 3, but here T2 is musical, so it returns musical names instead of actor names."}
+{"id": "train_spider-00257", "change": "worse", "cause": "gold_or_ambiguous", "note": "Counts are right, shown with Musical_ID instead of the name. The question does not ask for the name."}
+{"id": "train_spider-00261", "change": "better", "cause": "simpler", "note": "The needless filter Result = 'Nominated' is gone. It left out nominations that were won."}
+{"id": "train_spider-00262", "change": "worse", "cause": "copied_name", "note": "Uses the table nomination from example 1. Here the nominees are in musical."}
+{"id": "train_spider-00266", "change": "worse", "cause": "copied_name", "note": "Uses the table nomination from all three examples. Here the nominees are in musical."}
+{"id": "train_spider-00270", "change": "worse", "cause": "copied_name", "note": "Uses the table nomination from all three examples and joins it with musical, which already has everything."}
+{"id": "train_spider-00271", "change": "better", "cause": "simpler", "note": "The needless join with actor and the filter on Result are gone. INTERSECT was already there."}
+{"id": "train_spider-00273", "change": "better", "cause": "gold_or_ambiguous", "note": "The question confuses nominees with awards and gold is faulty. Old answer has the same two names without duplicates."}
+{"id": "train_spider-00415", "change": "better", "cause": "right_names", "note": "Old query joined certificate and used an undefined alias f. New query joins flight."}
+{"id": "train_spider-00417", "change": "better", "cause": "right_names", "note": "Same structure, but it now counts rows in flight, not in certificate."}
+{"id": "train_spider-00419", "change": "worse", "cause": "copied_structure", "note": "Uses count(*) like examples 2 and 3, although example 1 shows the needed count(DISTINCT …). Gives 69 instead of 20."}
+{"id": "train_spider-00424", "change": "better", "cause": "right_names", "note": "Old query read name from certificate and left out aircraft. New query joins all three tables; no example does."}
+{"id": "train_spider-00429", "change": "better", "cause": "gold_or_ambiguous", "note": "Old NOT IN on eid was right. Two employees are called Michael Miller; EXCEPT, as in examples 2 and 3, merges them."}
+{"id": "train_spider-00430", "change": "better", "cause": "gold_or_ambiguous", "note": "Old NOT IN on eid was right. Two employees are called Michael Miller; EXCEPT, as in examples 1 and 2, merges them."}
+{"id": "train_spider-01122", "change": "worse", "cause": "copied_structure", "note": "Adds a needless join like example 2. Mountains without a climber are lost; DISTINCT also removes a repeated country."}
+{"id": "train_spider-01131", "change": "worse", "cause": "column_from_wrong_table", "note": "Aliases swapped: Height is read from climber and Name from mountain. The closest example (1) has them the right way round."}
+{"id": "train_spider-01132", "change": "worse", "cause": "copied_structure", "note": "Starts with SELECT T1 and a join like example 2, but here T1 is climber, which has no Height."}
+{"id": "train_spider-01136", "change": "worse", "cause": "copied_structure", "note": "One table with a filter like example 1. It filters the climber's country, not the mountain's country."}
+{"id": "train_spider-01137", "change": "worse", "cause": "column_from_wrong_table", "note": "Reads Time from mountain (T2), but it belongs to climber (T1). No example explains the alias."}
+{"id": "train_spider-01144", "change": "better", "cause": "learned_structure", "note": "Example 1 shows INTERSECT for the same kind of question. Old query used OR."}
+{"id": "train_spider-01698", "change": "worse", "cause": "copied_structure", "note": "Copies EXCEPT from examples 1 and 3, but without their join, so it compares names with user ids and removes nobody."}
+{"id": "train_spider-01699", "change": "worse", "cause": "copied_name", "note": "Copies order_items, products and product_name from example 2. None of them exist here."}
+{"id": "train_spider-01702", "change": "worse", "cause": "lucky_before", "note": "Before: one row cannot have rating > 8 AND < 5, but the gold is empty too. Now INTERSECT is right, the alias wrong."}
+{"id": "train_spider-01707", "change": "worse", "cause": "name_from_question", "note": "Uses T2.name because the question says name; the real column is title. No example has a column called name."}
+{"id": "train_spider-01716", "change": "worse", "cause": "copied_structure", "note": "Copies EXCEPT from examples 1 and 3, but without their join, so it compares names with user ids and removes nobody."}
+{"id": "train_spider-02132", "change": "better", "cause": "right_names", "note": "Wrong alias and invented employee.essn are fixed. The needless join with employee is still there but harmless."}
+{"id": "train_spider-02164", "change": "better", "cause": "right_names", "note": "Now uses lapTimes, not results, and the right alias. lapTimes is empty, but the logic is right."}
+{"id": "train_spider-02172", "change": "better", "cause": "right_names", "note": "Old query read driverId through the races alias. New query reads it from results, with a subquery for the race."}
+{"id": "train_spider-02178", "change": "worse", "cause": "copied_name", "note": "Copies fname and lname from example 1, and its needless join. The real columns are forename and surname."}
+{"id": "train_spider-02183", "change": "better", "cause": "right_names", "note": "Old query read forename from results. New query joins drivers instead."}
+{"id": "train_spider-02190", "change": "better", "cause": "learned_structure", "note": "All examples show the key plus count(*) with GROUP BY. Old query had no GROUP BY."}
+{"id": "train_spider-02192", "change": "better", "cause": "learned_structure", "note": "Old query read country from races. Example 3 shows the missing join between races and tracks."}
+{"id": "train_spider-02193", "change": "better", "cause": "right_names", "note": "Old query returned circuit names, not race names. The alias is now right."}
+{"id": "train_spider-02202", "change": "worse", "cause": "copied_structure", "note": "Drops DISTINCT like example 1, which also asks for 'different' names without it. Gives 997 rows instead of 42."}
+{"id": "train_spider-02207", "change": "better", "cause": "other", "note": "New query uses UNION over pit stops and results. No example shows UNION. Old query counted both in pitStops."}
+{"id": "train_spider-02209", "change": "worse", "cause": "lucky_before", "note": "Before: stop = 11 and results counted per race, both wrong; pitStops is empty, so it matched. Now it invents driver_id and pit_stops."}
+{"id": "train_spider-02217", "change": "worse", "cause": "gold_or_ambiguous", "note": "Returns Toyota and Honda once each. The gold join repeats them over 140 rows, which nobody asked for."}
+{"id": "train_spider-02230", "change": "better", "cause": "learned_structure", "note": "Driver id is now returned next to the count, as in example 2. Old query gave counts only."}
+{"id": "train_spider-02231", "change": "worse", "cause": "copied_structure", "note": "Selects from T1 like examples 2 and 3, where T1 is the named thing. Here T1 is results, which has no surname."}
+{"id": "train_spider-02232", "change": "worse", "cause": "name_from_question", "note": "Writes driver_id instead of driverId. The name is in no example, but example 2 uses this style (student_id)."}
+{"id": "train_spider-02696", "change": "worse", "cause": "copied_structure", "note": "Copies EXCEPT with a join from example 1 for a simple filter, and invents region_id = 1 (Afghanistan) for Denmark."}
+{"id": "train_spider-02701", "change": "better", "cause": "simpler", "note": "The needless join with affected_region is gone. It changed how often storms appear."}
+{"id": "train_spider-02704", "change": "better", "cause": "learned_structure", "note": "Example 3 shows two aggregates as separate columns. Old query added deaths and damage together."}
+{"id": "train_spider-02708", "change": "worse", "cause": "copied_structure", "note": "All three examples use count(*); the query does too and counts 6 rows instead of 4 distinct regions."}
+{"id": "train_spider-02710", "change": "better", "cause": "other", "note": "New query uses NOT IN with a subquery, but no example shows it. Old query looked for NULL after an inner join."}
+{"id": "train_spider-02711", "change": "better", "cause": "other", "note": "New query uses NOT IN with a subquery, but the examples only show !=. Old query looked for zero cities."}
+{"id": "train_spider-02712", "change": "better", "cause": "right_names", "note": "Old query read Region_name through the affected_region alias. The alias is now right."}
+{"id": "train_spider-02723", "change": "better", "cause": "learned_structure", "note": "Example 1 shows NOT IN, example 3 HAVING >= 2. Old query missed storms without any region."}
+{"id": "train_spider-02725", "change": "better", "cause": "learned_structure", "note": "Example 1 shows a chain of three tables. Old query left out storm and used the number of cities for deaths."}
+{"id": "train_spider-02732", "change": "better", "cause": "learned_structure", "note": "All examples show INTERSECT. Old query asked one row to have two region names."}
+{"id": "train_spider-03633", "change": "worse", "cause": "copied_name", "note": "Uses first_name and last_name; first_name stands in example 2, here it is name_first. Also joins player_award instead of all_star."}
+{"id": "train_spider-03636", "change": "better", "cause": "right_names", "note": "Old query read the player name through the all_star alias. New query has the aliases right."}
+{"id": "train_spider-03640", "change": "better", "cause": "simpler", "note": "The needless join with team is gone. It repeated home games and changed the averages."}
+{"id": "train_spider-03641", "change": "worse", "cause": "copied_structure", "note": "Drops the join and GROUP BY like the one-table examples 2 and 3, but keeps avg() from example 1, which is invalid without a group."}
+{"id": "train_spider-03642", "change": "worse", "cause": "copied_structure", "note": "Join and avg() without an alias, as in examples 1 and 2. Here both tables have attendance, so the column is ambiguous."}
+{"id": "train_spider-03648", "change": "worse", "cause": "copied_structure", "note": "Takes the join order of examples 1 and 2 (link table is T1), but still reads the player names from T1."}
+{"id": "train_spider-03649", "change": "worse", "cause": "copied_name", "note": "Country comes from example 1, the real column is birth_country. The needless join is like example 2."}
+{"id": "train_spider-03650", "change": "worse", "cause": "copied_name", "note": "Copies the tables country and match_season and their join from example 3. Neither table exists here."}
+{"id": "train_spider-03657", "change": "worse", "cause": "gold_or_ambiguous", "note": "Same query with the tables swapped. Teams changed names over the years, and SQLite picks any one of them in both queries."}
+{"id": "train_spider-03658", "change": "worse", "cause": "copied_structure", "note": "All three examples use one table with GROUP BY. It drops the join, but salary has no team name."}
+{"id": "train_spider-03659", "change": "worse", "cause": "copied_structure", "note": "One table with ORDER BY avg() LIMIT 1 as in example 1, so the join with salary and the GROUP BY are missing."}
+{"id": "train_spider-03660", "change": "worse", "cause": "copied_structure", "note": "One table with ORDER BY avg() LIMIT 1 as in example 1, so the join with salary and the GROUP BY are missing."}
+{"id": "train_spider-03695", "change": "worse", "cause": "name_from_question", "note": "Invents the player id 'lenbark01' from the name Len Barker instead of looking it up in player. No example does this."}
+{"id": "train_spider-03696", "change": "worse", "cause": "column_from_wrong_table", "note": "The year filter moved into the subquery on player, which has no year. SQLite takes the outer year, and the query times out."}
+{"id": "train_spider-03713", "change": "worse", "cause": "name_from_question", "note": "Writes color_scheme because the question says color scheme. The real column is color."}
+{"id": "train_spider-03719", "change": "better", "cause": "right_names", "note": "Old query returned the name of a photo, not of the camera lens. Only the alias changed."}
+{"id": "train_spider-04030", "change": "worse", "cause": "name_from_question", "note": "Invents a table classroom for 'room', from the column Classroom. The needless join was there before, with teachers."}
+{"id": "train_spider-04031", "change": "worse", "cause": "name_from_question", "note": "Invents a table classroom for 'room' and adds a filter Grade = 2 taken from the schema values."}
+{"id": "train_spider-04032", "change": "worse", "cause": "name_from_question", "note": "Invents a table classroom for 'room', from the column Classroom. No example shows this name."}
+{"id": "train_spider-04033", "change": "worse", "cause": "name_from_question", "note": "Invents a table classroom for 'room', from the column Classroom. No example shows this name."}
+{"id": "train_spider-04034", "change": "worse", "cause": "copied_name", "note": "Joins a table student, which is in example 2 but not here; students are in list."}
+{"id": "train_spider-04035", "change": "worse", "cause": "name_from_question", "note": "Invents a table classroom for 'room' and joins it. Without examples it used only list. No example shows this name."}
+{"id": "train_spider-04042", "change": "worse", "cause": "copied_structure", "note": "Loses DISTINCT, as in the similar examples 1 and 2 ('are used in'), so classrooms are repeated."}
+{"id": "train_spider-04043", "change": "worse", "cause": "copied_structure", "note": "Plain one-table filter as in example 2, without DISTINCT, so classrooms repeat. Example 3 does show DISTINCT."}
+{"id": "train_spider-04044", "change": "worse", "cause": "copied_structure", "note": "Loses DISTINCT, as in the similar examples 1 and 2 ('are used in'), so classrooms are repeated."}
+{"id": "train_spider-04045", "change": "worse", "cause": "other_logic", "note": "Loses DISTINCT, so classrooms repeat. The examples do not explain it: one has DISTINCT, one has GROUP BY."}
+{"id": "train_spider-04058", "change": "worse", "cause": "copied_name", "note": "Joins the table teaches from examples 1 and 2; it does not exist here. Also invents TeacherID and ID."}
+{"id": "train_spider-04059", "change": "worse", "cause": "copied_name", "note": "Uses the table STUDENT from examples 2 and 3 instead of list; also shortens teachers to TEACHER."}
+{"id": "train_spider-04061", "change": "worse", "cause": "copied_name", "note": "Joins the table teaches from examples 1 and 2; also invents a table students from the question."}
+{"id": "train_spider-04062", "change": "worse", "cause": "copied_name", "note": "Takes the table teaches (example 3) and the column course_name (example 2), and compares the student's name with course_name."}
+{"id": "train_spider-04063", "change": "worse", "cause": "copied_name", "note": "Joins the table teaches from example 1; also invents students and student_id."}
+{"id": "train_spider-04064", "change": "worse", "cause": "copied_name", "note": "Joins the table teaches from example 3. The old answer was also wrong and matched only because the gold result is empty."}
+{"id": "train_spider-04065", "change": "worse", "cause": "copied_name", "note": "Joins the table teaches from example 1; also invents students and student_id."}
+{"id": "train_spider-04069", "change": "worse", "cause": "copied_name", "note": "Counts rows of teaches, the table in examples 1 and 3, instead of list; also invents studentID and teacherID."}
+{"id": "train_spider-04070", "change": "worse", "cause": "copied_name", "note": "Uses the table teaches from examples 1 and 3, and treats the teacher as a student in an invented table students."}
+{"id": "train_spider-04071", "change": "worse", "cause": "copied_name", "note": "Joins the table teaches from example 3 instead of list; also invents student_id."}
+{"id": "train_spider-04072", "change": "worse", "cause": "copied_name", "note": "Uses the table student from example 2 instead of list; the rest of the query is right."}
+{"id": "train_spider-04073", "change": "worse", "cause": "copied_name", "note": "Joins the table teaches from examples 1 and 2; also invents students, teacher_id and student_id."}
+{"id": "train_spider-04074", "change": "worse", "cause": "copied_name", "note": "Uses the table student from example 2 instead of list; the rest of the query is right."}
+{"id": "train_spider-04075", "change": "worse", "cause": "copied_name", "note": "Joins the table teaches from examples 1 and 2; also invents students, teacher_id and student_id."}
+{"id": "train_spider-04078", "change": "worse", "cause": "copied_name", "note": "Replaces teachers with teaches, the table in example 1. The rest is the same as the right answer."}
+{"id": "train_spider-04079", "change": "worse", "cause": "copied_name", "note": "Uses teaches from example 2 and an invented column teacher; also forgets the 'not'."}
+{"id": "train_spider-04322", "change": "better", "cause": "learned_structure", "note": "Example 3 shows INTERSECT with joins. Old query used OR and never joined Projects."}
+{"id": "train_spider-04330", "change": "worse", "cause": "name_from_question", "note": "Writes the table organisation, the singular from the question, instead of Organisations. The rest is right."}
+{"id": "train_spider-04333", "change": "worse", "cause": "column_from_wrong_table", "note": "Uses Organisation_Types instead of Organisations and reads organisation_id from it, which it does not have."}
+{"id": "train_spider-04338", "change": "better", "cause": "learned_structure", "note": "Examples 1 and 2 show NOT IN with a subquery. Old query used a join with !=."}
+{"id": "train_spider-04339", "change": "better", "cause": "learned_structure", "note": "Examples 2 and 3 show NOT IN with a subquery. Old query used a join with !=."}
+{"id": "train_spider-04346", "change": "better", "cause": "simpler", "note": "The needless join with Organisations is gone, and with it the wrong alias. Examples 1 and 2 group one table."}
+{"id": "train_spider-04347", "change": "better", "cause": "simpler", "note": "The needless join with Documents is gone, and with it the wrong alias."}
+{"id": "train_spider-04350", "change": "better", "cause": "simpler", "note": "The needless join with Staff_Roles on an invented key is gone. Examples 1 and 3 count in one table."}
+{"id": "train_spider-04353", "change": "better", "cause": "simpler", "note": "The needless join with Research_Staff is gone, although all three examples have joins."}
+{"id": "train_spider-04355", "change": "better", "cause": "learned_structure", "note": "Example 3 shows ORDER BY date ASC LIMIT 1 for the first one. Old query took the smallest staff_id."}
+{"id": "train_spider-04368", "change": "worse", "cause": "other_logic", "note": "Forgets LIMIT 1 although all three examples have it, so it lists all grants. The added join is needless but harmless."}
+{"id": "train_spider-04371", "change": "worse", "cause": "column_from_wrong_table", "note": "Correct join, but reads organisation_type_description from T1 (organisations) instead of T2 (organisation_types)."}
+{"id": "train_spider-04382", "change": "worse", "cause": "copied_structure", "note": "All examples use one table with ORDER BY; the join to Projects is lost, but organisation_id is only there."}
+{"id": "train_spider-04383", "change": "worse", "cause": "copied_structure", "note": "All examples use one table; the join to Projects is lost, but organisation_id is only there."}
+{"id": "train_spider-04387", "change": "better", "cause": "simpler", "note": "DISTINCT and the needless join with Staff_Roles on an invented key are gone."}
+{"id": "train_spider-04390", "change": "worse", "cause": "copied_structure", "note": "Same one-table form as example 2 (count and GROUP BY); the join to Projects for project_details is lost."}
+{"id": "train_spider-04395", "change": "worse", "cause": "copied_structure", "note": "All examples select one column from one table; the join to Research_Outcomes for the description is lost."}
+{"id": "train_spider-04396", "change": "better", "cause": "simpler", "note": "The extra count column is gone. The examples also return only the most common value."}
+{"id": "train_spider-04397", "change": "better", "cause": "simpler", "note": "The extra count column is gone. The examples also return only the most common value."}
+{"id": "train_spider-04495", "change": "worse", "cause": "copied_structure", "note": "Copies 'T2.Name, T1.…' from example 3, where the person or train table comes second. Here member is T1."}
+{"id": "train_spider-04496", "change": "worse", "cause": "copied_structure", "note": "One table with a simple filter like example 1. Rank_in_Round is in round, so the subquery or join is missing."}
+{"id": "train_spider-04505", "change": "better", "cause": "learned_structure", "note": "Examples 1 and 2 show that most popular means ORDER BY count(*). Old query ordered by the sum of accesses."}
+{"id": "train_spider-04511", "change": "better", "cause": "simpler", "note": "The needless join with Document_Functional_Areas is gone, and with it the wrong alias."}
+{"id": "train_spider-04515", "change": "worse", "cause": "copied_structure", "note": "Copies HAVING count(*) > n from examples 2 and 3, but the question needs sum(access_count)."}
+{"id": "train_spider-04523", "change": "better", "cause": "other", "note": "Old query guessed code '9', which means Keep blank. New query looks up the description through the third table; no example joins three."}
+{"id": "train_spider-04527", "change": "better", "cause": "gold_or_ambiguous", "note": "Four documents tie with two sections. Old query was right too but returned another one of them."}
+{"id": "train_spider-04534", "change": "better", "cause": "lucky_now", "note": "New query drops the logged-in filter. The same role wins only because of the data. Grouping by count comes from the examples."}
+{"id": "train_spider-04900", "change": "better", "cause": "simpler", "note": "The needless join of store and store_district is gone. New query reads district only, like the examples."}
+{"id": "train_spider-04904", "change": "better", "cause": "simpler", "note": "The needless joins with store_district and store are gone. They dropped districts without a store."}
+{"id": "train_spider-04906", "change": "better", "cause": "simpler", "note": "The needless join with store_district is gone, and with it the wrong alias."}
+{"id": "train_spider-04909", "change": "better", "cause": "simpler", "note": "The needless join with store_district is gone, and with it the wrong alias. Example 1 uses one table."}
+{"id": "train_spider-04913", "change": "worse", "cause": "other_logic", "note": "Sums city_area instead of city_population. The gold query is faulty too (LIMIT after SUM), but the new answer is wrong anyway."}
+{"id": "train_spider-04916", "change": "better", "cause": "right_names", "note": "Old query read Store_Name from store_district. New query adds the store table; the examples have no joins."}
+{"id": "train_spider-04920", "change": "better", "cause": "right_names", "note": "Old query invented store.District_ID. New query goes through store_district; example 1 has only a direct join."}
+{"id": "train_spider-04921", "change": "better", "cause": "right_names", "note": "Old query invented the column name Headquarters_City. New query has the real name."}
+{"id": "train_spider-04924", "change": "better", "cause": "right_names", "note": "Old query joined Store_ID with District_ID. New query uses the link table store_district; no example shows this."}
+{"id": "train_spider-04928", "change": "worse", "cause": "column_from_wrong_table", "note": "Correct three-table join, but reads product from T1 (store) instead of T3 (product)."}
+{"id": "train_spider-04930", "change": "worse", "cause": "other_logic", "note": "Returns six columns instead of only the product name. No example lists so many columns."}
+{"id": "train_spider-04931", "change": "worse", "cause": "copied_structure", "note": "Needless joins to store_product and store repeat each product three times. Only example 3, also 'smaller than', has a join; weak link."}
+{"id": "train_spider-04941", "change": "worse", "cause": "name_from_question", "note": "Invents a table city from 'average city area'; district already has all columns. No example has a table city."}
+{"id": "train_spider-05274", "change": "better", "cause": "simpler", "note": "The needless join with Products is gone. It repeated the headquarter three times."}
+{"id": "train_spider-05278", "change": "worse", "cause": "copied_name", "note": "Uses the table company from examples 2 and 3. Here the companies are in Manufacturers."}
+{"id": "train_spider-05280", "change": "worse", "cause": "copied_name", "note": "Uses the table entrepreneur from example 2. Here the companies are in Manufacturers."}
+{"id": "train_spider-05281", "change": "worse", "cause": "copied_name", "note": "Uses the table entrepreneur from example 1. Here the companies are in Manufacturers."}
+{"id": "train_spider-05282", "change": "worse", "cause": "copied_name", "note": "Uses the table company from examples 1 and 3. Here the companies are in Manufacturers."}
+{"id": "train_spider-05283", "change": "worse", "cause": "copied_name", "note": "Uses the table company from examples 1 and 3. Here the companies are in Manufacturers."}
+{"id": "train_spider-05284", "change": "worse", "cause": "copied_name", "note": "Copies example 3 completely: SELECT DISTINCT city FROM addresses. Neither the table nor the column exists here."}
+{"id": "train_spider-05292", "change": "worse", "cause": "copied_name", "note": "Uses the table company and the column Headquarters from example 3. Here they are Manufacturers and Headquarter."}
+{"id": "train_spider-05293", "change": "worse", "cause": "copied_name", "note": "Uses the table company from example 2. Here the companies are in Manufacturers."}
+{"id": "train_spider-05295", "change": "better", "cause": "learned_structure", "note": "Examples show INTERSECT for both. Old query used IN and also returned the manufacturer name."}
+{"id": "train_spider-05296", "change": "better", "cause": "simpler", "note": "The needless subquery on Products is gone. Example 1 shows the direct ORDER BY with LIMIT."}
+{"id": "train_spider-05297", "change": "better", "cause": "simpler", "note": "The needless subquery on Products is gone. It could not sort manufacturers by revenue."}
+{"id": "train_spider-05302", "change": "worse", "cause": "lucky_before", "note": "Before: MAX instead of MIN, right only because Austin has one company. Now it has the same MAX and copies company and headquarters."}
+{"id": "train_spider-05310", "change": "better", "cause": "simpler", "note": "The needless join with Products is gone. With it the model summed Price; now it sums Revenue."}
+{"id": "train_spider-05311", "change": "better", "cause": "simpler", "note": "The needless join with Products is gone. With it the model summed Price; now it sums Revenue."}
+{"id": "train_spider-05313", "change": "worse", "cause": "gold_or_ambiguous", "note": "Averages are right, shown with the manufacturer code instead of the name. The question does not ask for the name."}
+{"id": "train_spider-05315", "change": "worse", "cause": "name_from_question", "note": "Invents product_code (real name: Code) and reads headquarter from products. The one-table form is like the examples."}
+{"id": "train_spider-05318", "change": "worse", "cause": "copied_name", "note": "Uses the table Companies from example 3. Here the companies are in Manufacturers; the rest of the query is right."}
+{"id": "train_spider-05319", "change": "worse", "cause": "copied_name", "note": "Uses the table company from examples 1 and 2. Here the companies are in Manufacturers; the rest is right."}
+{"id": "train_spider-05320", "change": "worse", "cause": "column_from_wrong_table", "note": "Shows the product name (p.Name) instead of the company name (m.Name). The counts are right."}
+{"id": "train_spider-05321", "change": "worse", "cause": "gold_or_ambiguous", "note": "Counts are right, shown with the manufacturer code instead of the name. The question does not ask for the name."}
+{"id": "train_spider-05345", "change": "worse", "cause": "copied_structure", "note": "Puts the average condition into WHERE like all three examples. It needs GROUP BY and HAVING, so the query is invalid."}
+{"id": "train_spider-05531", "change": "worse", "cause": "column_from_wrong_table", "note": "Joins the categories table as T3 and reads product_description from it; the column is in Products (T1)."}
+{"id": "train_spider-05538", "change": "worse", "cause": "name_from_question", "note": "Shortens Ref_Product_Categories to product_categories. The structure is right and the name is in no example."}
+{"id": "train_spider-05541", "change": "worse", "cause": "other_logic", "note": "Skips Ref_Colors and guesses color_code '9' from the schema values; '9' is red. All three examples have a join."}
+{"id": "train_spider-05542", "change": "worse", "cause": "copied_structure", "note": "All examples filter one table with LIKE; the query does the same and loses the join to the categories table."}
+{"id": "train_spider-05543", "change": "worse", "cause": "column_from_wrong_table", "note": "Joins product_characteristics instead of the categories table and reads product_category_description from it. The examples have no join."}
+{"id": "train_spider-05546", "change": "worse", "cause": "copied_structure", "note": "Two examples read several columns of a named item from one table; the needed join to Ref_Colors is lost."}
+{"id": "train_spider-05551", "change": "worse", "cause": "copied_structure", "note": "Filters one table as in examples 2 and 3, without the join, and guesses color_code '9' (red, not white)."}
+{"id": "train_spider-05552", "change": "worse", "cause": "name_from_question", "note": "Invents a link table products_colors; Products already has color_code. No example contains this name."}
+{"id": "train_spider-05554", "change": "better", "cause": "learned_structure", "note": "Example 2 shows count(*) over two joined tables. Old query counted characteristic_id through the wrong alias."}
+{"id": "train_spider-05564", "change": "better", "cause": "learned_structure", "note": "Example 2 shows count(*) over two joined tables. Old query counted characteristic_id through the wrong alias."}
+{"id": "train_spider-05566", "change": "better", "cause": "simpler", "note": "Example 2 shows count(*) over two joined tables. Old query counted characteristic_id through the wrong alias."}
+{"id": "train_spider-05574", "change": "better", "cause": "lucky_now", "note": "The joins are now right, as in example 1. But red is written as a guessed code '9', which happens to be correct."}
+{"id": "train_spider-05576", "change": "better", "cause": "lucky_now", "note": "The joins are now right, but it compares color_code with 'white', which never matches. The count of 1 agrees by luck."}
+{"id": "train_spider-05579", "change": "worse", "cause": "copied_structure", "note": "Examples 2 and 3 start with 'Return the' and join two tables; the needless join to products repeats the unit for each product."}
+{"id": "train_spider-05583", "change": "better", "cause": "simpler", "note": "The needless join with Products is gone, and with it the wrong alias."}
+{"id": "train_spider-05584", "change": "worse", "cause": "column_from_wrong_table", "note": "Reads unit_of_measure from Products and joins Product_Characteristics instead of Ref_Product_Categories."}
+{"id": "train_spider-05585", "change": "better", "cause": "learned_structure", "note": "All examples show a join of two tables with a filter on the other one. Old query had no join."}
+{"id": "train_spider-05587", "change": "worse", "cause": "copied_structure", "note": "All examples read two columns from one table; the query does too, but unit_of_measure needs a join."}
+{"id": "train_spider-05591", "change": "worse", "cause": "copied_structure", "note": "Uses the one-table GROUP BY and count of examples 2 and 3 on Ref_Colors, so it counts colors, not products."}
+{"id": "train_spider-05593", "change": "better", "cause": "lucky_now", "note": "New query counts rows in Ref_Colors and ignores products. Old query was right: yellow and black tie."}
+{"id": "train_spider-05597", "change": "worse", "cause": "column_from_wrong_table", "note": "EXCEPT, as in example 1, would fit, but the second part reads characteristic columns from product_characteristics without the join."}
+{"id": "train_spider-05611", "change": "better", "cause": "simpler", "note": "The needless join with event is gone. It dropped stadiums without events."}
+{"id": "train_spider-05612", "change": "better", "cause": "simpler", "note": "The needless join with event is gone, and with it the wrong alias. Examples count in one table."}
+{"id": "train_spider-05619", "change": "better", "cause": "gold_or_ambiguous", "note": "Old query named each winner once, which is a good answer. Gold repeats swimmers with several wins."}
+{"id": "train_spider-05621", "change": "better", "cause": "right_names", "note": "Old query read name and capacity through the event alias. The alias is now right."}
+{"id": "train_spider-05625", "change": "worse", "cause": "other_logic", "note": "Structure is right, but it writes 'win' as in the question; the data and schema have 'Win', so the result is empty."}
+{"id": "train_spider-05628", "change": "better", "cause": "right_names", "note": "Old query left out event, joined Event_ID with the stadium ID and used a wrong alias. No example has four tables."}
+{"id": "train_spider-05629", "change": "better", "cause": "right_names", "note": "Old query returned event names and never used record. New query has the right alias and table."}
+{"id": "train_spider-05887", "change": "better", "cause": "gold_or_ambiguous", "note": "The question can also mean the different price ranges, so DISTINCT was acceptable. Gold keeps duplicates."}
+{"id": "train_spider-05888", "change": "better", "cause": "simpler", "note": "DISTINCT is gone. The question asks for the price ranges of all the hotels."}
+{"id": "train_spider-05892", "change": "better", "cause": "right_names", "note": "Now picks Other_Details for detail, not Tourist_Attraction_ID. No example shows this column choice."}
+{"id": "train_spider-05896", "change": "worse", "cause": "copied_structure", "note": "Copies LIMIT 5 from example 1 (five oldest people). Here five is the star rating, so 4 of 9 rows are missing."}
+{"id": "train_spider-05909", "change": "worse", "cause": "copied_structure", "note": "Adds a needless join with street_markets like the school_bus joins in examples 1 and 2, then reads how_to_get_there from the wrong table."}
+{"id": "train_spider-05910", "change": "worse", "cause": "copied_structure", "note": "Adds a needless join with street_markets like the school_bus joins in examples 1 and 3, then reads how_to_get_there from the wrong table."}
+{"id": "train_spider-05912", "change": "better", "cause": "simpler", "note": "The needless join with Street_Markets is gone, and with it the wrong alias."}
+{"id": "train_spider-05914", "change": "worse", "cause": "copied_structure", "note": "Copies SELECT T1.…_description from the very similar example 1, but here T1 is Hotels, not the reference table."}
+{"id": "train_spider-05917", "change": "worse", "cause": "copied_structure", "note": "Selects from T1 like examples 2 and 3, but here T1 is Photos, so it returns the photo name 'game1' itself."}
+{"id": "train_spider-05923", "change": "worse", "cause": "column_from_wrong_table", "note": "Joins Street_Markets instead of Tourist_Attractions and reads Shop_ID and How_to_Get_There from it. No example explains this."}
+{"id": "train_spider-05924", "change": "worse", "cause": "copied_structure", "note": "One table with a filter like all three examples. how_to_get_there is in Tourist_Attractions, so the join is missing."}
+{"id": "train_spider-05925", "change": "better", "cause": "right_names", "note": "Old query returned the name of the attraction, not of the staff member. The alias is now right."}
+{"id": "train_spider-05934", "change": "worse", "cause": "column_from_wrong_table", "note": "Filters Visitors by Name, but the column is Tourist_Details. SQLite silently takes the outer attraction Name, so the result is empty."}
+{"id": "train_spider-05936", "change": "better", "cause": "simpler", "note": "The needless join with the star rating table is gone, and with it the wrong alias. Examples use one table."}
+{"id": "train_spider-05938", "change": "better", "cause": "simpler", "note": "The needless join, the extra price column and the wrong alias are gone. Example 1 groups one table."}
+{"id": "train_spider-05945", "change": "worse", "cause": "gold_or_ambiguous", "note": "Counts visits per transport method. 'Most people choose' fits this at least as well as the gold, which counts attractions."}
+{"id": "train_spider-05946", "change": "worse", "cause": "gold_or_ambiguous", "note": "Counts visits per transport method. 'Used the most often' fits this as well as the gold, which counts attractions."}
+{"id": "train_spider-05947", "change": "worse", "cause": "column_from_wrong_table", "note": "Reads the type description from Tourist_Attractions (T1) instead of T2. Same join as before, only the alias is wrong."}
+{"id": "train_spider-05949", "change": "better", "cause": "simpler", "note": "The needless join with Visits is gone. It counted visits, not attractions."}
+{"id": "train_spider-05950", "change": "better", "cause": "other", "note": "Join with Visits is replaced by a needless but harmless join with Locations, similar to examples 1 and 2. Each attraction has one location."}
+{"id": "train_spider-05952", "change": "worse", "cause": "copied_structure", "note": "Copies the SELECT T1 start of example 1, but the join begins with Visits, which has no Name."}
+{"id": "train_spider-05966", "change": "worse", "cause": "copied_name", "note": "Copies WHERE name = '…' from example 2. Visitors has Tourist_Details; SQLite takes the outer attraction name, so the result is empty."}
+{"id": "train_spider-05967", "change": "better", "cause": "learned_structure", "note": "All three examples show NOT IN with a subquery. Old query looked for NULL in Visits."}
+{"id": "train_spider-05968", "change": "better", "cause": "learned_structure", "note": "Examples 1 and 2 show NOT IN with a subquery. Old query looked for NULL in Visits."}
+{"id": "train_spider-06226", "change": "better", "cause": "other", "note": "Sort direction is now right. Example 1 sorts birth dates ascending, so no example directly explains DESC for age."}
+{"id": "train_spider-06239", "change": "better", "cause": "simpler", "note": "The needless join with ship is gone. It also used the class of the ship, not of the captain."}
+{"id": "train_spider-06254", "change": "worse", "cause": "other_logic", "note": "Invents a table country because Panama and Malta are countries. The name itself is in neither question nor examples; joins resemble examples 1 and 3."}
+{"id": "train_spider-06260", "change": "worse", "cause": "other_logic", "note": "Inner join with Captain_ID IS NULL can never return rows. Two examples show the correct NOT IN, but it is not used."}
+{"id": "train_spider-06261", "change": "worse", "cause": "name_from_question", "note": "Invents ship_name in captain. The EXCEPT form is like examples 2 and 3, but the wrong name causes the error."}
+{"id": "train_spider-06262", "change": "worse", "cause": "column_from_wrong_table", "note": "Joins correctly but selects T1.Name, the captain's name, instead of the ship's name T2.Name. The examples have no join."}
+{"id": "train_spider-06264", "change": "better", "cause": "learned_structure", "note": "Example 3 shows NOT IN with a subquery. Old query used a join with != and a wrong alias."}
+{"id": "train_spider-06266", "change": "worse", "cause": "copied_structure", "note": "Example 1 selects from t1 in both INTERSECT parts; the query does too, but T1 is captain here, so it compares captain names."}
+{"id": "train_spider-06267", "change": "worse", "cause": "column_from_wrong_table", "note": "Selects T1.Name (captain) instead of T2.Name (ship) in both INTERSECT parts. No example has INTERSECT."}

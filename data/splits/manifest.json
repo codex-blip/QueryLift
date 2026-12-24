@@ -1,0 +1,257 @@
+{
+  "seed": 42,
+  "val_databases": [
+    "baseball_1",
+    "climbing",
+    "company_1",
+    "cre_Theme_park",
+    "decoration_competition",
+    "document_management",
+    "epinions_1",
+    "flight_1",
+    "formula_1",
+    "manufactory_1",
+    "mountain_photos",
+    "musical",
+    "phone_market",
+    "products_gen_characteristics",
+    "ship_1",
+    "store_product",
+    "storm_record",
+    "student_1",
+    "swimming",
+    "tracking_grants_for_research"
+  ],
+  "selection": {
+    "candidates": 20000,
+    "eligible_candidates": 98,
+    "hardness_distance": 0.029711981826797934,
+    "schema_size_distance": 0.018890162060543336
+  },
+  "splits": {
+    "train": {
+      "examples": 5971,
+      "databases": 120,
+      "distinct_sql": 3411,
+      "hardness_percent": {
+        "easy": 24.4,
+        "medium": 39.5,
+        "hard": 21.2,
+        "extra": 14.9
+      },
+      "gold_empty": 224,
+      "order_ambiguous": 391
+    },
+    "val": {
+      "examples": 1026,
+      "databases": 20,
+      "distinct_sql": 568,
+      "hardness_percent": {
+        "easy": 23.4,
+        "medium": 40.7,
+        "hard": 18.7,
+        "extra": 17.2
+      },
+      "gold_empty": 30,
+      "order_ambiguous": 71
+    },
+    "train_others": {
+      "examples": 1659,
+      "databases": 6,
+      "distinct_sql": 750,
+      "hardness_percent": {
+        "easy": 17.4,
+        "medium": 13.4,
+        "hard": 27.8,
+        "extra": 41.4
+      },
+      "gold_empty": 1362,
+      "order_ambiguous": 0
+    }
+  },
+  "val_examples_per_database": {
+    "flight_1": 96,
+    "products_gen_characteristics": 86,
+    "cre_Theme_park": 84,
+    "baseball_1": 82,
+    "formula_1": 80,
+    "manufactory_1": 80,
+    "tracking_grants_for_research": 78,
+    "student_1": 68,
+    "ship_1": 48,
+    "storm_record": 44,
+    "store_product": 44,
+    "document_management": 42,
+    "musical": 40,
+    "climbing": 40,
+    "epinions_1": 30,
+    "swimming": 30,
+    "mountain_photos": 17,
+    "phone_market": 15,
+    "decoration_competition": 15,
+    "company_1": 7
+  },
+  "val_effective_databases": 15.6,
+  "never_in_val": {
+    "databases": 30,
+    "examples": 1718
+  },
+  "families": [
+    [
+      "activity_1",
+      "allergy_1",
+      "club_1",
+      "college_3",
+      "dorm_1",
+      "game_1",
+      "restaurant_1",
+      "voter_2"
+    ],
+    [
+      "behavior_monitoring",
+      "cre_Drama_Workshop_Groups",
+      "customer_complaints",
+      "customer_deliveries",
+      "customers_and_addresses",
+      "customers_and_invoices",
+      "customers_and_products_contacts",
+      "customers_campaigns_ecommerce",
+      "customers_card_transactions",
+      "department_store",
+      "driving_school",
+      "e_government",
+      "e_learning",
+      "solvency_ii",
+      "student_assessment",
+      "tracking_orders",
+      "tracking_software_problems"
+    ],
+    [
+      "body_builder",
+      "candidate_poll",
+      "entrepreneur",
+      "gymnast",
+      "perpetrator"
+    ],
+    [
+      "chinook_1",
+      "store_1"
+    ],
+    [
+      "climbing",
+      "mountain_photos"
+    ],
+    [
+      "company_employee",
+      "company_office",
+      "gas_company"
+    ],
+    [
+      "cre_Doc_Control_Systems",
+      "cre_Doc_Tracking_DB",
+      "cre_Docs_and_Epenses"
+    ],
+    [
+      "flight_4",
+      "flight_company",
+      "sakila_1"
+    ],
+    [
+      "insurance_and_eClaims",
+      "insurance_fnol",
+      "insurance_policies"
+    ],
+    [
+      "riding_club",
+      "sports_competition"
+    ],
+    [
+      "station_weather",
+      "train_station"
+    ]
+  ],
+  "content_links": [
+    [
+      "activity_1",
+      "college_3",
+      "32 shared values in Faculty.Lname and Faculty.Lname"
+    ],
+    [
+      "chinook_1",
+      "store_1",
+      "325 shared values in Album.Title and albums.title"
+    ],
+    [
+      "company_employee",
+      "company_office",
+      "15 shared values in company.Name and Companies.name"
+    ],
+    [
+      "company_employee",
+      "gas_company",
+      "8 shared values in company.Name and company.Company"
+    ],
+    [
+      "company_office",
+      "gas_company",
+      "8 shared values in Companies.name and company.Company"
+    ],
+    [
+      "flight_4",
+      "sakila_1",
+      "57 shared values in airports.country and country.country"
+    ],
+    [
+      "insurance_and_eClaims",
+      "insurance_fnol",
+      "12 shared values in Customers.Customer_Details and Customers.Customer_name"
+    ],
+    [
+      "insurance_and_eClaims",
+      "insurance_policies",
+      "15 shared values in Customers.Customer_Details and Customers.Customer_Details"
+    ],
+    [
+      "insurance_fnol",
+      "insurance_policies",
+      "12 shared values in Customers.Customer_name and Customers.Customer_Details"
+    ],
+    [
+      "station_weather",
+      "train_station",
+      "7 shared values in train.name and train.Name"
+    ]
+  ],
+  "dropped_broken_gold": [
+    {
+      "id": "train_spider-03153",
+      "db_id": "assets_maintenance",
+      "error": "no such table: Ref_Company_Types"
+    },
+    {
+      "id": "train_spider-04513",
+      "db_id": "document_management",
+      "error": "ORDER BY clause should come after INTERSECT not before"
+    },
+    {
+      "id": "train_spider-04514",
+      "db_id": "document_management",
+      "error": "ORDER BY clause should come after INTERSECT not before"
+    }
+  ],
+  "val_questions_also_in_train": [
+    "count the number of regions",
+    "find the number of students in total",
+    "how many employees do we have",
+    "how many products are there",
+    "how many regions do we have",
+    "how many ships are there",
+    "how many students are there",
+    "how many users are there"
+  ],
+  "sha256": {
+    "train": "c85b37a3e218e9a870c743b043282f0e5ba4c3c909763038c86a413ddc560a87",
+    "val": "3038c95fe27d947b255f707fd6f56c4d39b0023746f18a4f6de604d34d598867",
+    "train_others": "3c930d1f5ecf2ac4cc0de70e0fe3d1c389c8958b170a59f80229fa68127d6fb8"
+  }
+}

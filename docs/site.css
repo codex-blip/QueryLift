@@ -1,0 +1,50 @@
+/* Only what the demo's style.css does not have. */
+a { color: var(--accent); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+header p { max-width: 720px; }
+.lead { margin: 6px 0 16px; color: var(--soft); max-width: 760px; }
+.hero { margin: 8px 0 0; font-size: clamp(34px, 10vw, 48px); white-space: nowrap; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; }
+.hero span { color: var(--soft); font-weight: 400; }
+.hero strong { font-weight: 600; }
+
+.legend { display: flex; gap: 20px; font-size: 14px; color: var(--soft); margin-bottom: 6px; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); vertical-align: -1px; margin-right: 7px; }
+.dot.original { background: var(--card); border: 2.5px solid var(--accent); }
+.bar-row { display: grid; grid-template-columns: 230px 1fr; align-items: center; gap: 12px; font-size: 14px; border-radius: 6px; }
+.bar-row .track { position: relative; height: 38px; margin: 0 24px; }
+.bar-row .track::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 25%); border-right: 1px solid var(--line); }
+.bar-row .link { position: absolute; top: 18px; height: 2px; background: var(--accent); opacity: .45; }
+.bar-row .dot { position: absolute; top: 13px; margin: 0 0 0 -6px; box-shadow: 0 0 0 2px var(--card); }
+.bar-row .value { position: absolute; top: 9px; font-variant-numeric: tabular-nums; background: var(--card); padding: 0 2px; }
+.bar-row .value.left { transform: translateX(calc(-100% - 11px)); } .bar-row .value.right { transform: translateX(11px); }
+.bar-row.chosen .name, .bar-row.chosen .value.right { font-weight: 600; }
+.axis { font-size: 13px; color: var(--soft); } .axis .track { height: 22px; } .axis .track::before { display: none; }
+.axis .track span { position: absolute; transform: translateX(-50%); }
+#tip { position: fixed; z-index: 5; max-width: 300px; background: var(--ink); color: var(--card); font-size: 13px; padding: 7px 10px; border-radius: 6px; pointer-events: none; white-space: pre-line; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.filters .field { flex: 1 1 180px; } .filters .wide { flex-grow: 2; }
+.filters input { font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; width: 100%; }
+#random { font: inherit; background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 9px 22px; }
+#list { max-height: 300px; margin-top: 8px; }
+#list li + li { border-top: 1px solid var(--line); }
+#list button { display: flex; gap: 10px; justify-content: space-between; width: 100%; text-align: left; background: none; border: 0; border-radius: 0; padding: 8px 12px; font-size: 14px; }
+#list button:hover { background: var(--tint); } #list button[aria-current=true] { background: var(--tint); font-weight: 600; }
+#list button:focus-visible { outline-offset: -2px; }
+#list .tag { color: var(--soft); white-space: nowrap; font-weight: 400; } #list .tag.bad { color: var(--bad); }
+
+#question { flex: 1 1 400px; } #question:focus { outline: none; }
+.verdict { font-weight: 600; font-size: 14px; padding: 3px 9px; border-radius: 6px; background: var(--tint); color: var(--accent); }
+.verdict.bad { background: var(--bad-tint); color: var(--bad); }
+#verdict { margin: 0 0 12px; } #why { margin: 0 0 12px; }
+h3 .verdict { margin-left: 6px; font-size: 13px; }
+.actions { margin-top: 8px; } .actions .quiet { margin: 0 6px 6px 0; }
+pre.query { font: 14px/1.6 var(--mono); font-variant-ligatures: none; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); white-space: pre-wrap; overflow-wrap: anywhere; }
+.steps { list-style: decimal; padding-left: 22px; margin-top: 10px; } .steps li, .plain li { margin: 6px 0; }
+.plain { list-style: disc; padding-left: 22px; }
+footer { color: var(--soft); font-size: 13px; }
+
+@media (max-width: 640px) {
+  .bar-row { grid-template-columns: 1fr; gap: 0; } .bar-row .name { padding-top: 8px; }
+  .axis .name { display: none; } #random { width: 100%; }
+}

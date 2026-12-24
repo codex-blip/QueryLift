@@ -1,0 +1,18 @@
+{
+  "split": "val",
+  "sample": null,
+  "voters": [
+    "val_rag_none_0_ft-r16_all-11936",
+    "val_rag_none_0_tables5_ft-r16_all-11936",
+    "val_rag_none_0_tables3_ft-r16_all-11936",
+    "val_rag_random_3_ft-r16_all-11936",
+    "val_rag_embed_masked_3_ft-r16_all-11936",
+    "val_ddl_inline_t0.5_s1_ft-r16_all-11936",
+    "val_ddl_inline_t0.5_s2_ft-r16_all-11936",
+    "val_ddl_inline_t0.5_s3_ft-r16_all-11936",
+    "val_ddl_inline_t0.5_s4_ft-r16_all-11936"
+  ],
+  "repair": true,
+  "pick": "vote_found",
+  "attempt_timeout_s": 5.0
+}

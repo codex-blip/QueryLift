@@ -1,0 +1,139 @@
+"""Build the data of the public website in docs/ from the saved runs of the final test. Needs no GPU, about 1 min.
+
+The website has no model. It shows the saved answers to all 1,034 test questions, and runs their SQL in the visitor's browser on
+copies of the databases. docs/index.html, site.css, site.js and worker.js are written by hand; everything else comes from here.
+
+python scripts/build_site.py
+python -m http.server 8020 --directory docs       # then open http://127.0.0.1:8020
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+from querylift.assistant import VOTERS, as_table
+from querylift.correct import TIMEOUT_S, is_empty, repair
+from querylift.data import ROOT, db_path, load_split
+from querylift.executor import execute
+from querylift.retrieval import used_tables
+from querylift.runs import read_jsonl
+from querylift.schema import read_schema
+from querylift.stats import accuracy, difference
+
+sys.path.insert(0, str(ROOT / "analysis" / "step6"))
+from table import METHODS, folder  # noqa: E402
+
+DOCS = ROOT / "docs"
+END = "_ft-r16_all-11936"
+LARGEST_DB = 5_000_000  # bytes; the results of larger databases are saved in the page instead
+SAVED_ROWS = 50
+SHOWN_METHODS = ("one", "tables5", "similar3", "retry", "first_9", "votefound_9")
+CAUSES = {
+    "gold_wrong": "The reference query is wrong, the returned result is right", "ambiguous": "The question can be read in more than one way",
+    "missing_table": "A table was left out", "wrong_column": "The wrong column or table was used", "aggregation": "Wrong counting, grouping or averaging",
+    "output_shape": "Extra or missing columns, or repeated rows", "wrong_condition": "A wrong or missing filter",
+    "column_not_there": "A column was used in a table that does not have it", "order_limit": "Wrong sorting or limit",
+    "set_logic": "“Both”, “never” or “all” was translated wrongly", "wrong_join": "Tables were connected with the wrong columns",
+    "wrong_value": "A value was written differently from the database", "extra_join": "A table that is not needed was joined",
+    "guessed_code": "A code was guessed instead of looked up", "alias_swap": "The wrong table alias was used",
+    "dialect": "Syntax that SQLite does not have", "other": "Another reason",
+}
+
+
+def answers(run: str) -> dict[str, str | None]:
+    return {p["id"]: p["pred_sql"] for p in read_jsonl(ROOT / "runs" / run / "predictions.jsonl")}
+
+
+def look(job: tuple[str, list[str | None], str | None, str, bool]) -> tuple[list[dict], dict, dict | None]:
+    """What came out of the attempts and of the original model's answer; for large databases also the results."""
+    db, written, baseline, gold, save = job
+    path, attempts = db_path(db), []
+
+    def outcome(sql):
+        r = execute(path, sql, TIMEOUT_S)
+        return {"sql": sql, "status": r.status, "rows": len(r.rows), "empty": r.status == "ok" and is_empty(r), **({"error": r.error} if r.error else {})}
+
+    for sql in written:
+        fixed = repair(path, sql)
+        attempts.append({**outcome(fixed), **({"repaired": True} if fixed != sql else {})})
+
+    def table(sql):
+        t = as_table(execute(path, sql))
+        return {**t, "rows": t["rows"][:SAVED_ROWS]}
+
+    return attempts, outcome(baseline), {s: table(s) for s in {gold, baseline, *(a["sql"] for a in attempts)} if s} if save else None
+
+
+def main() -> None:
+    questions = load_split("dev")
+    voters = [answers(f"dev_{name}{END}") for name in (
+        "rag_none_0", "rag_none_0_tables5", "rag_none_0_tables3", "rag_random_3", "rag_embed_masked_3", *(f"ddl_inline_t0.5_s{s}" for s in (1, 2, 3, 4)))]
+    assert len(voters) == len(VOTERS)
+    final = {p["id"]: p for p in read_jsonl(folder("first_9", True) / "predictions.jsonl")}
+    vote = {p["id"]: p["groups"] for p in read_jsonl(folder("votefound_9", True) / "predictions.jsonl")}
+    right = {tuned: {s["id"]: bool(s["correct"]) for s in read_jsonl(folder(m, tuned) / "scores.jsonl")} for m, tuned in (("one", False), ("first_9", True))}
+    baseline = answers("dev_rag_none_0")
+    labels = {r["id"]: r for r in read_jsonl(ROOT / "analysis" / "step6" / "labels.jsonl")}
+    orders = json.loads((ROOT / "data" / "retrieval" / "tables_dev.json").read_text(encoding="utf-8"))["hybrid_values"]
+    databases = sorted({e.db_id for e in questions})
+    large = {db for db in databases if db_path(db).stat().st_size > LARGEST_DB}
+
+    jobs = [(e.db_id, [v[e.id] for v in voters[:final[e.id]["asked"]]], baseline[e.id], e.gold_sql, e.db_id in large) for e in questions]
+    with ProcessPoolExecutor(6) as pool:
+        looked = list(pool.map(look, jobs, chunksize=4))
+
+    rows, saved = [], {}
+    for e, (attempts, first, results) in zip(questions, looked):
+        f = final[e.id]
+        if attempts[f["winner"]]["sql"] != f["pred_sql"]:
+            raise SystemExit(f"{e.id}: the attempts do not lead to the saved answer")
+        saved |= results or {}
+        reason = labels.get(e.id)
+        rows.append({
+            "id": e.id, "db": e.db_id, "q": e.question, "level": e.hardness, "gold": e.gold_sql, "right": right[True][e.id], "winner": f["winner"],
+            "attempts": attempts, "original": {**first, "right": right[False][e.id]}, "agree": max(vote[e.id], default=0),
+            "tables": orders[e.id]["tables"], "used": sorted(used_tables(f["pred_sql"])) if f["pred_sql"] else [],
+            **({"why": CAUSES[reason["cause"]], "note": re.sub(r"\b([Gg])old\b", lambda m: "Reference" if m[1] == "G" else "reference", reason["note"])}
+               if reason else {}),  # the page says "reference query" and never "gold"
+        })
+    results = []
+    for m in SHOWN_METHODS:
+        scores = [read_jsonl(folder(m, tuned) / "scores.jsonl") for tuned in (False, True)]
+        results.append({"method": m, **{name: [i.estimate, i.low, i.high] for name, i in zip(("original", "tuned"), map(accuracy, scores))}})
+    gain = difference(read_jsonl(folder("first_9", True) / "scores.jsonl"), read_jsonl(folder("one", False) / "scores.jsonl"))
+
+    html = (DOCS / "index.html").read_text(encoding="utf-8")
+    faulty = sum(labels[r["id"]]["cause"] == "gold_wrong" for r in rows if not r["right"])
+    asked = sum(len(r["attempts"]) for r in rows) / len(rows)
+    for text in (f"{results[0]['original'][0]:.1f}%", f"{results[4]['tuned'][0]:.1f}%", f"{gain.estimate:.1f} points", f"{gain.low:.1f} to {gain.high:.1f}",
+                 f"{len(rows):,} questions", f"For {faulty} of the {sum(not r['right'] for r in rows)} wrong answers", f"{asked:.1f} on average",
+                 f"{len(load_split('train')):,} questions about other databases"):  # all numbers that are typed in the page
+        if text not in html:
+            raise SystemExit(f"docs/index.html does not say {text!r}")
+
+    for name in ("data", "db"):
+        shutil.rmtree(DOCS / name, ignore_errors=True)
+        (DOCS / name).mkdir()
+    for db in databases:
+        if db not in large:
+            shutil.copyfile(db_path(db), DOCS / "db" / f"{db}.sqlite")
+    shutil.copyfile(ROOT / "app" / "static" / "style.css", DOCS / "style.css")
+
+    def write(name: str, value) -> None:
+        text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        (DOCS / "data" / name).write_text(re.sub(r"[\ud800-\udfff]", "\ufffd", text), encoding="utf-8")
+
+    write("questions.json", {
+        "voters": [label for label, *_ in VOTERS], "results": results, "questions": rows,
+        "databases": {db: {"tables": {t.name: [c.name for c in t.columns] for t in read_schema(db_path(db))}, "saved": db in large} for db in databases},
+    })
+    write("results_large.json", saved)
+    size = sum(p.stat().st_size for p in DOCS.rglob("*") if p.is_file())
+    print(f"{len(rows)} questions, {len(databases) - len(large)} databases, {size / 1e6:.1f} MB in {DOCS}")
+
+
+if __name__ == "__main__":
+    main()

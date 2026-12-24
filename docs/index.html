@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QueryLift: questions in English, answers from a database</title>
+<meta name="description" content="How much do RAG, retries and fine-tuning improve a small open text-to-SQL model? All 1,034 test answers to explore, with SQL that runs in your browser.">
+<meta property="og:title" content="QueryLift">
+<meta property="og:description" content="A 1.5B model, fine-tuned on one laptop, turns English questions into SQL: 65.6% to 79.2% on Spider. Explore every answer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 12h4V8h4V4h4' fill='none' stroke='%230b6e4f' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header>
+  <div class="top"><h1>QueryLift</h1><a id="repo" hidden>Code on GitHub</a></div>
+  <p>A small open model turns English questions into SQL. This project measures how much RAG, retries and fine-tuning each improve it, on one laptop with 6 GB of video memory.</p>
+</header>
+
+<main>
+  <section aria-labelledby="result-title">
+    <h2 id="result-title">Right answers on the final test</h2>
+    <p class="hero"><span>65.6%</span> <span class="arrow" aria-label="to">→</span> <strong>79.2%</strong></p>
+    <p class="lead">Qwen2.5-Coder-1.5B on the 1,034 questions of the Spider dev set, before and after. The gain is 13.6 points (95% interval 8.9 to 17.9). The databases were not used for training or tuning, and the plan was fixed before the test was opened.</p>
+    <div class="legend"><span><i class="dot original"></i>original model</span><span><i class="dot tuned"></i>fine-tuned model</span></div>
+    <div id="chart" role="group" aria-label="Accuracy per method for both models. The same numbers are in the table below."></div>
+    <details><summary>Show as a table</summary><div class="scroll"><table id="numbers"></table></div></details>
+  </section>
+
+  <section aria-labelledby="explore-title">
+    <h2 id="explore-title">Explore every answer</h2>
+    <p class="lead">These are the saved answers of the final test, also the wrong ones. The model needs a GPU and does not run here, but the SQL does: in your browser, on a copy of the real database.</p>
+    <div class="filters">
+      <div class="field wide"><label for="search">Search</label><input id="search" type="search" placeholder="for example: concert, average age, airport"></div>
+      <div class="field"><label for="database">Database</label><select id="database"><option value="">All databases</option></select></div>
+      <div class="field"><label for="kind">Answers</label><select id="kind">
+        <option value="">All</option><option value="fixed">Fixed: the original model was wrong</option><option value="right">Right</option>
+        <option value="wrong">Wrong</option><option value="broken">Broken: the original model was right</option></select></div>
+      <button type="button" id="random">Random</button>
+    </div>
+    <p id="matches" class="note" role="status"></p>
+    <ul id="list" class="scroll" aria-label="Questions"></ul>
+  </section>
+
+  <div id="detail" hidden>
+    <section>
+      <div class="head"><h2 id="question" tabindex="-1"></h2><span id="where" class="note"></span></div>
+      <p id="verdict"></p>
+      <p id="why" class="note" hidden></p>
+      <div class="editor"><pre id="colours" aria-hidden="true"></pre><textarea id="sql" spellcheck="false" aria-label="SQL, you can edit it"></textarea></div>
+      <div class="head actions"><p class="note" id="edit-note"></p><span><button type="button" id="run" class="quiet">Run</button><button type="button" id="reset" class="quiet" hidden>Back to the model's query</button></span></div>
+      <h3 id="result-heading">Result</h3>
+      <div id="table" class="scroll" tabindex="0" aria-label="Result table"></div>
+      <p id="count" class="note"></p>
+    </section>
+    <section>
+      <h2>Compare</h2>
+      <h3>Original model, one answer <span id="original-verdict"></span></h3>
+      <pre class="query" id="original"></pre><p class="note" id="original-note"></p>
+      <h3>Reference query from Spider</h3>
+      <pre class="query" id="gold"></pre>
+      <p class="actions"><button type="button" class="quiet" id="run-original">Run the original model's query</button><button type="button" class="quiet" id="run-gold">Run the reference query</button></p>
+    </section>
+    <section>
+      <div class="head"><h2>How the system got there</h2><span id="progress" class="note"></span></div>
+      <ol id="attempt-list"></ol>
+      <h3>Tables, most relevant first</h3>
+      <div id="tables"></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Prompt.</strong> The model sees the question and the tables of the database.</li>
+      <li><strong>Answer.</strong> Qwen2.5-Coder-1.5B, fine-tuned with QLoRA on 5,971 questions about other databases, writes SQL.</li>
+      <li><strong>Check.</strong> A rule corrects wrong table aliases. The query runs read-only and with a time limit.</li>
+      <li><strong>Ask again.</strong> If it fails or finds nothing, the model gets another prompt: fewer tables, solved examples, or a random variation. At most 9 answers, 1.8 on average.</li>
+    </ol>
+    <h3>What to keep in mind</h3>
+    <ul class="plain">
+      <li>About one answer in five is wrong, and most of these look normal because the query runs.</li>
+      <li>Some reference queries are wrong too. For 28 of the 215 wrong answers the returned result was right.</li>
+      <li>Spider databases are small and clean. Expect lower accuracy on a real company database.</li>
+      <li>The reasons for wrong answers were written by an AI model that read them one by one.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Questions, reference queries and databases: <a href="https://yale-lily.github.io/spider">Spider</a> (Yu et al., 2018), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Changed: put into one file, with the answers of the model, notes and scores added, which are under the same licence. SQL in the browser: <a href="https://github.com/sql-js/sql.js">sql.js</a>, <a href="vendor/LICENSE-sql.js">MIT</a>.</p>
+  </footer>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script src="site.js"></script>
+</body>
+</html>

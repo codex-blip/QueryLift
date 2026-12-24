@@ -1,0 +1,215 @@
+{"id": "dev-00016", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "Gold returns stadium column Average of one row (730) instead of avg(capacity); the prediction averages all capacities."}
+{"id": "dev-00023", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "Right counts, labelled with stadium_id instead of Name; the question does not say how to show the stadium."}
+{"id": "dev-00044", "cause": "missing_table", "second": null, "gold_faulty": false, "note": "concert left out: counts stadiums with the largest capacity (1) instead of concerts there (0)."}
+{"id": "dev-00050", "cause": "column_not_there", "second": null, "gold_faulty": false, "note": "Writes pet_type; the column in Pets is PetType."}
+{"id": "dev-00053", "cause": "missing_table", "second": "wrong_join", "gold_faulty": false, "note": "Has_Pet left out, joins Pets.PetID = Student.StuID, so the count is 0."}
+{"id": "dev-00054", "cause": "missing_table", "second": "wrong_join", "gold_faulty": false, "note": "Has_Pet left out, joins Pets.PetID = Student.StuID, so the count is 0."}
+{"id": "dev-00057", "cause": "output_shape", "second": "column_not_there", "gold_faulty": false, "note": "Writes pet_type instead of PetType; repaired, Tracy is still listed twice (two dogs), DISTINCT missing."}
+{"id": "dev-00058", "cause": "output_shape", "second": "column_not_there", "gold_faulty": false, "note": "Writes pet_type instead of PetType; repaired, Tracy is still listed twice (two dogs), DISTINCT missing."}
+{"id": "dev-00065", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "IN lists student 1002 (Tracy) once; gold repeats Tracy once per dog. Only the repeat differs."}
+{"id": "dev-00066", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "Question asks only for the first name; gold also returns age and lists Tracy twice."}
+{"id": "dev-00071", "cause": "wrong_column", "second": null, "gold_faulty": false, "note": "Averages weight instead of pet_age, although the question asks for age."}
+{"id": "dev-00072", "cause": "column_not_there", "second": null, "gold_faulty": false, "note": "Writes pet_type and age; the columns in Pets are PetType and pet_age."}
+{"id": "dev-00074", "cause": "column_not_there", "second": null, "gold_faulty": false, "note": "Writes pet_type; the column in Pets is PetType."}
+{"id": "dev-00075", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "Tracy (student 1002) is listed twice, once per pet; DISTINCT missing."}
+{"id": "dev-00095", "cause": "column_not_there", "second": "gold_wrong", "gold_faulty": true, "note": "horsepower is not in model_list; gold sorts text, so '100' comes before '46'"}
+{"id": "dev-00096", "cause": "missing_table", "second": "gold_wrong", "gold_faulty": true, "note": "car_names missing, model_list.ModelId joined to cars_data.Id; gold sorts text horsepower, true minimum 46"}
+{"id": "dev-00098", "cause": "missing_table", "second": "wrong_join", "gold_faulty": false, "note": "car_names missing; join condition compares model_list.Model with its own ModelId"}
+{"id": "dev-00099", "cause": "missing_table", "second": "wrong_join", "gold_faulty": false, "note": "model_list and car_names missing; join condition compares car_makers.Id with its own Maker"}
+{"id": "dev-00100", "cause": "column_not_there", "second": "missing_table", "gold_faulty": false, "note": "MakeId is in car_names, not cars_data; car_names and model_list are missing"}
+{"id": "dev-00101", "cause": "order_limit", "second": null, "gold_faulty": false, "note": "LIMIT 1 returns one of the 35 cars from 1970"}
+{"id": "dev-00102", "cause": "missing_table", "second": "gold_wrong", "gold_faulty": true, "note": "car_makers.Id joined to cars_data.Id without car_names and model_list; gold returns car_names.Make, not the maker"}
+{"id": "dev-00103", "cause": "column_not_there", "second": null, "gold_faulty": false, "note": "cars_data has no makeid, so the subquery reads the outer car_names.MakeId and keeps every model"}
+{"id": "dev-00104", "cause": "missing_table", "second": "wrong_condition", "gold_faulty": false, "note": "cars_data and car_names missing; compares the model name with \"1980\" and adds Country > 1"}
+{"id": "dev-00105", "cause": "missing_table", "second": null, "gold_faulty": false, "note": "countries missing: continents.ContId joined to car_makers.Country, which is a country id"}
+{"id": "dev-00106", "cause": "missing_table", "second": null, "gold_faulty": false, "note": "countries missing: continents.ContId joined to car_makers.Country, which is a country id"}
+{"id": "dev-00110", "cause": "wrong_column", "second": null, "gold_faulty": false, "note": "returns car_makers.Maker (short name) where the question asks for the Id"}
+{"id": "dev-00111", "cause": "wrong_column", "second": "extra_join", "gold_faulty": false, "note": "splits the make into Maker 'amc' and Model 'hornet...' instead of filtering car_names.Make; needless car_makers join"}
+{"id": "dev-00114", "cause": "wrong_value", "second": null, "gold_faulty": false, "note": "'France' instead of the stored 'france' in countries.CountryName"}
+{"id": "dev-00116", "cause": "extra_join", "second": null, "gold_faulty": false, "note": "needless join with car_names counts 253 cars instead of 13 models"}
+{"id": "dev-00121", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "gold returns the numeric maker id; prediction gives maker names, losing only 'hi' with nonexistent maker 10"}
+{"id": "dev-00122", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "gold returns the numeric maker id; prediction gives maker names, losing only 'hi' with nonexistent maker 10"}
+{"id": "dev-00128", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "no GROUP BY Year; averages the year over all cars"}
+{"id": "dev-00130", "cause": "missing_table", "second": null, "gold_faulty": false, "note": "continents missing: compares countries.Continent, a numeric id, with \"europe\""}
+{"id": "dev-00131", "cause": "wrong_column", "second": "gold_wrong", "gold_faulty": true, "note": "returns Model instead of Make; both queries compare horsepower as text, true maximum is 110, not 97"}
+{"id": "dev-00132", "cause": "wrong_column", "second": "gold_wrong", "gold_faulty": true, "note": "returns Model instead of Make; both queries compare horsepower as text, true maximum is 110, not 97"}
+{"id": "dev-00133", "cause": "missing_table", "second": "gold_wrong", "gold_faulty": true, "note": "car_names missing, ModelId joined to cars_data.Id, also sums mpg; gold picks a car with MPG 'null'"}
+{"id": "dev-00134", "cause": "missing_table", "second": "gold_wrong", "gold_faulty": true, "note": "car_names missing, ModelId joined to cars_data.Id; gold picks a car with MPG 'null', true answer mazda"}
+{"id": "dev-00137", "cause": "wrong_join", "second": "extra_join", "gold_faulty": false, "note": "joins model_list.ModelId to car_names.Model (number to name); model_list and car_makers are not needed"}
+{"id": "dev-00138", "cause": "extra_join", "second": "wrong_value", "gold_faulty": false, "note": "needless car_makers joined on its own Id = Country, matching every car; filters \"volkswagen\" instead of volvo"}
+{"id": "dev-00142", "cause": "wrong_column", "second": null, "gold_faulty": false, "note": "counts rows of model_list, where each model appears once, instead of versions in car_names"}
+{"id": "dev-00151", "cause": "missing_table", "second": "wrong_condition", "gold_faulty": false, "note": "cars_data and car_names missing; compares the model name with 3500 instead of Weight, and adds country = 1"}
+{"id": "dev-00152", "cause": "missing_table", "second": "wrong_column", "gold_faulty": false, "note": "car_names missing, ModelId joined to cars_data.Id; \"General Motors\" is in FullName, not Maker"}
+{"id": "dev-00153", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "lists the same years repeatedly: 107 rows for 13 years"}
+{"id": "dev-00159", "cause": "wrong_condition", "second": "gold_wrong", "gold_faulty": true, "note": "compares with max(accelerate), ignoring horsepower; gold picks a car with Horsepower 'null', true count is 399"}
+{"id": "dev-00160", "cause": "wrong_condition", "second": "gold_wrong", "gold_faulty": true, "note": "compares with max(accelerate), ignoring horsepower; gold picks a car with Horsepower 'null', true count is 399"}
+{"id": "dev-00165", "cause": "missing_table", "second": "gold_wrong", "gold_faulty": true, "note": "car_names missing, model_list joined on its own Maker = ModelId; gold picks a car with Horsepower 'null'"}
+{"id": "dev-00166", "cause": "column_not_there", "second": "gold_wrong", "gold_faulty": true, "note": "cars_data has no Maker, model_list no MakerId; car_names is needed; gold picks a car with Horsepower 'null'"}
+{"id": "dev-00167", "cause": "wrong_condition", "second": "gold_wrong", "gold_faulty": true, "note": "\"not more than 3\" cylinders written as < 3; gold's text minimum is '100', wrongly dropping mazda rx-7 gs"}
+{"id": "dev-00168", "cause": "wrong_condition", "second": "gold_wrong", "gold_faulty": true, "note": "minimum horsepower filter missing; the 4 rows are right by luck, since gold's text minimum '100' drops rx-7 gs"}
+{"id": "dev-00171", "cause": "missing_table", "second": "column_not_there", "gold_faulty": false, "note": "car_names missing; cars_data has no ModelId, so the weight filter reads the outer column and keeps all models"}
+{"id": "dev-00172", "cause": "guessed_code", "second": "wrong_join", "gold_faulty": false, "note": "excludes Country = 3 (France) for Ford instead of FullName; ModelId matched with MakeId, cars_data left unconnected"}
+{"id": "dev-00175", "cause": "missing_table", "second": "output_shape", "gold_faulty": false, "note": "model_list and car_names missing, counts car_makers rows, always 1; id column not returned"}
+{"id": "dev-00176", "cause": "missing_table", "second": "wrong_condition", "gold_faulty": false, "note": "car_names missing, so cars are not counted; \"more than 3 cars\" became fewer than 4 models"}
+{"id": "dev-00177", "cause": "set_logic", "second": null, "gold_faulty": false, "note": "\"or\" written as \"and\": requires maker 'fiat' and more than 3 makers together"}
+{"id": "dev-00178", "cause": "aggregation", "second": "missing_table", "gold_faulty": false, "note": "count(*) in WHERE without GROUP BY/HAVING; fiat part skips car_makers, matching CountryId with model_list.Maker"}
+{"id": "dev-00185", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "City is stored as 'Anthony ' with a space, so gold is empty; LIKE '%Anthony%' finds airport ANY."}
+{"id": "dev-00214", "cause": "wrong_value", "second": null, "gold_faulty": false, "note": "Writes 'Jetblue Airways' as in the question; airlines.Airline stores 'JetBlue Airways'."}
+{"id": "dev-00222", "cause": "missing_table", "second": "gold_wrong", "gold_faulty": true, "note": "flights left out: counts airports per city; Albany is right by luck. Gold empty: DestAirport has a leading space."}
+{"id": "dev-00224", "cause": "missing_table", "second": "gold_wrong", "gold_faulty": true, "note": "flights left out: counts airports per city; Albany is right by luck. Gold empty: SourceAirport has a leading space."}
+{"id": "dev-00225", "cause": "gold_wrong", "second": "aggregation", "gold_faulty": true, "note": "Gold empty (leading space in flights codes). AXG is truly most frequent (40, tied with AAF), though only departures counted."}
+{"id": "dev-00226", "cause": "gold_wrong", "second": "aggregation", "gold_faulty": true, "note": "Gold empty (leading space in flights codes). AXG is truly most frequent (40, tied with AAF), though only departures counted."}
+{"id": "dev-00227", "cause": "gold_wrong", "second": "aggregation", "gold_faulty": true, "note": "Gold empty (leading space in flights codes). AID truly has fewest flights (6), though only departures counted."}
+{"id": "dev-00228", "cause": "gold_wrong", "second": "aggregation", "gold_faulty": true, "note": "Gold empty (leading space in flights codes). AID truly has fewest flights (6), though only departures counted."}
+{"id": "dev-00234", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "SourceAirport stores ' AHD' with a leading space; gold searches 'AHD' and is empty, prediction is right."}
+{"id": "dev-00236", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "DestAirport stores ' AHD' with a leading space; gold searches 'AHD' and is empty, prediction is right."}
+{"id": "dev-00245", "cause": "missing_table", "second": "wrong_column", "gold_faulty": false, "note": "airlines left out: compares flights.Airline, which holds the numeric uid, with the name 'United Airlines'."}
+{"id": "dev-00279", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "Sums Bonus per employee (George Chuter, 5900) instead of taking the highest single Bonus (4000)."}
+{"id": "dev-00284", "cause": "wrong_column", "second": "missing_table", "gold_faulty": false, "note": "Sorts by shop.Number_products (products) instead of counting employees in hiring, which is not used."}
+{"id": "dev-00335", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "GROUP BY template_type_code gives a minimum per type (5 rows) instead of the one smallest Version_Number."}
+{"id": "dev-00341", "cause": "column_not_there", "second": null, "gold_faulty": false, "note": "Documents has no template_type_code; it is in Templates, which is not joined."}
+{"id": "dev-00345", "cause": "column_not_there", "second": null, "gold_faulty": false, "note": "Documents has no template_type_code; the subquery needs a join with Templates."}
+{"id": "dev-00353", "cause": "missing_table", "second": null, "gold_faulty": false, "note": "Documents left out, so the unused type 'CV' is listed too."}
+{"id": "dev-00356", "cause": "wrong_column", "second": "missing_table", "gold_faulty": false, "note": "Filters Templates.Template_Details (always empty) instead of Ref_Template_Types.Template_Type_Description."}
+{"id": "dev-00361", "cause": "wrong_value", "second": null, "gold_faulty": false, "note": "Copies 'Korea ' with trailing space from the question; Paragraph_Text stores 'Korea'."}
+{"id": "dev-00362", "cause": "wrong_value", "second": null, "gold_faulty": false, "note": "LIKE '%Korea %' keeps the trailing space; Paragraph_Text is 'Korea'. The join with Documents is unneeded but harmless."}
+{"id": "dev-00369", "cause": "alias_swap", "second": null, "gold_faulty": false, "note": "document_id is written without alias although Documents and Paragraphs both have it: ambiguous column error."}
+{"id": "dev-00373", "cause": "missing_table", "second": null, "gold_faulty": false, "note": "Paragraphs left out: counts rows of Documents per document_id, always 1, so any document wins."}
+{"id": "dev-00387", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "gold compares with lowercase 'little lever urban district', so Anne Walker is not excluded"}
+{"id": "dev-00388", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "gold compares with lowercase 'little lever urban district', so Anne Walker is not excluded"}
+{"id": "dev-00414", "cause": "order_limit", "second": null, "gold_faulty": false, "note": "Sorts age ascending, but 'from old to young' needs ORDER BY age DESC."}
+{"id": "dev-00420", "cause": "other", "second": null, "gold_faulty": false, "note": "Same visitor, correct answer; only type differs: visitor.ID is integer 3, visit.visitor_ID is text '3'."}
+{"id": "dev-00421", "cause": "alias_swap", "second": null, "gold_faulty": false, "note": "museum_id written without alias although it is in museum and visit; the rest of the query is right."}
+{"id": "dev-00423", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "Counts visits per visitor instead of using the largest single Num_of_Ticket (24, Arjen Robben)."}
+{"id": "dev-00439", "cause": "order_limit", "second": null, "gold_faulty": false, "note": "MAX(loser_rank) = 112 is the worst rank; in tennis the highest rank is MIN = 1."}
+{"id": "dev-00440", "cause": "order_limit", "second": null, "gold_faulty": false, "note": "MAX(loser_rank) = 112 is the worst rank; the best rank is MIN = 1."}
+{"id": "dev-00448", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "Same 5 players; name given as players.first_name and last_name instead of the single column winner_name."}
+{"id": "dev-00453", "cause": "order_limit", "second": null, "gold_faulty": false, "note": "Oldest needs birth_date ascending; DESC returns Dorothy, whose birth_date is an empty text."}
+{"id": "dev-00454", "cause": "order_limit", "second": null, "gold_faulty": false, "note": "Oldest needs birth_date ascending; DESC returns Dorothy, whose birth_date is an empty text."}
+{"id": "dev-00463", "cause": "extra_join", "second": "column_not_there", "gold_faulty": false, "note": "Join with rankings multiplies the win count (Serena Williams instead of Angelique Kerber); table winners does not exist."}
+{"id": "dev-00464", "cause": "order_limit", "second": null, "gold_faulty": false, "note": "Sorts by SUM(winner_rank_points) instead of the number of wins, count(*)."}
+{"id": "dev-00470", "cause": "wrong_column", "second": "gold_wrong", "gold_faulty": true, "note": "Averages ranking_points instead of ranking; gold groups by first_name and merges different players with that name."}
+{"id": "dev-00471", "cause": "output_shape", "second": "gold_wrong", "gold_faulty": true, "note": "Right totals per player, but adds player_id; gold groups by first_name and merges different players."}
+{"id": "dev-00486", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "count(*) counts matches (3); Petra Kvitova won twice, so there are 2 different left handed winners."}
+{"id": "dev-00493", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "gold omits the asked result column; prediction returns name, date and result"}
+{"id": "dev-00494", "cause": "wrong_column", "second": null, "gold_faulty": false, "note": "uses death.injured instead of death.killed for the death toll"}
+{"id": "dev-00499", "cause": "missing_table", "second": null, "gold_faulty": false, "note": "skips ship: joins battle.id directly to death.caused_by_ship_id"}
+{"id": "dev-00500", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "gold counts death rows instead of summing injured; HMS Avon with 9 is correct"}
+{"id": "dev-00526", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "Question says less than 2 sections, gold has <= 2; model is right and includes courses without sections."}
+{"id": "dev-00530", "cause": "wrong_column", "second": "wrong_join", "gold_faulty": false, "note": "Uses Students instead of Student_Enrolment and joins semester_id with current_address_id."}
+{"id": "dev-00535", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "DISTINCT missing: Reva Osinski, Frida Huel and others listed once per enrolment (8 rows instead of 5)."}
+{"id": "dev-00536", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "DISTINCT missing: Reva Osinski, Frida Huel and others listed once per enrolment (8 rows instead of 5)."}
+{"id": "dev-00542", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "Gold returns student_id twice (6 columns); model returns exactly the five values asked for, same student 7."}
+{"id": "dev-00545", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "DISTINCT missing: course_name listed once per enrolment (15 rows instead of 10)."}
+{"id": "dev-00546", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "DISTINCT missing: course_name listed once per enrolment (15 rows instead of 10)."}
+{"id": "dev-00549", "cause": "wrong_value", "second": null, "gold_faulty": false, "note": "state_province_county is stored as 'NorthCarolina', model writes 'North Carolina'."}
+{"id": "dev-00550", "cause": "wrong_value", "second": "wrong_condition", "gold_faulty": false, "note": "Writes 'North Carolina' instead of 'NorthCarolina'; also adds country = 'USA', but that address has country 'Gabon'."}
+{"id": "dev-00554", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "Gold searches lower-case 'timmothy' and 'ward' and finds nothing; model finds Timmothy Ward's number."}
+{"id": "dev-00561", "cause": "output_shape", "second": "gold_wrong", "gold_faulty": true, "note": "Adds city, zip_postcode, state_province_county, country to the lines; gold omits line_3 although 'all lines' is asked."}
+{"id": "dev-00571", "cause": "wrong_column", "second": "missing_table", "gold_faulty": false, "note": "Counts student_enrolment_id in Student_Enrolment_Courses instead of student_course_id in Transcript_Contents."}
+{"id": "dev-00572", "cause": "wrong_column", "second": "missing_table", "gold_faulty": false, "note": "Counts course_id in Student_Enrolment_Courses instead of student_course_id in Transcript_Contents."}
+{"id": "dev-00575", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "Same semester: model returns semester_name 'fall 2018', gold semester_id 13; question only says 'the semester'."}
+{"id": "dev-00578", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "Question asks which addresses, gold returns only their number (9); model lists the 9 addresses."}
+{"id": "dev-00580", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "'Students in reverse alphabetical order': model sorts by last_name, gold by other_student_details."}
+{"id": "dev-00583", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "Gold searches country 'haiti', stored is 'Haiti'; model correctly finds Hobart, Warren, Delaney and Jarvis."}
+{"id": "dev-00584", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "Gold searches country 'haiti', stored is 'Haiti'; model correctly finds Hobart, Warren, Delaney and Jarvis."}
+{"id": "dev-00598", "cause": "dialect", "second": "aggregation", "gold_faulty": false, "note": "count(DISTINCT series_name, content) is invalid in SQLite; two separate counts are needed"}
+{"id": "dev-00623", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "also returns TV_series.Channel, although only the series name is to be listed"}
+{"id": "dev-00624", "cause": "wrong_column", "second": "missing_table", "gold_faulty": false, "note": "returns the episode title from the question instead of TV_Channel.series_name; TV_Channel is not joined"}
+{"id": "dev-00635", "cause": "set_logic", "second": "output_shape", "gold_faulty": false, "note": "excludes single channels, not countries: Italy and United Kingdom stay despite channels 700 and 706; countries repeated"}
+{"id": "dev-00636", "cause": "set_logic", "second": "output_shape", "gold_faulty": false, "note": "excludes single channels, not countries: Italy and United Kingdom stay despite channels 700 and 706; countries repeated"}
+{"id": "dev-00642", "cause": "aggregation", "second": "gold_wrong", "gold_faulty": true, "note": "groups by the unique id, never more than 1; gold returns one arbitrary id (700) of Italy's 12"}
+{"id": "dev-00668", "cause": "column_not_there", "second": null, "gold_faulty": false, "note": "Height is in people, which is not joined; poker_player does not have it."}
+{"id": "dev-00669", "cause": "column_not_there", "second": null, "gold_faulty": false, "note": "Height is in people, which is not joined; poker_player does not have it."}
+{"id": "dev-00687", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "Gold counts 305 area codes; there are 51 different states, as the prediction says."}
+{"id": "dev-00722", "cause": "extra_join", "second": null, "gold_faulty": false, "note": "Needless join with countrylanguage counts each Asian country's Population once per language: 36.9 instead of 3.7 billion."}
+{"id": "dev-00723", "cause": "aggregation", "second": "extra_join", "gold_faulty": false, "note": "No SUM(Population) and no MAX(GNP): returns only China's name and population; countrylanguage is not needed."}
+{"id": "dev-00724", "cause": "wrong_column", "second": null, "gold_faulty": false, "note": "Filters Region = 'Africa'; 'Africa' is a Continent value, so no country matches."}
+{"id": "dev-00725", "cause": "wrong_column", "second": null, "gold_faulty": false, "note": "Filters Region = 'Africa'; 'Africa' is a Continent value, so no country matches."}
+{"id": "dev-00730", "cause": "wrong_value", "second": null, "gold_faulty": false, "note": "GovernmentForm = 'Nonmetropolitan Territory of The Netherlands', copied from the schema example, instead of 'US Territory'."}
+{"id": "dev-00734", "cause": "wrong_column", "second": null, "gold_faulty": false, "note": "Filters Region = 'Africa'; 'Africa' is a Continent value, so the count is 0."}
+{"id": "dev-00735", "cause": "wrong_column", "second": null, "gold_faulty": false, "note": "Filters Region = 'Africa'; 'Africa' is a Continent value, so the count is 0."}
+{"id": "dev-00736", "cause": "guessed_code", "second": null, "gold_faulty": false, "note": "Writes CountryCode = 'AW' (that is Code2) instead of finding Aruba by name in country; the code is 'ABW'."}
+{"id": "dev-00737", "cause": "guessed_code", "second": null, "gold_faulty": false, "note": "Writes CountryCode = 'AW' (that is Code2) instead of finding Aruba by name in country; the code is 'ABW'."}
+{"id": "dev-00740", "cause": "order_limit", "second": null, "gold_faulty": false, "note": "Sorts by SUM(Percentage) instead of the number of languages; Netherlands is not among the five countries with 12."}
+{"id": "dev-00741", "cause": "order_limit", "second": null, "gold_faulty": false, "note": "Sorts by SUM(Percentage) instead of the number of languages; Netherlands is not among the five countries with 12."}
+{"id": "dev-00744", "cause": "set_logic", "second": null, "gold_faulty": false, "note": "INTERSECT compares the two counts, not the countries; must count CountryCodes that have both languages (3)."}
+{"id": "dev-00745", "cause": "set_logic", "second": null, "gold_faulty": false, "note": "INTERSECT compares the two counts, not the countries; must count CountryCodes that have both languages (3)."}
+{"id": "dev-00746", "cause": "column_not_there", "second": null, "gold_faulty": false, "note": "countrylanguage has no code2; SQLite silently takes country.Code2, so all 239 countries match. The key is CountryCode."}
+{"id": "dev-00748", "cause": "wrong_condition", "second": "column_not_there", "gold_faulty": false, "note": "IsOfficial = 'T' missing; also code2 is not in countrylanguage, so SQLite takes the outer column and everything matches."}
+{"id": "dev-00749", "cause": "wrong_condition", "second": null, "gold_faulty": false, "note": "IsOfficial = 'T' missing: also lists Monaco, United States and Virgin Islands."}
+{"id": "dev-00754", "cause": "wrong_condition", "second": "column_not_there", "gold_faulty": true, "note": "IsOfficial missing; code2 is not in countrylanguage. Gold writes 'english', 'dutch', 't' in lower case and finds nothing."}
+{"id": "dev-00755", "cause": "gold_wrong", "second": "wrong_condition", "gold_faulty": true, "note": "All 48 names are right; gold returns 19 columns. AND/OR without brackets ignores IsOfficial for Dutch, harmless here."}
+{"id": "dev-00758", "cause": "missing_table", "second": "wrong_condition", "gold_faulty": false, "note": "country left out, so GovernmentForm = 'Republic' is not checked; adds IsOfficial = 'T', which nobody asked for."}
+{"id": "dev-00759", "cause": "wrong_condition", "second": "column_not_there", "gold_faulty": false, "note": "Adds IsOfficial = 'T'; country has no CountryCode (it is Code), so the Republic filter has no effect."}
+{"id": "dev-00760", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "New York is right; gold also returns Population, only the city was asked."}
+{"id": "dev-00761", "cause": "gold_wrong", "second": "aggregation", "gold_faulty": true, "note": "New York is right; gold also returns Population. Summing Population by city name merges two Londons, harmless here."}
+{"id": "dev-00764", "cause": "wrong_join", "second": "wrong_condition", "gold_faulty": false, "note": "Compares Code2 with CountryCode, which never match, so no country is excluded; IsOfficial = 'T' is missing too."}
+{"id": "dev-00765", "cause": "set_logic", "second": "wrong_condition", "gold_faulty": false, "note": "Language != 'English' keeps countries through their other languages, once per language; IsOfficial is missing too."}
+{"id": "dev-00766", "cause": "wrong_column", "second": null, "gold_faulty": false, "note": "Sums city.Population instead of country.Population, so only people in listed cities are counted."}
+{"id": "dev-00767", "cause": "set_logic", "second": "wrong_column", "gold_faulty": false, "note": "Language != 'English' keeps English-speaking countries and repeats rows per language; also sums city.Population, not country.Population."}
+{"id": "dev-00770", "cause": "wrong_condition", "second": null, "gold_faulty": false, "note": "IsOfficial = 'T' missing: counts all 153 languages instead of 40 official ones."}
+{"id": "dev-00771", "cause": "wrong_condition", "second": null, "gold_faulty": false, "note": "IsOfficial = 'T' missing: counts all 153 languages instead of 40 official ones."}
+{"id": "dev-00772", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "'Greater than any country in Europe': model takes MAX(SurfaceArea) (larger than all), gold MIN (larger than at least one)."}
+{"id": "dev-00773", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "'Greater than that of any country': model takes MAX(SurfaceArea) (larger than all), gold MIN (larger than at least one)."}
+{"id": "dev-00774", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "'Less than any country in Asia': model takes MIN(Population) (less than all), gold MAX (less than at least one)."}
+{"id": "dev-00777", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "'Larger than any country in Africa': model takes MAX(Population) (larger than all), gold MIN (larger than at least one)."}
+{"id": "dev-00778", "cause": "set_logic", "second": null, "gold_faulty": false, "note": "Language != 'English' keeps English-speaking countries such as ABW through their other languages, and repeats codes."}
+{"id": "dev-00779", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "Model includes six uninhabited territories without rows in countrylanguage (ATA, BVT, IOT ...); gold starts from countrylanguage."}
+{"id": "dev-00780", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "DISTINCT missing: each CountryCode is listed once per language, 924 rows for 223 countries."}
+{"id": "dev-00781", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "DISTINCT missing: each CountryCode is listed once per language, 924 rows for 223 countries."}
+{"id": "dev-00783", "cause": "wrong_join", "second": null, "gold_faulty": false, "note": "Compares country.Name with CountryCode, so no English-speaking country is excluded; with Code the result equals gold."}
+{"id": "dev-00784", "cause": "wrong_condition", "second": "column_not_there", "gold_faulty": false, "note": "IsOfficial = 'T' missing: loses Danish, Norwegian cities; country has no CountryCode, so the Europe filter has no effect."}
+{"id": "dev-00785", "cause": "wrong_condition", "second": "column_not_there", "gold_faulty": false, "note": "IsOfficial = 'T' missing: loses Danish, Norwegian cities; country has no CountryCode, so the Europe filter has no effect."}
+{"id": "dev-00786", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "359 cities are right; gold writes 'chinese', 'asia', 't' in lower case and finds nothing."}
+{"id": "dev-00790", "cause": "wrong_column", "second": null, "gold_faulty": false, "note": "Returns GovernmentForm ('Federal Republic') instead of HeadOfState for the leader."}
+{"id": "dev-00795", "cause": "aggregation", "second": "wrong_condition", "gold_faulty": false, "note": "Compares each district's AVG(Population) in HAVING instead of filtering cities before counting; the comparison is also reversed (<)."}
+{"id": "dev-00796", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "Filters countries by LifeExpectancy > 72 in WHERE instead of HAVING AVG(LifeExpectancy) > 72 per GovernmentForm."}
+{"id": "dev-00797", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "Filters countries by LifeExpectancy > 72 in WHERE instead of HAVING AVG(LifeExpectancy) > 72 per GovernmentForm."}
+{"id": "dev-00801", "cause": "wrong_column", "second": null, "gold_faulty": false, "note": "'Largest' sorted by Population instead of SurfaceArea, although surface areas are asked."}
+{"id": "dev-00808", "cause": "wrong_condition", "second": null, "gold_faulty": false, "note": "Population > 80000 instead of = 80000; no European country has exactly 80000, so empty is right."}
+{"id": "dev-00810", "cause": "wrong_column", "second": "gold_wrong", "gold_faulty": true, "note": "Sums SurfaceArea instead of Population. Gold writes 'north america' in lower case and finds nothing."}
+{"id": "dev-00811", "cause": "wrong_column", "second": "gold_wrong", "gold_faulty": true, "note": "Sums SurfaceArea instead of Population. Gold writes 'north america' in lower case and finds nothing."}
+{"id": "dev-00816", "cause": "aggregation", "second": "gold_wrong", "gold_faulty": true, "note": "One language for the whole world (LIMIT 1) instead of one per CountryCode; gold adds max(Percentage), not asked."}
+{"id": "dev-00817", "cause": "aggregation", "second": "gold_wrong", "gold_faulty": true, "note": "One row for the whole world (LIMIT 1) instead of one per CountryCode; gold adds max(Percentage), not asked."}
+{"id": "dev-00818", "cause": "aggregation", "second": "gold_wrong", "gold_faulty": true, "note": "MAX(Percentage) taken over Spanish rows, not per country: 2 instead of 21. Gold returns 28 rows of 1."}
+{"id": "dev-00819", "cause": "wrong_condition", "second": "gold_wrong", "gold_faulty": true, "note": "Counts all 28 countries with Spanish; no check that Spanish has the highest Percentage (21). Gold lacks it too."}
+{"id": "dev-00820", "cause": "order_limit", "second": "gold_wrong", "gold_faulty": true, "note": "LIMIT 1 returns only CUB; Spanish leads in 21 countries. Gold lists all 28 with Spanish, plus Percentage."}
+{"id": "dev-00821", "cause": "wrong_condition", "second": "gold_wrong", "gold_faulty": true, "note": "Lists all 28 countries with Spanish, not the 21 where its Percentage is highest. Gold lacks this check too."}
+{"id": "dev-00844", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "Every conductor has exactly 1 orchestra; Valeri Gergiev is as correct as Michael Tilson Thomas."}
+{"id": "dev-00845", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "Every conductor has exactly 1 orchestra; Valeri Gergiev is as correct as Michael Tilson Thomas."}
+{"id": "dev-00851", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "Sorted by COUNT(*) descending, gold ascending; 'sorted by their frequency' gives no direction."}
+{"id": "dev-00860", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "Groups by Year_of_Founded instead of Orchestra_ID: counts performances per year, not per orchestra."}
+{"id": "dev-00861", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "Groups by Year_of_Founded instead of Orchestra_ID: counts performances per year, not per orchestra."}
+{"id": "dev-00866", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "DISTINCT gives the 4 different grades, gold one grade per student (16); question gives no hint."}
+{"id": "dev-00890", "cause": "missing_table", "second": null, "gold_faulty": false, "note": "Second Highschooler for the friend is missing (Friend joined twice), so it returns Kyle's own name."}
+{"id": "dev-00891", "cause": "wrong_join", "second": null, "gold_faulty": false, "note": "Subquery joins Highschooler on friend_id instead of student_id: finds a student who has Kyle as friend."}
+{"id": "dev-00892", "cause": "wrong_join", "second": null, "gold_faulty": false, "note": "Joins Highschooler on friend_id instead of student_id: counts students who list Kyle (2), not Kyle's friends (1)."}
+{"id": "dev-00893", "cause": "wrong_join", "second": null, "gold_faulty": false, "note": "Filters friend_id instead of student_id: counts students who list Kyle (2), not Kyle's friends (1)."}
+{"id": "dev-00898", "cause": "wrong_join", "second": "output_shape", "gold_faulty": false, "note": "Joins Likes.liked_id with friend_id instead of the student's id: tests if the friend is liked; also repeats ids."}
+{"id": "dev-00900", "cause": "wrong_join", "second": "output_shape", "gold_faulty": false, "note": "Joins Likes.liked_id with friend_id instead of the student's id: tests if the friend is liked; also repeats names."}
+{"id": "dev-00901", "cause": "wrong_join", "second": "output_shape", "gold_faulty": false, "note": "Joins Likes.liked_id with friend_id instead of the student's id: tests if the friend is liked; also repeats names."}
+{"id": "dev-00904", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "'Have likes' read as likes received (liked_id); gold counts likes given (student_id)."}
+{"id": "dev-00905", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "'Have likes' read as likes received (liked_id); gold counts likes given (student_id)."}
+{"id": "dev-00909", "cause": "ambiguous", "second": null, "gold_faulty": false, "note": "'Have 2 or more likes' read as received (liked_id: Kris, Cassandra); gold counts likes given (student_id)."}
+{"id": "dev-00914", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "Join with Friend counts a student's grade once per friend in the average (10.25 instead of 10.43)."}
+{"id": "dev-00915", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "Join with Friend counts a student's grade once per friend in the average (10.25 instead of 10.43)."}
+{"id": "dev-00920", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "avg(age) over the join counts a dog once per treatment (15 rows) instead of 9 dogs once."}
+{"id": "dev-00921", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "avg(age) over the join counts a dog once per treatment (15 rows) instead of 9 dogs once."}
+{"id": "dev-00923", "cause": "set_logic", "second": null, "gold_faulty": false, "note": "\"Indiana or more than two treatments\" written as both conditions together, so no rows."}
+{"id": "dev-00924", "cause": "aggregation", "second": null, "gold_faulty": false, "note": "Tests single treatments (cost_of_treatment > 1000, maximum is 945) instead of the sum per dog."}
+{"id": "dev-00925", "cause": "wrong_condition", "second": "aggregation", "gold_faulty": false, "note": "NOT IN with sum <= 1000 is reversed, keeps the expensive ones; also sums per owner phone, not per dog."}
+{"id": "dev-00937", "cause": "missing_table", "second": "gold_wrong", "gold_faulty": true, "note": "Dogs left out, joins owner_id = treatment_id. Gold sorts by count(*), not cost; correct is Stoltenberg (1601)."}
+{"id": "dev-00944", "cause": "output_shape", "second": "gold_wrong", "gold_faulty": true, "note": "Lists Tillman, Kshlerin and others once per treatment, DISTINCT missing. Gold lacks ON, so returns all 15 professionals."}
+{"id": "dev-00945", "cause": "output_shape", "second": "gold_wrong", "gold_faulty": true, "note": "Lists Tillman, Kshlerin and others once per treatment, DISTINCT missing. Gold lacks ON, so returns all 15 professionals."}
+{"id": "dev-00950", "cause": "column_not_there", "second": null, "gold_faulty": false, "note": "size_description is in Sizes, which is not joined; Dogs has only size_code."}
+{"id": "dev-00954", "cause": "order_limit", "second": "aggregation", "gold_faulty": false, "note": "Sorts by breed_name with LIMIT 1 instead of counting dogs per breed; returns a BUL, the most common breed."}
+{"id": "dev-00955", "cause": "order_limit", "second": "aggregation", "gold_faulty": false, "note": "Sorts by breed_code with LIMIT 1 instead of counting dogs per breed; returns a BUL, the most common breed."}
+{"id": "dev-00958", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "Lists each dog's dates once per treatment (15 rows) instead of once per dog (9); DISTINCT missing."}
+{"id": "dev-00959", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "Lists each dog's dates once per treatment (15 rows) instead of once per dog (9); DISTINCT missing."}
+{"id": "dev-00960", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "Gold uses max(age), the oldest dogs. Prediction finds the only dog of age 1, owner Nicolas."}
+{"id": "dev-00961", "cause": "gold_wrong", "second": null, "gold_faulty": true, "note": "Gold uses max(age), the oldest dogs. Prediction finds the only dog of age 1, owner Nicolas."}
+{"id": "dev-00996", "cause": "missing_table", "second": "wrong_join", "gold_faulty": false, "note": "Dogs, which links breed and size, left out; joins breed_code = size_code, which never match."}
+{"id": "dev-00998", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "Repeats the same professional and treatment type, for example Monte 'Take for a Walk' twice; DISTINCT missing."}
+{"id": "dev-00999", "cause": "output_shape", "second": null, "gold_faulty": false, "note": "Repeats the same professional and treatment type, for example Monte 'Take for a Walk' twice; DISTINCT missing."}
+{"id": "dev-01032", "cause": "wrong_condition", "second": "output_shape", "gold_faulty": false, "note": "invents the filter property_type_code = 'House'; also lists the description twice"}

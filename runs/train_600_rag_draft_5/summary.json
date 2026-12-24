@@ -1,0 +1,614 @@
+{
+  "split": "train",
+  "split_sha256": "c85b37a3e218e9a870c743b043282f0e5ba4c3c909763038c86a413ddc560a87",
+  "execution_accuracy": {
+    "correct": 366,
+    "n": 600,
+    "percent": 61.0
+  },
+  "invalid_sql_percent": 25.0,
+  "timeout_percent": 0.0,
+  "by_hardness": {
+    "easy": {
+      "correct": 114,
+      "n": 138,
+      "percent": 82.61
+    },
+    "medium": {
+      "correct": 138,
+      "n": 233,
+      "percent": 59.23
+    },
+    "hard": {
+      "correct": 73,
+      "n": 135,
+      "percent": 54.07
+    },
+    "extra": {
+      "correct": 41,
+      "n": 94,
+      "percent": 43.62
+    }
+  },
+  "gold_not_empty": {
+    "correct": 349,
+    "n": 577,
+    "percent": 60.49
+  },
+  "gold_not_ambiguous": {
+    "correct": 345,
+    "n": 565,
+    "percent": 61.06
+  },
+  "statuses": {
+    "error": 150,
+    "ok": 450
+  },
+  "reasons": {
+    "match": 355,
+    "error": 150,
+    "row_count": 43,
+    "values": 27,
+    "match_permuted": 11,
+    "column_count": 8,
+    "duplicates": 6
+  },
+  "generation_latency": null,
+  "execution_latency": {
+    "n": 450,
+    "median_ms": 0.19,
+    "p95_ms": 2.56
+  },
+  "per_database": {
+    "activity_1": {
+      "correct": 8,
+      "n": 13,
+      "percent": 61.54
+    },
+    "aircraft": {
+      "correct": 3,
+      "n": 3,
+      "percent": 100.0
+    },
+    "allergy_1": {
+      "correct": 10,
+      "n": 15,
+      "percent": 66.67
+    },
+    "apartment_rentals": {
+      "correct": 8,
+      "n": 10,
+      "percent": 80.0
+    },
+    "assets_maintenance": {
+      "correct": 0,
+      "n": 1,
+      "percent": 0.0
+    },
+    "behavior_monitoring": {
+      "correct": 7,
+      "n": 9,
+      "percent": 77.78
+    },
+    "bike_1": {
+      "correct": 10,
+      "n": 11,
+      "percent": 90.91
+    },
+    "body_builder": {
+      "correct": 1,
+      "n": 2,
+      "percent": 50.0
+    },
+    "book_2": {
+      "correct": 2,
+      "n": 2,
+      "percent": 100.0
+    },
+    "browser_web": {
+      "correct": 3,
+      "n": 4,
+      "percent": 75.0
+    },
+    "candidate_poll": {
+      "correct": 3,
+      "n": 4,
+      "percent": 75.0
+    },
+    "chinook_1": {
+      "correct": 7,
+      "n": 10,
+      "percent": 70.0
+    },
+    "cinema": {
+      "correct": 0,
+      "n": 2,
+      "percent": 0.0
+    },
+    "city_record": {
+      "correct": 3,
+      "n": 6,
+      "percent": 50.0
+    },
+    "club_1": {
+      "correct": 4,
+      "n": 5,
+      "percent": 80.0
+    },
+    "coffee_shop": {
+      "correct": 5,
+      "n": 5,
+      "percent": 100.0
+    },
+    "college_1": {
+      "correct": 3,
+      "n": 14,
+      "percent": 21.43
+    },
+    "college_2": {
+      "correct": 12,
+      "n": 18,
+      "percent": 66.67
+    },
+    "college_3": {
+      "correct": 8,
+      "n": 13,
+      "percent": 61.54
+    },
+    "company_office": {
+      "correct": 5,
+      "n": 7,
+      "percent": 71.43
+    },
+    "county_public_safety": {
+      "correct": 3,
+      "n": 3,
+      "percent": 100.0
+    },
+    "cre_Doc_Tracking_DB": {
+      "correct": 6,
+      "n": 9,
+      "percent": 66.67
+    },
+    "cre_Docs_and_Epenses": {
+      "correct": 4,
+      "n": 7,
+      "percent": 57.14
+    },
+    "cre_Drama_Workshop_Groups": {
+      "correct": 4,
+      "n": 7,
+      "percent": 57.14
+    },
+    "csu_1": {
+      "correct": 2,
+      "n": 4,
+      "percent": 50.0
+    },
+    "culture_company": {
+      "correct": 3,
+      "n": 3,
+      "percent": 100.0
+    },
+    "customer_complaints": {
+      "correct": 4,
+      "n": 6,
+      "percent": 66.67
+    },
+    "customers_and_addresses": {
+      "correct": 3,
+      "n": 7,
+      "percent": 42.86
+    },
+    "customers_and_invoices": {
+      "correct": 1,
+      "n": 3,
+      "percent": 33.33
+    },
+    "customers_card_transactions": {
+      "correct": 5,
+      "n": 9,
+      "percent": 55.56
+    },
+    "debate": {
+      "correct": 1,
+      "n": 2,
+      "percent": 50.0
+    },
+    "department_management": {
+      "correct": 4,
+      "n": 4,
+      "percent": 100.0
+    },
+    "department_store": {
+      "correct": 3,
+      "n": 9,
+      "percent": 33.33
+    },
+    "device": {
+      "correct": 3,
+      "n": 3,
+      "percent": 100.0
+    },
+    "dorm_1": {
+      "correct": 5,
+      "n": 10,
+      "percent": 50.0
+    },
+    "driving_school": {
+      "correct": 3,
+      "n": 5,
+      "percent": 60.0
+    },
+    "e_government": {
+      "correct": 1,
+      "n": 4,
+      "percent": 25.0
+    },
+    "e_learning": {
+      "correct": 6,
+      "n": 7,
+      "percent": 85.71
+    },
+    "election": {
+      "correct": 1,
+      "n": 3,
+      "percent": 33.33
+    },
+    "election_representative": {
+      "correct": 1,
+      "n": 1,
+      "percent": 100.0
+    },
+    "entertainment_awards": {
+      "correct": 3,
+      "n": 4,
+      "percent": 75.0
+    },
+    "entrepreneur": {
+      "correct": 5,
+      "n": 6,
+      "percent": 83.33
+    },
+    "farm": {
+      "correct": 1,
+      "n": 2,
+      "percent": 50.0
+    },
+    "film_rank": {
+      "correct": 2,
+      "n": 2,
+      "percent": 100.0
+    },
+    "flight_4": {
+      "correct": 8,
+      "n": 11,
+      "percent": 72.73
+    },
+    "flight_company": {
+      "correct": 1,
+      "n": 1,
+      "percent": 100.0
+    },
+    "game_1": {
+      "correct": 9,
+      "n": 10,
+      "percent": 90.0
+    },
+    "game_injury": {
+      "correct": 1,
+      "n": 1,
+      "percent": 100.0
+    },
+    "gas_company": {
+      "correct": 3,
+      "n": 8,
+      "percent": 37.5
+    },
+    "gymnast": {
+      "correct": 1,
+      "n": 6,
+      "percent": 16.67
+    },
+    "hospital_1": {
+      "correct": 5,
+      "n": 7,
+      "percent": 71.43
+    },
+    "hr_1": {
+      "correct": 5,
+      "n": 12,
+      "percent": 41.67
+    },
+    "icfp_1": {
+      "correct": 2,
+      "n": 5,
+      "percent": 40.0
+    },
+    "inn_1": {
+      "correct": 4,
+      "n": 4,
+      "percent": 100.0
+    },
+    "insurance_and_eClaims": {
+      "correct": 1,
+      "n": 4,
+      "percent": 25.0
+    },
+    "insurance_fnol": {
+      "correct": 2,
+      "n": 3,
+      "percent": 66.67
+    },
+    "insurance_policies": {
+      "correct": 4,
+      "n": 7,
+      "percent": 57.14
+    },
+    "journal_committee": {
+      "correct": 2,
+      "n": 2,
+      "percent": 100.0
+    },
+    "loan_1": {
+      "correct": 6,
+      "n": 10,
+      "percent": 60.0
+    },
+    "local_govt_and_lot": {
+      "correct": 0,
+      "n": 1,
+      "percent": 0.0
+    },
+    "local_govt_in_alabama": {
+      "correct": 1,
+      "n": 1,
+      "percent": 100.0
+    },
+    "local_govt_mdm": {
+      "correct": 1,
+      "n": 1,
+      "percent": 100.0
+    },
+    "machine_repair": {
+      "correct": 1,
+      "n": 2,
+      "percent": 50.0
+    },
+    "manufacturer": {
+      "correct": 0,
+      "n": 3,
+      "percent": 0.0
+    },
+    "match_season": {
+      "correct": 1,
+      "n": 7,
+      "percent": 14.29
+    },
+    "medicine_enzyme_interaction": {
+      "correct": 6,
+      "n": 8,
+      "percent": 75.0
+    },
+    "movie_1": {
+      "correct": 4,
+      "n": 10,
+      "percent": 40.0
+    },
+    "music_1": {
+      "correct": 4,
+      "n": 9,
+      "percent": 44.44
+    },
+    "music_2": {
+      "correct": 4,
+      "n": 9,
+      "percent": 44.44
+    },
+    "music_4": {
+      "correct": 6,
+      "n": 8,
+      "percent": 75.0
+    },
+    "network_2": {
+      "correct": 5,
+      "n": 10,
+      "percent": 50.0
+    },
+    "news_report": {
+      "correct": 1,
+      "n": 3,
+      "percent": 33.33
+    },
+    "party_host": {
+      "correct": 4,
+      "n": 6,
+      "percent": 66.67
+    },
+    "party_people": {
+      "correct": 1,
+      "n": 2,
+      "percent": 50.0
+    },
+    "performance_attendance": {
+      "correct": 1,
+      "n": 3,
+      "percent": 33.33
+    },
+    "perpetrator": {
+      "correct": 1,
+      "n": 1,
+      "percent": 100.0
+    },
+    "phone_1": {
+      "correct": 2,
+      "n": 3,
+      "percent": 66.67
+    },
+    "product_catalog": {
+      "correct": 2,
+      "n": 8,
+      "percent": 25.0
+    },
+    "products_for_hire": {
+      "correct": 2,
+      "n": 2,
+      "percent": 100.0
+    },
+    "program_share": {
+      "correct": 1,
+      "n": 3,
+      "percent": 33.33
+    },
+    "race_track": {
+      "correct": 2,
+      "n": 2,
+      "percent": 100.0
+    },
+    "railway": {
+      "correct": 1,
+      "n": 1,
+      "percent": 100.0
+    },
+    "restaurant_1": {
+      "correct": 4,
+      "n": 6,
+      "percent": 66.67
+    },
+    "riding_club": {
+      "correct": 1,
+      "n": 2,
+      "percent": 50.0
+    },
+    "roller_coaster": {
+      "correct": 2,
+      "n": 2,
+      "percent": 100.0
+    },
+    "sakila_1": {
+      "correct": 5,
+      "n": 8,
+      "percent": 62.5
+    },
+    "school_bus": {
+      "correct": 2,
+      "n": 2,
+      "percent": 100.0
+    },
+    "school_finance": {
+      "correct": 3,
+      "n": 4,
+      "percent": 75.0
+    },
+    "school_player": {
+      "correct": 1,
+      "n": 1,
+      "percent": 100.0
+    },
+    "scientist_1": {
+      "correct": 1,
+      "n": 2,
+      "percent": 50.0
+    },
+    "ship_mission": {
+      "correct": 3,
+      "n": 3,
+      "percent": 100.0
+    },
+    "shop_membership": {
+      "correct": 2,
+      "n": 6,
+      "percent": 33.33
+    },
+    "small_bank_1": {
+      "correct": 3,
+      "n": 4,
+      "percent": 75.0
+    },
+    "soccer_2": {
+      "correct": 7,
+      "n": 14,
+      "percent": 50.0
+    },
+    "sports_competition": {
+      "correct": 2,
+      "n": 4,
+      "percent": 50.0
+    },
+    "station_weather": {
+      "correct": 2,
+      "n": 2,
+      "percent": 100.0
+    },
+    "store_1": {
+      "correct": 6,
+      "n": 7,
+      "percent": 85.71
+    },
+    "student_assessment": {
+      "correct": 4,
+      "n": 5,
+      "percent": 80.0
+    },
+    "theme_gallery": {
+      "correct": 4,
+      "n": 4,
+      "percent": 100.0
+    },
+    "tracking_orders": {
+      "correct": 5,
+      "n": 6,
+      "percent": 83.33
+    },
+    "tracking_share_transactions": {
+      "correct": 3,
+      "n": 6,
+      "percent": 50.0
+    },
+    "tracking_software_problems": {
+      "correct": 4,
+      "n": 5,
+      "percent": 80.0
+    },
+    "train_station": {
+      "correct": 1,
+      "n": 4,
+      "percent": 25.0
+    },
+    "twitter_1": {
+      "correct": 1,
+      "n": 1,
+      "percent": 100.0
+    },
+    "university_basketball": {
+      "correct": 1,
+      "n": 3,
+      "percent": 33.33
+    },
+    "voter_2": {
+      "correct": 1,
+      "n": 5,
+      "percent": 20.0
+    },
+    "wedding": {
+      "correct": 1,
+      "n": 2,
+      "percent": 50.0
+    },
+    "wine_1": {
+      "correct": 8,
+      "n": 14,
+      "percent": 57.14
+    },
+    "workshop_paper": {
+      "correct": 4,
+      "n": 5,
+      "percent": 80.0
+    },
+    "wrestler": {
+      "correct": 4,
+      "n": 5,
+      "percent": 80.0
+    }
+  }
+}

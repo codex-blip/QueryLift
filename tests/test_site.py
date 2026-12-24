@@ -1,0 +1,79 @@
+"""The public website in docs/: what it shows must be what the saved runs say. Contract in SPEC.md. No browser needed."""
+import json
+import re
+
+import pytest
+
+from querylift.data import ROOT
+from querylift.runs import read_jsonl
+
+DOCS = ROOT / "docs"
+FINAL, ORIGINAL = "dev_first_9_ft-r16_all-11936", "dev_rag_none_0"
+
+pytestmark = pytest.mark.skipif(not (DOCS / "data" / "questions.json").exists(), reason="run scripts/build_site.py first")
+
+
+@pytest.fixture(scope="module")
+def site():
+    return json.loads((DOCS / "data" / "questions.json").read_text(encoding="utf-8"))
+
+
+def by_id(run, file, key):
+    return {row["id"]: row[key] for row in read_jsonl(ROOT / "runs" / run / file)}
+
+
+def test_every_question_is_there_once_with_the_saved_verdicts(site):
+    ids = [q["id"] for q in site["questions"]]
+    assert len(ids) == len(set(ids)) == 1034
+    assert {q["id"]: q["right"] for q in site["questions"]} == by_id(FINAL, "scores.jsonl", "correct")
+    assert {q["id"]: q["original"]["right"] for q in site["questions"]} == by_id(ORIGINAL, "scores.jsonl", "correct")
+
+
+def test_the_queries_shown_are_the_saved_ones(site):
+    assert {q["id"]: q["attempts"][q["winner"]]["sql"] for q in site["questions"]} == by_id(FINAL, "predictions.jsonl", "pred_sql")
+    assert {q["id"]: q["original"]["sql"] for q in site["questions"]} == by_id(ORIGINAL, "predictions.jsonl", "pred_sql")
+    assert {q["id"]: len(q["attempts"]) for q in site["questions"]} == by_id(FINAL, "predictions.jsonl", "asked")
+
+
+def test_only_wrong_answers_have_a_reason_and_all_of_them_do(site):
+    assert all(("why" in q) != q["right"] for q in site["questions"])
+
+
+def test_chart_numbers_are_the_shares_of_right_answers(site):
+    shares = {r["method"]: r for r in site["results"]}
+    for run, method, model in ((ORIGINAL, "one", "original"), (FINAL, "first_9", "tuned")):
+        verdicts = by_id(run, "scores.jsonl", "correct").values()
+        value, low, high = shares[method][model]
+        assert value == pytest.approx(100 * sum(verdicts) / len(verdicts)) and low < value < high
+
+
+def test_every_database_can_be_loaded_or_has_all_results_saved(site):
+    saved = json.loads((DOCS / "data" / "results_large.json").read_text(encoding="utf-8"))
+    assert {q["db"] for q in site["questions"]} == set(site["databases"])
+    for name, db in site["databases"].items():
+        assert db["saved"] != (DOCS / "db" / f"{name}.sqlite").is_file()
+    for q in site["questions"]:
+        if site["databases"][q["db"]]["saved"]:
+            assert all(sql in saved for sql in (q["gold"], q["original"]["sql"], q["attempts"][q["winner"]]["sql"]) if sql)
+
+
+def test_addresses_are_relative_and_their_files_exist():
+    html = (DOCS / "index.html").read_text(encoding="utf-8")
+    script = (DOCS / "site.js").read_text(encoding="utf-8")
+    worker = (DOCS / "worker.js").read_text(encoding="utf-8")
+    asked = re.findall(r'(?:src|href)="([^"#]+)"', html) + re.findall(r'(?:fetch|Worker|importScripts)\("([^"]+)"', script + worker)
+    local = [a for a in asked if not a.startswith(("https://", "data:"))]
+    assert {"site.js", "style.css", "site.css", "worker.js", "vendor/sql-wasm.js", "data/questions.json", "data/results_large.json"} <= set(local)
+    assert all((DOCS / a).is_file() for a in local) and (DOCS / "vendor" / "sql-wasm.wasm").is_file()
+    assert not re.search(r"""(?:src|href)=["']/|["'`]/(?:data|db|vendor|static)/""", html + script + worker)
+    assert (DOCS / ".nojekyll").exists()
+
+
+@pytest.mark.parametrize("script", [DOCS / "site.js", ROOT / "app" / "static" / "app.js"], ids=["website", "demo"])
+def test_data_is_never_inserted_as_html(script):
+    code = re.sub(r"//.*", "", script.read_text(encoding="utf-8"))
+    assert not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function", code)
+
+
+def test_the_website_uses_the_style_of_the_demo():
+    assert (DOCS / "style.css").read_bytes() == (ROOT / "app" / "static" / "style.css").read_bytes()

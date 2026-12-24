@@ -1,0 +1,102 @@
+:root {
+  --paper: #f7f8f7; --card: #ffffff; --ink: #17211d; --soft: #5a6761; --line: #dbe1dd;
+  --accent: #0b6e4f; --accent-ink: #ffffff; --tint: #e5f1ec; --bad: #a8321f; --bad-tint: #f9e9e5; --warn: #875a00;
+  --keyword: #0b6e4f; --text: #9a4a12; --number: #3b55a5;
+  --mono: "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111614; --card: #1a211e; --ink: #e7ede9; --soft: #9daaa3; --line: #2f3a35;
+    --accent: #55c39a; --accent-ink: #0c1a14; --tint: #1c332a; --bad: #f08a74; --bad-tint: #3a211c; --warn: #e3b35a;
+    --keyword: #55c39a; --text: #e8a873; --number: #9db1f0;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+header, main { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 32px; padding-bottom: 20px; }
+h1 { margin: 0; font-size: 28px; letter-spacing: -0.01em; }
+header p { margin: 4px 0 0; color: var(--soft); }
+h2 { margin: 0; font-size: 18px; }
+h3 { margin: 0; font-size: 15px; }
+main { padding-bottom: 64px; }
+form, section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+label, legend { font-weight: 600; font-size: 14px; }
+small { font-weight: 400; color: var(--soft); font-size: 13px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+textarea, select, button { font: inherit; color: inherit; }
+textarea, select { background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; width: 100%; }
+#question { resize: vertical; font-size: 17px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; margin-top: 14px; }
+.controls .field { flex: 1 1 220px; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+fieldset legend { padding: 0; margin-bottom: 6px; }
+fieldset label { font-weight: 400; font-size: 15px; padding: 8px 0; }
+input[type=radio] { accent-color: var(--accent); }
+button { cursor: pointer; border-radius: 7px; border: 1px solid transparent; }
+#go { background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 9px 28px; }
+#go:disabled { opacity: .55; cursor: wait; }
+.quiet { background: none; border-color: var(--line); padding: 4px 12px; font-size: 14px; margin-left: 6px; }
+.quiet:hover, #suggestions button:hover { border-color: var(--accent); }
+#suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+#suggestions:empty { display: none; }
+#suggestions button { background: var(--paper); border-color: var(--line); padding: 5px 11px; font-size: 14px; text-align: left; }
+#status { min-height: 24px; margin: 0 0 12px; color: var(--soft); }
+#status.bad { color: var(--bad); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 12px; }
+.note { color: var(--soft); font-size: 14px; margin: 8px 0 0; }
+.head .note { margin: 0; }
+section h3 { margin: 18px 0 8px; }
+.head h3 { margin: 12px 0 0; }
+
+.scroll { overflow: auto; max-height: 420px; border: 1px solid var(--line); border-radius: 7px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--card); white-space: nowrap; }
+td { max-width: 420px; overflow-wrap: anywhere; }
+td.num, th.num { text-align: right; }
+td.null { color: var(--soft); font-style: italic; }
+tbody tr:last-child td { border-bottom: 0; }
+.message { padding: 14px; color: var(--soft); }
+.message.bad { color: var(--bad); }
+
+.editor { position: relative; }
+.editor pre, .editor textarea { margin: 0; font: 14px/1.6 var(--mono); padding: 12px; border: 1px solid var(--line); border-radius: 7px; white-space: pre-wrap; overflow-wrap: anywhere; width: 100%; tab-size: 2; }
+.editor pre { background: var(--paper); min-height: 48px; }
+.editor textarea { position: absolute; inset: 0; height: 100%; background: transparent; color: transparent; caret-color: var(--ink); resize: none; overflow: hidden; }
+.k { color: var(--keyword); font-weight: 600; } .s { color: var(--text); } .n { color: var(--number); }
+
+#confidence { font-size: 14px; font-weight: 600; }
+#confidence.high { color: var(--accent); } #confidence.medium { color: var(--warn); } #confidence.low { color: var(--bad); }
+ol, ul { list-style: none; margin: 0; padding: 0; }
+#attempt-list li { display: grid; grid-template-columns: 170px 1fr auto; gap: 4px 14px; padding: 9px 10px; border-top: 1px solid var(--line); font-size: 14px; align-items: baseline; }
+#attempt-list li:first-child { border-top: 0; }
+#attempt-list li.agrees { background: var(--tint); border-radius: 7px; }
+#attempt-list code { font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+#attempt-list .out { color: var(--soft); white-space: nowrap; text-align: right; }
+#attempt-list .out.bad { color: var(--bad); }
+#attempt-list .extra { grid-column: 2 / -1; color: var(--soft); font-size: 13px; }
+
+#tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.db-table { border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; font-size: 14px; }
+.db-table.used { border-color: var(--accent); background: var(--tint); }
+.db-table h4 { margin: 0 0 4px; font: 600 14px/1.4 var(--mono); overflow-wrap: anywhere; }
+.db-table p { margin: 0; color: var(--soft); font-size: 13px; overflow-wrap: anywhere; }
+.db-table .tag { color: var(--accent); font: 600 12px "Segoe UI", system-ui, sans-serif; float: right; margin-left: 8px; }
+#example-list li { padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+#example-list li:first-child { border-top: 0; }
+#example-list code { display: block; font: 13px/1.5 var(--mono); color: var(--soft); overflow-wrap: anywhere; }
+details { margin-top: 18px; }
+summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+#schema { font: 13px/1.5 var(--mono); overflow: auto; max-height: 420px; background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 12px; }
+
+@media (max-width: 640px) {
+  #attempt-list li { grid-template-columns: 1fr auto; }
+  #attempt-list code { grid-column: 1 / -1; grid-row: 2; }
+  #attempt-list .extra { grid-column: 1 / -1; }
+  #go { width: 100%; }
+}
+/* Otherwise some fonts draw >= as one sign, which is not SQL. At the end, because "font:" resets it. */
+pre, code, .editor textarea, .db-table h4 { font-variant-ligatures: none; }

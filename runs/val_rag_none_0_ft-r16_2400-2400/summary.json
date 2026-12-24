@@ -1,0 +1,165 @@
+{
+  "split": "val",
+  "split_sha256": "3038c95fe27d947b255f707fd6f56c4d39b0023746f18a4f6de604d34d598867",
+  "execution_accuracy": {
+    "correct": 752,
+    "n": 1026,
+    "percent": 73.29
+  },
+  "invalid_sql_percent": 10.82,
+  "timeout_percent": 0.0,
+  "by_hardness": {
+    "easy": {
+      "correct": 211,
+      "n": 240,
+      "percent": 87.92
+    },
+    "medium": {
+      "correct": 320,
+      "n": 418,
+      "percent": 76.56
+    },
+    "hard": {
+      "correct": 126,
+      "n": 192,
+      "percent": 65.62
+    },
+    "extra": {
+      "correct": 95,
+      "n": 176,
+      "percent": 53.98
+    }
+  },
+  "gold_not_empty": {
+    "correct": 727,
+    "n": 996,
+    "percent": 72.99
+  },
+  "gold_not_ambiguous": {
+    "correct": 706,
+    "n": 955,
+    "percent": 73.93
+  },
+  "statuses": {
+    "ok": 915,
+    "error": 111
+  },
+  "reasons": {
+    "match": 731,
+    "error": 111,
+    "row_count": 63,
+    "values": 56,
+    "duplicates": 25,
+    "match_permuted": 21,
+    "column_count": 18,
+    "row_order": 1
+  },
+  "generation_latency": null,
+  "execution_latency": {
+    "n": 915,
+    "median_ms": 0.21,
+    "p95_ms": 9.38
+  },
+  "per_database": {
+    "baseball_1": {
+      "correct": 32,
+      "n": 82,
+      "percent": 39.02
+    },
+    "climbing": {
+      "correct": 38,
+      "n": 40,
+      "percent": 95.0
+    },
+    "company_1": {
+      "correct": 7,
+      "n": 7,
+      "percent": 100.0
+    },
+    "cre_Theme_park": {
+      "correct": 56,
+      "n": 84,
+      "percent": 66.67
+    },
+    "decoration_competition": {
+      "correct": 15,
+      "n": 15,
+      "percent": 100.0
+    },
+    "document_management": {
+      "correct": 30,
+      "n": 42,
+      "percent": 71.43
+    },
+    "epinions_1": {
+      "correct": 27,
+      "n": 30,
+      "percent": 90.0
+    },
+    "flight_1": {
+      "correct": 84,
+      "n": 96,
+      "percent": 87.5
+    },
+    "formula_1": {
+      "correct": 50,
+      "n": 80,
+      "percent": 62.5
+    },
+    "manufactory_1": {
+      "correct": 63,
+      "n": 80,
+      "percent": 78.75
+    },
+    "mountain_photos": {
+      "correct": 12,
+      "n": 17,
+      "percent": 70.59
+    },
+    "musical": {
+      "correct": 37,
+      "n": 40,
+      "percent": 92.5
+    },
+    "phone_market": {
+      "correct": 13,
+      "n": 15,
+      "percent": 86.67
+    },
+    "products_gen_characteristics": {
+      "correct": 66,
+      "n": 86,
+      "percent": 76.74
+    },
+    "ship_1": {
+      "correct": 42,
+      "n": 48,
+      "percent": 87.5
+    },
+    "store_product": {
+      "correct": 31,
+      "n": 44,
+      "percent": 70.45
+    },
+    "storm_record": {
+      "correct": 37,
+      "n": 44,
+      "percent": 84.09
+    },
+    "student_1": {
+      "correct": 41,
+      "n": 68,
+      "percent": 60.29
+    },
+    "swimming": {
+      "correct": 25,
+      "n": 30,
+      "percent": 83.33
+    },
+    "tracking_grants_for_research": {
+      "correct": 46,
+      "n": 78,
+      "percent": 58.97
+    }
+  }
+}

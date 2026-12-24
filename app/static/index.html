@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QueryLift</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 12h4V8h4V4h4' fill='none' stroke='%230b6e4f' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>QueryLift</h1>
+  <p>Ask a database in plain English. A 1.5B model, fine-tuned on one laptop, writes the SQL.</p>
+</header>
+
+<main>
+  <form id="ask">
+    <div class="field">
+      <label for="question">Question</label>
+      <textarea id="question" rows="2" maxlength="500" required placeholder="Which flag is most widely used among all ships?"></textarea>
+    </div>
+    <div class="controls">
+      <div class="field">
+        <label for="database">Database</label>
+        <select id="database"><option value="">Find it for me</option></select>
+      </div>
+      <fieldset>
+        <legend>Method</legend>
+        <label><input type="radio" name="mode" value="fast" checked> Fast <small>asks again if nothing is found</small></label>
+        <label><input type="radio" name="mode" value="careful"> Vote <small>up to 9 answers</small></label>
+      </fieldset>
+      <button type="submit" id="go">Ask</button>
+    </div>
+    <div id="suggestions" aria-label="Example questions"></div>
+  </form>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <div id="output" hidden>
+    <section id="answer" hidden>
+      <div class="head"><h2>Answer</h2><span id="confidence"></span></div>
+      <div id="table" class="scroll" tabindex="0" aria-label="Result table"></div>
+      <p id="count" class="note"></p>
+      <div class="head"><h3>SQL</h3>
+        <span><button type="button" id="run" class="quiet">Run again</button><button type="button" id="copy" class="quiet">Copy</button></span></div>
+      <div class="editor"><pre id="colours" aria-hidden="true"></pre><textarea id="sql" spellcheck="false" aria-label="SQL, you can edit it"></textarea></div>
+      <p class="note">You can edit the query and run it again. Every query is read-only and stops after 5 seconds.</p>
+    </section>
+
+    <section id="attempts" hidden>
+      <div class="head"><h2 id="attempts-title">Answers of the model</h2><span id="progress" class="note"></span></div>
+      <ol id="attempt-list"></ol>
+    </section>
+
+    <section id="context" hidden>
+      <div class="head"><h2>What the model was shown</h2><span id="found" class="note"></span></div>
+      <h3>Tables, most relevant first</h3>
+      <div id="tables"></div>
+      <div id="examples" hidden><h3>Similar solved questions from other databases</h3><ul id="example-list"></ul></div>
+      <details><summary>Full schema text in the prompt</summary><pre id="schema"></pre></details>
+    </section>
+  </div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+{"file": "vote", "id": "train_spider-03635", "cause": "output_form", "note": "Right player, but the count that the question also asks for is missing."}
+{"file": "vote", "id": "train_spider-03637", "cause": "gold_or_ambiguous", "note": "Chosen counts each player once per year; gold counts double rows and also people who were not inducted."}
+{"file": "vote", "id": "train_spider-03638", "cause": "gold_or_ambiguous", "note": "Chosen counts each player once per year; gold counts double rows. Three groups of one vote each."}
+{"file": "vote", "id": "train_spider-03651", "cause": "shared_wrong_name", "note": "Eight voters test IS NULL, but an empty death year is stored as '' (shown in the schema)."}
+{"file": "vote", "id": "train_spider-03652", "cause": "shared_wrong_name", "note": "Seven voters test IS NULL, but an empty death year is stored as '' (shown in the schema)."}
+{"file": "vote", "id": "train_spider-03657", "cause": "gold_or_ambiguous", "note": "Same logic as gold; a team id has several names over the years and SQLite picks one freely."}
+{"file": "vote", "id": "train_spider-03682", "cause": "other", "note": "Votes scatter over different errors (birth year, college year, sum of all salaries); only one voter is right, no majority error."}
+{"file": "vote", "id": "train_spider-03707", "cause": "split_right_votes", "note": "Tie of 2 to 2 with a query that counts home games per park; the wrong group came first."}
+{"file": "vote", "id": "train_spider-01144", "cause": "shared_misreading", "note": "OR instead of INTERSECT: lists countries with either kind of mountain, not both."}
+{"file": "vote", "id": "train_spider-05887", "cause": "gold_or_ambiguous", "note": "Chosen only adds DISTINCT; the question does not say if repeated price ranges should be shown."}
+{"file": "vote", "id": "train_spider-05888", "cause": "output_form", "note": "DISTINCT removes repeated prices, although the question asks for all the hotels."}
+{"file": "vote", "id": "train_spider-05919", "cause": "shared_wrong_name", "note": "Alias mixed up: T2.Name is the attraction's name, not the photo's name."}
+{"file": "vote", "id": "train_spider-05925", "cause": "shared_wrong_name", "note": "Alias mixed up: T2.Name is the attraction's name, not the staff name."}
+{"file": "vote", "id": "train_spider-05950", "cause": "shared_misreading", "note": "Needless join with Visits, so it counts visits instead of attractions."}
+{"file": "vote", "id": "train_spider-05965", "cause": "shared_misreading", "note": "INTERSECT instead of EXCEPT for \"but not\"; also uses tourist ids copied from the schema instead of the names."}
+{"file": "vote", "id": "train_spider-05966", "cause": "shared_wrong_name", "note": "Most voters use copied tourist ids, two use a missing name column of Visitors; both give empty results, which are counted together."}
+{"file": "vote", "id": "train_spider-04509", "cause": "shared_wrong_name", "note": "Returns the structure code, not its description. Gold is also faulty: it takes the most common structure."}
+{"file": "vote", "id": "train_spider-04521", "cause": "right_by_luck", "note": "Gold and the right candidates return one arbitrary user of the top role, not all. Chosen groups by user, also wrong."}
+{"file": "vote", "id": "train_spider-04522", "cause": "right_by_luck", "note": "Gold and the right candidates return one arbitrary user of the top role, not all. Chosen groups by user, also wrong."}
+{"file": "vote", "id": "train_spider-04528", "cause": "gold_or_ambiguous", "note": "Four documents tie with two sections; chosen returns one of them. The matching candidate sorts by section_sequence, so it is luck."}
+{"file": "vote", "id": "train_spider-04535", "cause": "right_by_luck", "note": "Right candidates sort structures by a column of the outer query, so the pick is arbitrary; three structures also tie in gold."}
+{"file": "vote", "id": "train_spider-01700", "cause": "shared_misreading", "note": "Comparison is reversed: average rating below, not above, the overall average. Four other voters fail on item.rating."}
+{"file": "vote", "id": "train_spider-00417", "cause": "shared_wrong_name", "note": "Counts rows of certificate instead of flight."}
+{"file": "vote", "id": "train_spider-00429", "cause": "gold_or_ambiguous", "note": "Two employees are called Michael Miller; chosen keeps both by id, gold merges them by name with EXCEPT."}
+{"file": "vote", "id": "train_spider-00430", "cause": "gold_or_ambiguous", "note": "Two employees are called Michael Miller; chosen keeps both by id, gold merges them by name with EXCEPT."}
+{"file": "vote", "id": "train_spider-02165", "cause": "shared_wrong_name", "note": "Uses the race time in results instead of lapTimes; other voters use a missing time column. lapTimes is empty."}
+{"file": "vote", "id": "train_spider-02166", "cause": "shared_wrong_name", "note": "Uses the race time in results instead of lapTimes. lapTimes is empty."}
+{"file": "vote", "id": "train_spider-02167", "cause": "output_form", "note": "Extra column forename; the right answer had equally many votes (3 to 3)."}
+{"file": "vote", "id": "train_spider-02169", "cause": "shared_wrong_name", "note": "Uses the position in results instead of the position in lapTimes."}
+{"file": "vote", "id": "train_spider-02173", "cause": "right_by_luck", "note": "Gold and the matching candidate count drivers who did race in 2009, the opposite. Chosen contradicts itself and returns 0."}
+{"file": "vote", "id": "train_spider-02191", "cause": "split_right_votes", "note": "Tie of 4 to 4 with a query that returns the circuit's name instead of the race's name."}
+{"file": "vote", "id": "train_spider-02192", "cause": "shared_wrong_name", "note": "Country in the wrong place: six voters use a missing races.country, the chosen query compares the circuit's name with 'Spain'."}
+{"file": "vote", "id": "train_spider-02198", "cause": "right_by_luck", "note": "pitStops is empty, so everything is empty; the matching candidates compare a driver with the same driver, not with race 841."}
+{"file": "vote", "id": "train_spider-02207", "cause": "shared_misreading", "note": "Both conditions are counted in pitStops; the races must be counted in results, joined by UNION."}
+{"file": "vote", "id": "train_spider-02208", "cause": "shared_misreading", "note": "Both conditions are counted in pitStops; the races must be counted in results, joined by UNION."}
+{"file": "vote", "id": "train_spider-02230", "cause": "output_form", "note": "Counts are right, but the driver id is missing. Three groups had two votes each."}
+{"file": "vote", "id": "train_spider-05274", "cause": "output_form", "note": "Needless join with Products repeats the headquarter once per product."}
+{"file": "vote", "id": "train_spider-05295", "cause": "shared_misreading", "note": "Uses IN (either company) instead of INTERSECT (both), and returns manufacturer names instead of product names."}
+{"file": "vote", "id": "train_spider-05296", "cause": "shared_wrong_name", "note": "Sorts Products by Revenue, which Products does not have; SQLite takes the outer Revenue, so the pick is arbitrary."}
+{"file": "vote", "id": "train_spider-05297", "cause": "shared_wrong_name", "note": "Sorts Products by Revenue, which Products does not have; SQLite takes the outer Revenue, so the pick is arbitrary."}
+{"file": "vote", "id": "train_spider-05304", "cause": "right_by_luck", "note": "Matching candidate uses MAX where \"some companies\" needs MIN; equal only because Austin has one company. Chosen contradicts itself and returns NULL."}
+{"file": "vote", "id": "train_spider-05310", "cause": "shared_wrong_name", "note": "Sums product prices as revenue, although Manufacturers has a Revenue column."}
+{"file": "vote", "id": "train_spider-05311", "cause": "shared_wrong_name", "note": "Sums product prices as revenue, although Manufacturers has a Revenue column."}
+{"file": "vote", "id": "train_spider-05338", "cause": "gold_or_ambiguous", "note": "All product columns plus the manufacturer's name answers the question; gold returns every manufacturer column too."}
+{"file": "vote", "id": "train_spider-03720", "cause": "gold_or_ambiguous", "note": "Chosen returns photo names as asked; gold returns the names of the lenses."}
+{"file": "vote", "id": "train_spider-03727", "cause": "gold_or_ambiguous", "note": "The question gives no sort direction; chosen sorts descending, gold ascending."}
+{"file": "vote", "id": "train_spider-00244", "cause": "shared_misreading", "note": "Reads \"duration of the oldest actor\" as the largest duration, MAX(Duration)."}
+{"file": "vote", "id": "train_spider-00261", "cause": "gold_or_ambiguous", "note": "Chosen counts only rows with result 'Nominated'; gold also counts awards that were won. Both readings are possible."}
+{"file": "vote", "id": "train_spider-00271", "cause": "shared_misreading", "note": "Needless join with actor drops musicals without an actor, so one nominee is lost."}
+{"file": "vote", "id": "train_spider-00273", "cause": "gold_or_ambiguous", "note": "The question mixes up nominees and awards; chosen lists both named nominees once, gold repeats them per Tony Award row."}
+{"file": "vote", "id": "train_spider-05526", "cause": "gold_or_ambiguous", "note": "Chosen lists the name of every characteristic; the question does not ask for distinct names, gold does."}
+{"file": "vote", "id": "train_spider-05571", "cause": "shared_wrong_name", "note": "Looks for 'hot' in product_characteristic_value instead of characteristic_name."}
+{"file": "vote", "id": "train_spider-05593", "cause": "gold_or_ambiguous", "note": "Yellow and black tie with one product each; chosen and gold pick different ones."}
+{"file": "vote", "id": "train_spider-06226", "cause": "shared_misreading", "note": "Sorts ages ascending, but \"from old to young\" means descending."}
+{"file": "vote", "id": "train_spider-06239", "cause": "shared_wrong_name", "note": "Uses the class of the ship instead of the class of the captain."}
+{"file": "vote", "id": "train_spider-06253", "cause": "output_form", "note": "Also returns the built year and class, which are only for sorting."}
+{"file": "vote", "id": "train_spider-06255", "cause": "shared_misreading", "note": "Needless join with Captain drops ships without a captain, among them the Malta ones."}
+{"file": "vote", "id": "train_spider-06259", "cause": "shared_wrong_name", "note": "Alias mixed up: T1.Name is the captain's name, not the ship's name."}
+{"file": "vote", "id": "train_spider-06263", "cause": "gold_or_ambiguous", "note": "Two captains are both 38, the youngest; chosen returns both ships, gold only one."}
+{"file": "vote", "id": "train_spider-06264", "cause": "shared_misreading", "note": "Join with rank <> 'Midshipman' loses ships without a captain and keeps mixed ones; also returns the captain's name."}
+{"file": "vote", "id": "train_spider-06265", "cause": "shared_misreading", "note": "Join with rank != 'Midshipman' loses ships without a captain and keeps ships that also have a Midshipman."}
+{"file": "vote", "id": "train_spider-04900", "cause": "shared_misreading", "note": "Needless join with store_district keeps only 4 of 15 districts, those with a store."}
+{"file": "vote", "id": "train_spider-04904", "cause": "split_right_votes", "note": "Tie of 4 to 4 with a query whose needless joins keep only districts with a store."}
+{"file": "vote", "id": "train_spider-04906", "cause": "shared_misreading", "note": "Needless join with store_district drops districts without a store and repeats one."}
+{"file": "vote", "id": "train_spider-04909", "cause": "shared_misreading", "note": "Needless join with store_district drops the largest district, which has no store."}
+{"file": "vote", "id": "train_spider-04918", "cause": "shared_misreading", "note": "Takes the largest district among those with stores, and only one store; the largest district has no store."}
+{"file": "vote", "id": "train_spider-04924", "cause": "split_right_votes", "note": "Tie of 2 to 2 with a query that joins Store_ID to District_ID; the wrong group came first."}
+{"file": "vote", "id": "train_spider-04925", "cause": "shared_wrong_name", "note": "Joins Store_ID to District_ID directly instead of using the table store_district."}
+{"file": "vote", "id": "train_spider-02701", "cause": "shared_misreading", "note": "Six voters join affected_region needlessly, which drops and repeats storms. The right answer also lost a tie of 3 to 3."}
+{"file": "vote", "id": "train_spider-02704", "cause": "shared_misreading", "note": "Adds deaths and damage to one number; the question asks for two totals."}
+{"file": "vote", "id": "train_spider-02723", "cause": "shared_misreading", "note": "Excludes storms with more than two regions (> 2); \"two or more\" needs >= 2."}
+{"file": "vote", "id": "train_spider-02725", "cause": "shared_wrong_name", "note": "Uses the number of affected cities instead of the number of deaths in storm."}
+{"file": "vote", "id": "train_spider-02732", "cause": "shared_misreading", "note": "Asks one row to be both Afghanistan and Albania, which is impossible; INTERSECT is needed."}
+{"file": "vote", "id": "train_spider-04038", "cause": "output_form", "note": "Right grade, but repeated once per student; DISTINCT is missing."}
+{"file": "vote", "id": "train_spider-04039", "cause": "output_form", "note": "Right grade, but repeated once per student; DISTINCT is missing."}
+{"file": "vote", "id": "train_spider-04046", "cause": "output_form", "note": "Right teacher, but repeated once per student; DISTINCT is missing."}
+{"file": "vote", "id": "train_spider-04051", "cause": "output_form", "note": "Needless join with list repeats the teacher once per student."}
+{"file": "vote", "id": "train_spider-04052", "cause": "output_form", "note": "Needless join with list repeats the teacher once per student."}
+{"file": "vote", "id": "train_spider-04053", "cause": "shared_wrong_name", "note": "Alias mixed up: T2.LastName is the student's last name, not the teacher's."}
+{"file": "vote", "id": "train_spider-04067", "cause": "gold_or_ambiguous", "note": "Chosen returns the true answer 2; gold returns 0, because first names are stored with a leading space."}
+{"file": "vote", "id": "train_spider-04081", "cause": "shared_misreading", "note": "Counts classroom rows, so it equals the number of students; DISTINCT is missing inside the count."}
+{"file": "vote", "id": "train_spider-04088", "cause": "shared_misreading", "note": "Counts one classroom, 101, copied from the schema, instead of grouping by classroom."}
+{"file": "vote", "id": "train_spider-04094", "cause": "shared_misreading", "note": "Counts only classroom 101, copied from the schema, instead of every classroom. The question is vague."}
+{"file": "vote", "id": "train_spider-04095", "cause": "shared_misreading", "note": "Counts only the first teacher's classroom instead of every classroom. The question is vague."}
+{"file": "vote", "id": "train_spider-05611", "cause": "shared_misreading", "note": "Needless join with event drops stadiums without an event."}
+{"file": "vote", "id": "train_spider-05612", "cause": "shared_misreading", "note": "Needless join with event drops stadiums without an event and counts events."}
+{"file": "vote", "id": "train_spider-04338", "cause": "shared_misreading", "note": "Join with role != 'researcher' finds projects with some other role; \"did not hire any\" needs NOT IN."}
+{"file": "vote", "id": "train_spider-04339", "cause": "shared_misreading", "note": "Join with role != 'researcher' finds projects with some other role; \"did not hire any\" needs NOT IN."}
+{"file": "vote", "id": "train_spider-04341", "cause": "shared_misreading", "note": "Looks for 'omnis' in task details, not project details, and demands three outcomes for all, so OR is lost."}
+{"file": "vote", "id": "train_spider-04355", "cause": "split_right_votes", "note": "Tie of 4 to 4 with a query that takes the smallest staff id as the first staff member."}
+{"file": "vote", "id": "train_spider-04384", "cause": "gold_or_ambiguous", "note": "The question is cut off; chosen lists projects of all organisations. Gold wants the organisation with most projects."}
+{"file": "vote", "id": "train_spider-04385", "cause": "shared_misreading", "note": "Grouping with LIMIT 1 returns one project, not all projects of the top organisation."}
+{"file": "vote", "id": "train_spider-04393", "cause": "gold_or_ambiguous", "note": "Same roles, one more repeated row: BETWEEN on the start date includes the limit. Gold also needs the end date inside."}
+{"file": "vote", "id": "train_spider-04396", "cause": "output_form", "note": "Right role, but an extra count column."}
+{"file": "vote", "id": "train_spider-04397", "cause": "output_form", "note": "Right role, but an extra count column."}
+{"file": "retry", "id": "train_spider-03629", "cause": "new_error", "note": "Moved to player because the hint placed bbref_id there; now name_full is missing. The id should be college_id, and player_college is never joined."}
+{"file": "retry", "id": "train_spider-03630", "cause": "new_error", "note": "Same as 03629: swapped college for player to get bbref_id, so name_full no longer exists. Wrong id column was the real mistake."}
+{"file": "retry", "id": "train_spider-03635", "cause": "new_error", "note": "Swapped all_star for player instead of joining them; count(*) in ORDER BY without GROUP BY now fails."}
+{"file": "retry", "id": "train_spider-03637", "cause": "repeated", "note": "Same query. hall_of_fame calls the column yearid; the hint lists 21 other tables with year but never mentions yearid."}
+{"file": "retry", "id": "train_spider-03638", "cause": "repeated", "note": "Same wrong column year (should be yearid); only a useless join with player was added. Not an exact copy."}
+{"file": "retry", "id": "train_spider-03643", "cause": "repeated", "note": "Same query. Names are in player, but manager stays joined; points_won is not in manager_award either."}
+{"file": "retry", "id": "train_spider-03644", "cause": "repeated", "note": "Same query: takes names from manager instead of player and sorts by points_won, which manager_award does not have."}
+{"file": "retry", "id": "train_spider-03655", "cause": "repeated", "note": "Same query: college_id is not in player, player_college not joined; 'adelphi' copied from the schema instead of Yale."}
+{"file": "retry", "id": "train_spider-03656", "cause": "wrong_now", "note": "Hint followed, player_college joined, but it filters on the example value 'adelphi' instead of Yale University; result is NULL."}
+{"file": "retry", "id": "train_spider-03665", "cause": "wrong_now", "note": "Followed the hint to a table with h: maximum hits in batting for BS1. Should be wins in postseason."}
+{"file": "retry", "id": "train_spider-03666", "cause": "wrong_now", "note": "Column h pulled the model to batting, so postseason is gone. Should be the maximum of wins in postseason."}
+{"file": "retry", "id": "train_spider-03673", "cause": "new_error", "note": "Moved to batting_postseason because it has g; team_id_winner does not exist there. Postseason rows should be counted."}
+{"file": "retry", "id": "train_spider-03691", "cause": "repeated", "note": "Same query: city is in park, which is not joined to home_game."}
+{"file": "retry", "id": "train_spider-03692", "cause": "repeated", "note": "Same query: city is in park, which is not joined to home_game."}
+{"file": "retry", "id": "train_spider-03699", "cause": "wrong_now", "note": "Moved to batting because it has g; that sums games of batters. home_game has the right column, called games."}
+{"file": "retry", "id": "train_spider-03703", "cause": "repeated", "note": "Same query with a needless join to team on park_id; park alone would be enough."}
+{"file": "retry", "id": "train_spider-03707", "cause": "repeated", "note": "Same query with the invented column g_home; it needs GROUP BY city and a count of parks."}
+{"file": "retry", "id": "train_spider-03709", "cause": "repeated", "note": "Same query: year and attendance are in home_game, which is not joined; the hint lists 21 tables with year."}
+{"file": "retry", "id": "train_spider-03710", "cause": "repeated", "note": "Same query: year and attendance are in home_game, which is not joined; the hint lists 21 tables with year."}
+{"file": "retry", "id": "train_spider-02132", "cause": "repeated", "note": "Same query: dependent_name read from employee (T2) instead of dependent (T1); the join is not needed and uses a wrong key."}
+{"file": "retry", "id": "train_spider-05911", "cause": "repeated", "note": "Same query: needless join to Street_Markets, and How_to_Get_There read from it instead of Tourist_Attractions."}
+{"file": "retry", "id": "train_spider-05912", "cause": "repeated", "note": "Same query: needless join to Street_Markets, and How_to_Get_There read from it instead of Tourist_Attractions."}
+{"file": "retry", "id": "train_spider-05915", "cause": "new_error", "note": "Swapped Museums for Tourist_Attractions instead of joining both; now Museum_Details is missing."}
+{"file": "retry", "id": "train_spider-05916", "cause": "new_error", "note": "Swapped Museums for Tourist_Attractions instead of joining both; now Museum_Details is missing."}
+{"file": "retry", "id": "train_spider-05921", "cause": "repeated", "note": "Same query: the key in Royal_Family is Royal_Family_ID, which the hint shows, but the join still uses Tourist_Attraction_ID."}
+{"file": "retry", "id": "train_spider-05922", "cause": "repeated", "note": "Same query: joins on Tourist_Attraction_ID, but the key in Royal_Family is Royal_Family_ID, as the hint shows."}
+{"file": "retry", "id": "train_spider-05929", "cause": "new_error", "note": "Swapped Visits for Visitors instead of joining both; now Visit_Date is missing."}
+{"file": "retry", "id": "train_spider-05930", "cause": "needs_table", "note": "Wrote Visitors.Tourist_Details as the hint suggests, but never joined Visitors."}
+{"file": "retry", "id": "train_spider-05937", "cause": "repeated", "note": "Same query: needless join to Features, which has no price_range or pets_allowed_yn; Hotels alone is enough."}
+{"file": "retry", "id": "train_spider-04497", "cause": "needs_table", "note": "Only added the prefix round. to the column; the table round is still not joined."}
+{"file": "retry", "id": "train_spider-04510", "cause": "repeated", "note": "Same query: the description is in Document_Structures, but Document_Sections is joined instead."}
+{"file": "retry", "id": "train_spider-00415", "cause": "wrong_now", "note": "flight is now joined, but the needless certificate join stays and multiplies the counts (12 flights instead of 2)."}
+{"file": "retry", "id": "train_spider-00416", "cause": "repeated", "note": "Same query: alias f is used but flight is never joined; certificate is joined instead."}
+{"file": "retry", "id": "train_spider-02165", "cause": "wrong_now", "note": "Hint offers four tables with time; the model took results (race time) instead of lapTimes. lapTimes is empty, so gold finds nothing."}
+{"file": "retry", "id": "train_spider-02170", "cause": "needs_table", "note": "Only added the condition lap IS NOT NULL; lapTimes, which the hint names, is still not joined."}
+{"file": "retry", "id": "train_spider-02174", "cause": "repeated", "note": "Same slow query after a timeout; the subquery takes year from outside, and 'did not race' is not expressed correctly."}
+{"file": "retry", "id": "train_spider-02175", "cause": "wrong_now", "note": "Joins are right, but name comes from circuits, not races: circuit names instead of race names. Alias T1 is used twice."}
+{"file": "retry", "id": "train_spider-02183", "cause": "repeated", "note": "Same query: forename is in drivers, but results is joined to driverStandings instead."}
+{"file": "retry", "id": "train_spider-02184", "cause": "repeated", "note": "Same query: forename read from results instead of drivers; position = wins is also wrong logic."}
+{"file": "retry", "id": "train_spider-02185", "cause": "repeated", "note": "Same query: forename read from results instead of drivers; the condition on wins is missing too."}
+{"file": "retry", "id": "train_spider-02186", "cause": "repeated", "note": "Same query: forename read from results instead of drivers; the condition on wins and DISTINCT are missing too."}
+{"file": "retry", "id": "train_spider-02192", "cause": "needs_table", "note": "Only added the prefix circuits. to country; the table circuits is still not joined."}
+{"file": "retry", "id": "train_spider-02194", "cause": "needs_table", "note": "Only added the prefix circuits. to country; the table circuits is still not joined."}
+{"file": "retry", "id": "train_spider-02225", "cause": "gold_or_ambiguous", "note": "Gold filters after 2014, the question says 2004. The answer uses 2004, right table and columns, grouped by race name and year."}
+{"file": "retry", "id": "train_spider-02226", "cause": "wrong_now", "note": "Right table now, but groups by year only and gives no race, although 'for each race' is asked. Gold also wrongly uses 2014."}
+{"file": "retry", "id": "train_spider-05308", "cause": "wrong_now", "note": "Lists every company that has products, with no maximum per city. Rows look right only because each city has one such company."}
+{"file": "retry", "id": "train_spider-05309", "cause": "repeated", "note": "Same query: alias H is used inside the subquery where only M and P exist; Revenue is also read from Products."}
+{"file": "retry", "id": "train_spider-05344", "cause": "gold_or_ambiguous", "note": "Correct GROUP BY and HAVING, the five right names. Gold also returns the average price, which the question does not ask for."}
+{"file": "retry", "id": "train_spider-01987", "cause": "repeated", "note": "Same query: District is in market, which is not joined; it is read from phone_market."}
+{"file": "retry", "id": "train_spider-01988", "cause": "repeated", "note": "Same query: District and Ranking are in market, which is not joined; both are read from phone_market."}
+{"file": "retry", "id": "train_spider-01989", "cause": "repeated", "note": "Same query: Num_of_shops is in market, which is not joined; it is read from phone_market."}
+{"file": "retry", "id": "train_spider-05536", "cause": "repeated", "note": "Same query: joins Product_Characteristics, but the description is in Ref_Product_Categories; Products alone has the category code."}
+{"file": "retry", "id": "train_spider-05548", "cause": "new_error", "note": "Ref_Colors is now joined as T3, but color_description is still read from T2, and the join uses T2.color_code, which does not exist."}
+{"file": "retry", "id": "train_spider-05549", "cause": "new_error", "note": "Ref_Colors is now joined as T3, but color_description is still read from T2, and the join uses T2.color_code, which does not exist."}
+{"file": "retry", "id": "train_spider-05569", "cause": "new_error", "note": "product_name fixed to T1, then the next error appears: characteristic_name is in Characteristics, which is not joined."}
+{"file": "retry", "id": "train_spider-05574", "cause": "repeated", "note": "Same query: characteristic_id is not in Products; Product_Characteristics is not joined."}
+{"file": "retry", "id": "train_spider-05576", "cause": "new_error", "note": "characteristic_name now comes from Characteristics, but Products has no characteristic_id; the link table Product_Characteristics is missing."}
+{"file": "retry", "id": "train_spider-05588", "cause": "new_error", "note": "Replaced Ref_Colors by Ref_Product_Categories instead of adding it, so color_description is now missing; unit_of_measure still uses T1."}
+{"file": "retry", "id": "train_spider-04900", "cause": "repeated", "note": "Same query: district_name and city_area are in district; a needless join of store and store_district is used."}
+{"file": "retry", "id": "train_spider-04916", "cause": "repeated", "note": "Same query: Store_Name is in store, which is not joined; it is read from store_district."}
+{"file": "retry", "id": "train_spider-04919", "cause": "repeated", "note": "Same query: Store_Name is in store, which is not joined; LIMIT 1 would also return only one store."}
+{"file": "retry", "id": "train_spider-04920", "cause": "repeated", "note": "Same query: joins store directly to district; the link table store_district, named by the hint, is missing."}
+{"file": "retry", "id": "train_spider-04921", "cause": "repeated", "note": "Same misspelled column Headquarters_City (should be Headquartered_City), although the query was rewritten; district is now missing too. Not an exact copy."}
+{"file": "retry", "id": "train_spider-04923", "cause": "new_error", "note": "SELECT now uses T2, but the join still reads T1.Headquartered_City; the link table store_district is missing and the hint does not name it."}
+{"file": "retry", "id": "train_spider-04942", "cause": "repeated", "note": "Same query: District_name is in district, which is not joined; it is read from store_district."}
+{"file": "retry", "id": "train_spider-04943", "cause": "repeated", "note": "Same query: district_name is in district, which is not joined; it is read from store_district."}
+{"file": "retry", "id": "train_spider-02724", "cause": "repeated", "note": "Same query: Region_name is in region, which is not joined; 'at least 10' is also written as <= 10."}
+{"file": "retry", "id": "train_spider-02730", "cause": "repeated", "note": "Same query: Region_name is in region, which is not joined; it is read from affected_region."}
+{"file": "retry", "id": "train_spider-02731", "cause": "repeated", "note": "Same query: Region_name is in region, which is not joined; it is read from affected_region."}
+{"file": "retry", "id": "train_spider-05613", "cause": "wrong_now", "note": "Nationality pulled the model to swimmer: it lists nations of swimmers. The right column is Country in stadium."}
+{"file": "retry", "id": "train_spider-05628", "cause": "wrong_now", "note": "Alias fixed to T3, but event is not joined: Event_ID is compared with the stadium ID, so some stadiums are wrong."}
+{"file": "retry", "id": "train_spider-04322", "cause": "repeated", "note": "Same query: project_details is in Projects, which is not joined; OR instead of both outcomes, and useless joins."}
+{"file": "retry", "id": "train_spider-04323", "cause": "repeated", "note": "Same query: project_details is in Projects, which is not joined; it is read from Project_Outcomes."}
+{"file": "retry", "id": "train_spider-04324", "cause": "repeated", "note": "Same query: organisation_type is in Organisations, which is not joined to Grants."}
+{"file": "retry", "id": "train_spider-04325", "cause": "repeated", "note": "Same query: organisation_type is in Organisations, which is not joined to Grants."}
+{"file": "retry", "id": "train_spider-04326", "cause": "repeated", "note": "Same query: table Project does not exist, although the hint lists Projects; the dates are in Project_Staff anyway."}
+{"file": "retry", "id": "train_spider-04327", "cause": "repeated", "note": "Same query: dates read from Project_Outcomes (T2) instead of Project_Staff (T1); no grouping per project."}
+{"file": "retry", "id": "train_spider-04332", "cause": "repeated", "note": "Same query: joins Organisation_Types directly to Research_Staff; the link table Organisations is missing."}
+{"file": "retry", "id": "train_spider-04334", "cause": "wrong_now", "note": "Organisations is now joined, but it compares organisation_type with 'Research'; the code is 'RES', the text is in Organisation_Types. No rows."}
+{"file": "retry", "id": "train_spider-04340", "cause": "wrong_now", "note": "HAVING is right for the count, but 'omnis' is searched in outcome_details instead of project_details; one row is missing."}
+{"file": "retry", "id": "train_spider-04341", "cause": "wrong_now", "note": "HAVING is right for the count, but 'omnis' is searched in outcome_details instead of project_details; one row is missing."}
+{"file": "retry", "id": "train_spider-04348", "cause": "repeated", "note": "Same query: outcome_description is in Research_Outcomes, which is not joined."}
+{"file": "retry", "id": "train_spider-04350", "cause": "wrong_now", "note": "Hint names two tables with staff_id; the needless join to Research_Staff removes most staff. Project_Staff alone is enough."}
+{"file": "retry", "id": "train_spider-04353", "cause": "repeated", "note": "Same query: needless join to Research_Staff, and role_description read from it instead of Staff_Roles."}
+{"file": "retry", "id": "train_spider-04366", "cause": "repeated", "note": "Same query: grant_start_date read from Documents (T2) instead of Grants (T1); document_description would fail next."}
+{"file": "retry", "id": "train_spider-04367", "cause": "repeated", "note": "Same query: document_type_code is in Documents, which is not joined; IN also means either type, not both."}
+{"file": "retry", "id": "train_spider-04370", "cause": "new_error", "note": "Swapped Organisations for Organisation_Types, so organisation_id is now missing; 'quo' is also searched in staff_details."}
+{"file": "retry", "id": "train_spider-04374", "cause": "new_error", "note": "Replaced one needless table by another (Research_Staff), so outcome_code is now missing; Project_Outcomes alone is enough."}
+{"file": "retry", "id": "train_spider-04380", "cause": "repeated", "note": "Same query: outcome_description is in Research_Outcomes, which is not joined."}
+{"file": "retry", "id": "train_spider-04381", "cause": "repeated", "note": "Same query: outcome_description is in Research_Outcomes, which is not joined."}
+{"file": "retry", "id": "train_spider-04387", "cause": "wrong_now", "note": "Joins Project_Staff without need, so only one of 15 staff members is left. Research_Staff alone is enough."}
+{"file": "retry", "id": "train_spider-04394", "cause": "gold_or_ambiguous", "note": "Lists both outcome descriptions once; gold repeats them for each project outcome (15 rows). The question allows either."}
+{"file": "vote", "id": "train_spider-02211", "cause": "shared_wrong_name", "note": "Uses raceId > 2010 as if it were the year; the year is in races."}
+{"file": "vote", "id": "train_spider-02212", "cause": "shared_wrong_name", "note": "Same as 02211: raceId instead of races.year."}
+{"file": "vote", "id": "train_spider-02730", "cause": "shared_wrong_name", "note": "Reads 'killed' as Number_city_affected; the deaths are in storm.Number_Deaths."}
+{"file": "vote", "id": "train_spider-03669", "cause": "shared_misreading", "note": "Sorts single rows by wins instead of counting won rounds per team; tied 2 to 2."}
+{"file": "vote", "id": "train_spider-03670", "cause": "shared_misreading", "note": "Same as 03669: sorts by wins instead of counting."}
+{"file": "vote", "id": "train_spider-04922", "cause": "split_right_votes", "note": "One vote each; the chosen query joins store id with district id."}
+{"file": "vote", "id": "train_spider-04923", "cause": "shared_misreading", "note": "Joins store id with district id instead of using store_district."}
