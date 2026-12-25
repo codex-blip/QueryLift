@@ -7,6 +7,8 @@ as the gold query. The idea is that of test-suite accuracy (Zhong, Yu and Klein 
 Another result on a copy is not yet a mistake: two answers may only differ when names repeat. So the answers that fail on a
 copy were read one by one (rules in altered_codebook.md, labels in altered_labels.jsonl).
 
+An answer that repeats a mistake of the gold query gives the same result on every copy: see gold_mistakes.py.
+
 Written after the final test. It changes no answer and no score.
 
 python analysis/step6/altered.py               # the tables, 40 s
@@ -17,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import sqlite3
 import sys
 import tempfile
@@ -129,8 +132,25 @@ def write(target: Path, tables: tuple[Table, ...], rows: dict[str, list[list]]) 
         conn.execute("COMMIT")
 
 
+def distinct_never_matters(db_id: str, sql: str) -> bool:
+    """The query gives one row, or its rows show a key and so are never equal."""
+    query = sqlglot.parse_one(sql, read="sqlite")
+    if not isinstance(query, exp.Select):
+        return False
+    shown = [e.unalias() for e in query.expressions]
+    names, group = {e.name.lower() for e in shown if isinstance(e, exp.Column)}, query.args.get("group")
+    if group is not None:
+        return {e.name.lower() for e in group.expressions} <= names
+    if all(isinstance(e, exp.AggFunc) for e in shown):
+        return True
+    used = {t.name.lower() for t in query.find_all(exp.Table)}
+    key = next(({c.lower() for c in t.primary_key} for t in read_schema(db_path(db_id)) if used == {t.name.lower()}), set())
+    return bool(key) and (key <= names or any(isinstance(e, exp.Star) for e in shown))
+
+
 def check(job: tuple[str, int, dict[str, list[str]], dict[str, list]]) -> list[tuple]:
-    """(database, gold query, query, copy, the gold query finds something, same result, what differs) for every pair and copy."""
+    """(database, gold query, query, copy, the gold query finds something, same result, what differs) for every pair and copy.
+    Without a clear gold result, or if the query takes too long, "same result" is None."""
     db_id, first, pairs, known = job
     tables = read_schema(db_path(db_id))
     rows, out = read_rows(db_path(db_id), tables), []
@@ -146,9 +166,9 @@ def check(job: tuple[str, int, dict[str, list[str]], dict[str, list]]) -> list[t
                     same = shown = None
                     if usable:
                         mine = execute(db, sql, TIMEOUT_S)
-                        same = mine.status == "ok" and compare_results(
+                        same = None if mine.status == "timeout" else mine.status == "ok" and compare_results(
                             gold.rows, mine.rows, len(gold.columns), len(mine.columns), has_top_level_order_by(gold_sql)).equal
-                        shown = None if same else [f"{len(r.rows)} rows: {r.rows[:4]}"[:300] if r.status == "ok" else r.error for r in (gold, mine)]
+                        shown = None if same is not False else [f"{len(r.rows)} rows: {r.rows[:4]}"[:300] if r.status == "ok" else r.error for r in (gold, mine)]
                     out.append((db_id, gold_sql, sql, copy, bool(gold.rows), same, shown))
     return out
 
@@ -214,23 +234,36 @@ def main() -> None:
     for kind in dict.fromkeys(c[2] for c in changed):
         mine = [(db_id, gold, sql) for db_id, gold, k, sql in changed if k == kind and tested[db_id, gold, sql]]
         print(f"| {kind} | {len(mine)} | {sum(bool(failed[k]) for k in mine)} |")
+        if kind == "DISTINCT toggled":
+            print(f"| of these, `DISTINCT` can never matter | {sum(distinct_never_matters(d, g) for d, g, _ in mine)} | {sum(distinct_never_matters(d, g) for d, g, q in mine if failed[d, g, q])} |")
 
     read = read_jsonl(ROOT / "analysis" / "step6" / "altered_labels.jsonl")
     label = {(r["id"], r["answer"]): r["label"] for r in read}
+    unread = sorted({(e.id, mine[e.id]) for mine in right.values() for e in questions if e.id in mine and failed[e.db_id, e.gold_sql, mine[e.id]]} - set(label))
+    if unread:
+        raise SystemExit(f"{len(unread)} answers fail on a copy and have no label yet, first {unread[0]}. Write them with --out, read them and add them to altered_labels.jsonl.")
     print(f"\n{len(read)} different answers fail on a copy: " + ", ".join(f"{n} {name}" for name, n in Counter(label.values()).most_common())
           + f". Two readers agree on {sum(r['readers'][0] == r['readers'][1] for r in read)}, kappa {kappa([tuple(r['readers']) for r in read]):.2f}")
+    writers = defaultdict(set)
+    for (model, _), name in runs.items():
+        for i, sql in right[name].items():
+            writers[i, sql].add(model)
+    known = [(sql, *writers[i, sql]) for i, sql in label if len(writers[i, sql]) == 1]
+    guessed = sum(bool(re.search(r"\b(count|sum|avg|min|max)\(", sql)) == (model == "fine-tuned") for sql, model in known)
+    print(f"The readers did not see the model, but its style shows it often: `count(` in small letters or not guesses it for {guessed} of {len(known)}")
     print("\n| model | method | right on the real database | differs on a copy | right by luck | right without luck | difference to the first row |\n|---|---|---|---|---|---|---|")
     clean, where = {}, {}
     for (model, part), name in runs.items():
         differs = {e.id for e in questions if e.id in right[name] and failed[e.db_id, e.gold_sql, right[name][e.id]]}
         luck = {i for i in differs if label[i, right[name][i]] == "luck"}
         clean[model, part] = rows = [{"id": e.id, "db_id": e.db_id, "correct": e.id in right[name] and e.id not in luck} for e in questions]
-        where[model, part] = Counter(e.db_id for e in questions if e.id in luck).most_common(3)
+        where[model, part] = sum(e.db_id == "flight_2" for e in questions if e.id in luck), len(luck)
         print(f"| {model} | {part} | {len(right[name])} ({100 * len(right[name]) / len(questions):.1f}%) | {len(differs)} | {len(luck)} | {accuracy(rows)} | "
               f"{show(difference(rows, clean['original', 'one answer']))} |")
-    print("\nMost lucky answers: " + "; ".join(f"{model}, {part}: {', '.join(f'{db} {n}' for db, n in top)}" for (model, part), top in where.items()))
-    print(f"Without luck, fine-tuned with one answer minus original with first that finds something: "
-          f"{show(difference(clean['fine-tuned', 'one answer'], clean['original', 'first that finds something']))}")
+    print("\nLucky answers in flight_2 and in the 19 other databases: " + "; ".join(f"{model}, {part}: {n} and {of - n}" for (model, part), (n, of) in where.items()))
+    tuned, again = (clean[key] for key in (("fine-tuned", "one answer"), ("original", "first that finds something")))
+    print(f"Without luck, fine-tuned with one answer minus original with first that finds something: {show(difference(tuned, again))}, "
+          f"without flight_2 {show(difference(*([s for s in run if s['db_id'] != 'flight_2'] for run in (tuned, again))))}")
     base, final = ([s for s in clean[key] if s["db_id"] != "flight_2"] for key in (("original", "one answer"), ("fine-tuned", "first that finds something")))
     print(f"Without luck and without flight_2: {accuracy(base)} -> {accuracy(final)}, {show(difference(final, base))}")
     base, final = ([{**s, "correct": s["id"] in right[runs[key]]} for s in clean[key] if s["db_id"] != "flight_2"]

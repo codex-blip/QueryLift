@@ -108,6 +108,7 @@ def test_a_question_that_nobody_waits_for_blocks_nobody(assistant):
 
 def test_questions_at_the_same_time_take_turns_at_the_gpu():
     """Never two calls of a model at once, and a random answer keeps its own seed. So the answers are the same as one by one."""
+    pytest.importorskip("torch")  # the search needs it
     inside, most = [], []
 
     def work():
@@ -264,19 +265,30 @@ def test_a_long_query_of_the_user_is_stopped(client, monkeypatch):
 
 
 def test_broken_connections_do_not_stop_the_server(client):
-    """With the usual event loop of Windows, the server never accepted a connection again after such a burst."""
-    with running(client.app) as port:
-        for _ in range(5):
-            connections = [socket.create_connection(("127.0.0.1", port)) for _ in range(10)]
-            for c in connections:  # closing it now breaks it off instead of saying goodbye
-                c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh" if sys.platform == "win32" else "ii", 1, 0))
-            for c in connections:
-                c.close()
-            time.sleep(0.02)
+    """With the usual event loop of Windows, two of them at a busy moment are enough: the server never accepts a connection again."""
+    async def app(scope, receive, send):
+        if scope.get("path") == "/busy":
+            time.sleep(0.3)  # stops the event loop, so that the broken connections wait for it
+        await client.app(scope, receive, send)
+
+    def get(path):
         connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-        connection.request("GET", "/")
-        assert connection.getresponse().status == 200
+        connection.request("GET", path)
+        status = connection.getresponse().status
         connection.close()
+        return status
+
+    with running(app) as port:
+        busy = threading.Thread(target=get, args=("/busy",))
+        busy.start()
+        time.sleep(0.1)
+        connections = [socket.create_connection(("127.0.0.1", port)) for _ in range(5)]
+        for c in connections:  # closing it now breaks it off instead of saying goodbye
+            c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh" if sys.platform == "win32" else "ii", 1, 0))
+        for c in connections:
+            c.close()
+        busy.join()
+        assert get("/") == 200
 
 
 def test_a_closed_page_does_not_block_the_server(client, assistant):

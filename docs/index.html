@@ -20,8 +20,8 @@
 <main>
   <section aria-labelledby="result-title">
     <h2 id="result-title">Right answers on the final test</h2>
-    <p class="hero"><span>65.6%</span> <span class="arrow" aria-label="to">→</span> <strong>79.2%</strong></p>
-    <p class="lead">Before: Qwen2.5-Coder-1.5B, one answer per question. After: the same model, fine-tuned and asked again until a query finds something, with wrong table aliases repaired by a rule. The gain is 13.6 points (95% interval 8.9 to 17.9). Fine-tuning alone brings 9.8 points. The rule and asking again bring 8.2 without fine-tuning. They overlap: the rule alone brings 2.8, asking again alone 7.5.</p>
+    <p class="hero"><span>65.6%</span> <span class="arrow" role="img" aria-label="to">→</span> <strong>79.2%</strong></p>
+    <p class="lead">Before: Qwen2.5-Coder-1.5B, one answer per question. After: the same model, fine-tuned and asked again until a query finds something, with wrong table aliases repaired by a rule. The gain is 13.6 points (95% interval 8.9 to 17.9). Fine-tuning alone brings 9.8 points. The rule and asking again bring 8.2 points without fine-tuning. Alone, the rule brings 2.8 and asking again 7.5. The two do not add up, because they repair many of the same failures.</p>
     <p class="lead">The test is the Spider dev set: 1,034 questions about 20 databases that were not used for training or tuning. The plan was fixed before the test was opened.</p>
     <noscript><p class="lead"><strong>This page needs JavaScript</strong> for the chart, the questions and the SQL.</p></noscript>
     <div class="legend"><span><i class="dot original"></i>original model</span><span><i class="dot tuned"></i>fine-tuned model</span></div>
@@ -38,7 +38,8 @@
       <div class="field"><label for="database">Database</label><select id="database"><option value="">All databases</option></select></div>
       <div class="field"><label for="kind">Answers</label><select id="kind">
         <option value="">All</option><option value="fixed">Fixed: the original model was wrong</option><option value="right">Right</option>
-        <option value="wrong">Wrong</option><option value="broken">Broken: the original model was right</option></select></div>
+        <option value="lucky">Right only by luck</option><option value="wrong">Wrong</option>
+        <option value="broken">Broken: the original model was right</option></select></div>
       <button type="button" id="random" disabled>Random</button>
     </div>
     <p id="matches" class="note" role="status"></p>
@@ -85,7 +86,7 @@
     <ul class="plain">
       <li>About one answer in five is wrong, and most of these look normal because the query runs.</li>
       <li>Some reference queries are wrong too. For 28 of the 215 wrong answers the returned result was right.</li>
-      <li>At least 23 of the 819 right answers are right only by luck: the query has a mistake that this database hides. The page says so below such an answer.</li>
+      <li>At least 23 of the 819 right answers are right only by luck: the query has a mistake that this database hides; for the original model it is 47 of 678. To see them, choose “Right only by luck” above the list.</li>
       <li>Five of the 20 databases resemble a training database. The gain is 18.4 points there and 11.0 points on the others.</li>
       <li>Spider databases are small and clean. Expect lower accuracy on a real company database.</li>
       <li>The reasons for wrong and lucky answers were written by an AI model that read them one by one.</li>

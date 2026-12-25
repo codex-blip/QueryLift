@@ -68,7 +68,7 @@ What to keep in mind when reading validation scores:
 
 **Our numbers are not directly comparable with published ones**, mainly because of `DISTINCT`. For a comparison in step 6, we will also run the official script on the saved predictions.
 
-**One database cannot prove that a query is right.** In the cross-check below, deleting the whole `WHERE` clause still gave the correct result in 105 of 1,674 cases (6.3%). Execution accuracy is therefore slightly generous. Step 6 shows by how much, and that it is not equally generous to every method.
+**One database cannot prove that a query is right.** In the cross-check below, deleting the whole `WHERE` clause still gave the correct result in 105 of 1,674 cases (6.3%). Execution accuracy is therefore slightly generous. Step 6 finds at least 47 such answers among the 678 right ones of the original model, and 23 among the 819 of the final system. Most of this difference comes from one database.
 
 ### Checks
 - **Unit tests:** 1,094 pass and 2 are skipped (file names that Windows does not allow). Two subagents wrote most of the executor and evaluator tests from `tests/SPEC.md` without reading the code.
@@ -813,7 +813,7 @@ A fresh subagent recounted every number, rescored the fine-tuned run with its ow
 - **Fine-tuning (+9.8 [5.6, 13.8]) and second chances (+8.2 [4.8, 10.8]) help about equally.** Their difference is within the noise: 1.5 [−2.2, 5.4]. Second chances have two parts that overlap: a rule that repairs table aliases brings +2.8 [1.8, 3.7] alone, and asking again +7.5 [4.2, 10.3] alone. Fine-tuning needs only one answer for its gain. Together they bring less than the sum, because they partly fix the same questions.
 - **RAG does not raise the accuracy of a single answer.** Similar examples: −1.1 [−4.7, 2.0] for the original model, −3.8 [−8.1, −0.3] for the fine-tuned one, which never saw examples in its training prompts. Only the best 5 tables: +0.2 [−1.2, 2.5] and −0.7 [−1.2, −0.3]. As *other* prompts for a second try they are still part of the chosen system.
 - **The gain on dev is smaller than on `val`** (+13.6 instead of +17.3).
-- **Some right answers are luck, but the gain is not.** At least 47 right answers of the baseline and 23 of the final system come from a wrong query. Without them the scores are 61.0 and 77.0.
+- **Some right answers are luck, but the gain does not come from them.** At least 47 right answers of the baseline and 23 of the final system come from a wrong query. Without them the scores are 61.0 and 77.0. Some points are for wrong gold results, most of them in `flight_2`. With this database repaired, and without points for repeating a mistake of the gold query, the scores are 61.4 and 76.9.
 
 ### Decisions
 | Question | Choice | Rejected |
@@ -908,11 +908,23 @@ The big conclusions hold: fine-tuning helps, second chances help, examples do no
 ### How many right answers are luck?
 Added after the test. It changes no answer and no score.
 
-On one small database a wrong query can return the right result. So we made 60 altered copies of each of the 20 databases: a random part of the rows, keys that still fit together, and mixed-up values, including those that the gold queries look for. Every right answer ran again on the copies and was compared with the gold query there (`analysis/step6/altered.py`). The idea is that of test-suite accuracy ([Zhong et al., 2020](https://arxiv.org/abs/2010.02840)). Its official databases were not available: the download said "quota exceeded" on every attempt on 2026-12-25, and we did not want an unchecked copy.
+On one small database a wrong query can return the right result. So we made 60 altered copies of each of the 20 databases: a random part of the rows (at most 2,000 per table), keys that still fit together, and mixed-up values, including those that the gold queries look for. Every right answer ran again on the copies and was compared with the gold query there (`analysis/step6/altered.py`). The idea is that of test-suite accuracy ([Zhong et al., 2020](https://arxiv.org/abs/2010.02840)). Its official databases were not available: the download said "quota exceeded" on every attempt on 2026-12-25, and we did not want an unchecked copy.
 
-**Would the copies notice a wrong query?** We tested them with changed gold queries that the real database does not notice. The copies noticed 18 of 24 without the `WHERE` clause, 28 of 30 without `ORDER BY`, all 6 with the opposite order and all 4 without `LIMIT`. They raised no false alarm for 746 queries that only look different.
+**Would the copies notice a wrong query?** We tested them with changed gold queries that the real database does not notice:
 
-**Another result on a copy is not yet a mistake.** 197 different answers differ on at least one copy. Two readers read all of them by written rules (`altered_codebook.md`), without knowing which system an answer came from. They agree on 193 (kappa 0.97). We decided the other 4 in favour of the answer, because the question allows both meanings.
+| Change | Queries | Noticed |
+|---|---|---|
+| `WHERE` left out | 24 | 18 |
+| `ORDER BY` left out | 30 | 28 |
+| opposite order | 6 | 6 |
+| `LIMIT` left out | 4 | 4 |
+| `DISTINCT` added or left out, where it can matter | 200 | 149 |
+| `DISTINCT` added or left out, where it never matters | 265 | 0, as it should be |
+| written differently, same meaning | 746 | 0, as it should be |
+
+This test has no needless joins, wrong columns or wrong values, although the model makes such mistakes too. For 31 of the 1,034 questions, the gold query finds something on fewer than 5 usable copies, so a mistake there easily stays hidden.
+
+**Another result on a copy is not yet a mistake.** 197 different answers differ on at least one copy. Two readers read all of them by written rules (`altered_codebook.md`). They were not told which model an answer came from, but the style often shows it: whether `count(` is in small letters is enough to guess it for 162 of 196. The readers agree on 193 (kappa 0.97). We decided the other 4 in favour of the answer, because the question allows both meanings.
 
 | Label | Answers | Example |
 |---|---|---|
@@ -929,11 +941,23 @@ On one small database a wrong query can return the right result. So we made 60 a
 | fine-tuned, one answer | 779 (75.3%) | 24 | 73.0 [63.3, 83.0] | +12.0 [7.6, 16.3] |
 | fine-tuned, first that finds something | 819 (79.2%) | 23 | 77.0 [68.5, 85.7] | **+16.0** [11.6, 19.9] |
 
-- **The gain is not luck.** The baseline is lucky twice as often as the final system. Without the lucky answers the gain is larger, +16.0 instead of +13.6.
-- **28 of the baseline's 47 come from `flight_2`** (final system: 9 of 23). Its codes and city names are stored with a stray space, so many gold queries find nothing there, and any other query that finds nothing counts as right. Without this database the gain is +14.8 with and +15.3 without the lucky answers.
-- **Without luck, fine-tuning is ahead of second chances** by 4.5 points [0.5, 9.6]. By the normal score the difference is within the noise. We looked at this only afterwards, so it is a hint and not a result.
-- **For the final system, luck and faulty gold queries roughly balance:** at least 23 right answers are luck, and 28 right results count as wrong because the gold query is wrong.
-- **What this cannot tell:** the numbers are minimums, because the copies do not notice every wrong query. Both readers are the same AI model as the author, so they may share blind spots.
+- **The gain does not come from luck.** Without the lucky answers it is +16.0 instead of +13.6, because the baseline is lucky twice as often as the final system.
+- **Most of this difference comes from one database.** In `flight_2`, 28 right answers of the baseline are luck and 9 of the final system. In the other 19 databases it is 19 and 14. Without `flight_2` the gain is +14.8 with the lucky answers and +15.3 without them.
+- **Without luck, fine-tuning alone is ahead of second chances alone** by 4.5 points [0.5, 9.6], but without `flight_2` only by 3.1 [−0.2, 7.2]. By the normal score the difference is within the noise. We looked at this only afterwards, so it is a hint and not a result.
+
+**The copies cannot notice a mistake that the answer shares with the gold query,** because both change together. The fine-tuned model learned from the authors of Spider, so this could favour it. We looked for such points in two places (`analysis/step6/gold_mistakes.py`):
+
+- **`flight_2`: most gold results are wrong.** 2,701 of its texts are stored with a stray space, such as `'Anthony '`. Without these spaces the gold query has another result for 50 of the 80 questions. For 48 of them it found nothing or counted 0 before, and any other query that finds nothing was right as well. The baseline has 45 points for such a result, the final system 41. On a repaired copy of the database, 48 answers of the baseline are right and 67 of the final system.
+- **The other databases:** we read the question and the gold query wherever only one of the two systems is right, 223 questions. 7 points of the final system repeat a mistake of the gold query, and 2 of the baseline. One more answer of both does the same (`shared_mistakes.jsonl`). For example, a question asks for *types* of treatments and the gold query counts treatments. The baseline counts types and gets no point.
+
+| | Baseline | Final system | Gain |
+|---|---|---|---|
+| normal score | 65.6 | 79.2 | +13.6 [8.9, 17.9] |
+| `flight_2` repaired, the others without lucky answers | 61.7 [52.5, 71.2] | 77.7 [68.8, 86.4] | +16.0 [11.6, 19.9] |
+| and without points for shared mistakes | 61.4 [52.3, 70.8] | 76.9 [68.0, 86.0] | +15.5 [11.1, 19.5] |
+
+- **So 79.2% is not the share of right answers.** At least 49 of the 819 points are for a wrong result (41 in `flight_2`, 8 elsewhere), and 28 of the 215 failures are right results. We did not read the baseline's failures for this, so we do not correct the score for them. The main number stays 79.2, by the rules that were fixed before.
+- **What this cannot tell:** all these numbers are minimums. A reviewer read 86 right answers of the baseline that the copies had not noticed, and found 3 more that are luck. All readers are the same AI model as the author, so they may share blind spots.
 
 ### By difficulty
 | | Questions | Original, one answer | Original, first that finds | Fine-tuned, one answer | Fine-tuned, first that finds |
@@ -1038,10 +1062,10 @@ The demo needs a GPU, so it cannot simply be put on a free web host. `docs/` hol
 | The model in the visitor's browser | Every visitor would have to download the model first, 3 GB in 16 bits |
 | A tunnel to the laptop | Own questions at full speed, but only while the laptop is on, and it opens the laptop to the internet |
 
-- **The numbers cannot drift away from the results.** `scripts/build_site.py` takes answers, scores and notes from the saved runs. It stops if a number in the page's text does not match them, or if the text has a decimal or a percentage that no run gives. Tests compare the website with the runs again (`tests/test_site.py`).
+- **The numbers cannot drift away from the results.** `scripts/build_site.py` takes answers, scores and notes from the saved runs. It stops if a result that is typed in the page's text does not match them, or if the text has a decimal or a percentage that no run gives. A test builds the website again and compares every file (`tests/test_site.py`).
 - **The browser agrees with our evaluation.** We ran every different query of the website in the browser: all attempts of the system, the original model's answers and the reference queries, 2,056 in total for the 19 databases that run there. 1,745 return the same rows in the same order as in Python, and the same 311 do not run. The last database, `wta_1`, has 100 MB, so the results of its 107 queries are saved in the page.
 - Edited queries work on a copy in the visitor's own browser and are stopped after 5 seconds. A new query also stops the one before.
-- **Tested in Edge, Firefox and WebKit** (the engine of Safari) with `tests/test_browser.py`: all 1,034 questions open and show their saved result. Endless queries are stopped, and files that did not load are loaded again. The Back button, the keyboard, a page 320 px wide and a browser without JavaScript work too. We had no real iPhone and no screen reader.
+- **Tested in Edge, Firefox and WebKit** (the engine of Safari) with `tests/test_browser.py`: all 1,034 questions open, and what the page says about each of them is what the saved runs give: verdict, notes, attempts and result. So do the filters and the chart. Endless queries are stopped, and files that did not load are loaded again. The Back button, the keyboard, a page 320 px wide and a browser without JavaScript work too. We had no real iPhone and no screen reader.
 
 ### Review findings
 Two fresh subagents: one read and attacked the demo, `README.md` and the explanations, the other the website. They confirmed the prompts of all 9 voters, the numbers in `README.md`, the data of the website and that no query can write. They also found real mistakes:
@@ -1070,8 +1094,25 @@ Two fresh subagents: one read and attacked the demo, `README.md` and the explana
 | Demo: several connections broken off at once stopped the server from listening, a fault of the usual event loop on Windows | another event loop |
 | 10 of 25 mistakes that the reviewer built into a copy passed all tests | tests added, also in a real browser. Of 27 mistakes that we then built in, every one was noticed, two of them only after we had sharpened the tests |
 
+**Third round.** Two more fresh subagents: one checked the analysis of lucky answers, the other the website, the demo and the tests. The scores, the intervals and the labels held. They found:
+
+| Finding | What we did |
+|---|---|
+| **15 of 22 other mistakes that the reviewer built in passed all tests**, for example "right" and "wrong" swapped next to an answer | the browser tests now compare everything that the page says about each question, the filters and the chart with the saved runs. All 22 are noticed now, and 13 more that we built in |
+| **"For the final system, luck and faulty gold queries roughly balance" was wrong.** It left out the points for a wrong gold result, at least 49 | sentence removed, points counted, see step 6 |
+| The altered copies cannot notice a mistake that the answer shares with the gold query, and this favours the fine-tuned model | such answers searched by reading; without them the gain is +15.5 instead of +16.0 |
+| Most of the difference in luck comes from `flight_2`, and the text did not say so | said, with the numbers without this database and with a repaired copy |
+| The test for the server that stops listening did not notice the old event loop in 9 of 9 tries | the connections are now broken off while the server is busy. The test notices the old loop in 10 of 10 tries and passes with the new one |
+| Demo: the old result and "5 of 5 answers agree" stayed on the page while an own query was running | both disappear as soon as a query starts |
+| Website: the original model's 47 lucky answers were not mentioned, and visitors could not list the lucky ones | number and filter added |
+| "Every number in the page's text is checked" was not true for whole numbers | more of them are checked, and the text now says what is checked |
+| One method had two names, some notes were hard to follow | corrected |
+
 ### What failed along the way
 - **The website was broken for 41% of the questions, and our checks had passed.** We had compared all 2,056 queries with Python, but never opened every question on the page. The test looked at the part that seemed difficult, not at what a visitor does. A browser test now opens all 1,034.
+- **Our tests only knew mistakes that we had thought of ourselves.** After the second review we built 27 mistakes into copies of the project, and the tests noticed every one. Then a fresh reviewer built in 22 others, and 15 passed. The author of a test looks where the test already looks.
+- **A second build of the website on a busy computer said "timeout" for a query that needs less than 2 seconds.** The published data was right. The build now allows the 30 seconds of the evaluation, and it stops if a query ends differently than in the saved run.
+- **A test with random text found a crash in one of the last runs.** A number in the place of a column name (`a.0`) stopped two functions that analyse queries. The demo and the website do not use them. No result is affected: all 28,836 different queries of this project give the same as before the correction.
 - **We corrected one claim twice.** First the whole gain went to asking again, then the rule got its share and asking again the rest. Both were wrong, because the two overlap. Only measuring each part alone settled it.
 - The search model ran out of memory next to the main model, because it embedded all solved questions at once. It now takes 8 at a time.
 - The code font drew `>=` as `≥`, which is not SQL. The page now switches such signs off.

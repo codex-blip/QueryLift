@@ -53,7 +53,7 @@ def _tables(tree: exp.Expression) -> set[str]:
 def _text_values(tree: exp.Expression, columns: set[str]) -> set[str]:
     """The text constants of a query. Spider also writes them in double quotes, like a column name."""
     found = {node.name for node in tree.find_all(exp.Literal) if node.is_string}
-    found |= {node.name for node in tree.find_all(exp.Column) if node.this.quoted and node.name.lower() not in columns}
+    found |= {node.name for node in tree.find_all(exp.Column) if isinstance(node.this, exp.Identifier) and node.this.quoted and node.name.lower() not in columns}
     return {value.strip("%") for value in found}
 
 

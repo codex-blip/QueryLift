@@ -3,16 +3,18 @@
 The website has no model. It shows the saved answers to all 1,034 test questions, and runs their SQL in the visitor's browser on
 copies of the databases. docs/index.html, site.css, site.js and worker.js are written by hand; everything else comes from here.
 
-python scripts/build_site.py
+python scripts/build_site.py                      # --out <folder> writes a copy there, and docs/ stays as it is
 python -m http.server 8020 --directory docs       # then open http://127.0.0.1:8020
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import shutil
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 from querylift.assistant import VOTERS, as_table, same_result
 from querylift.correct import is_empty, repair, run_once
@@ -41,6 +43,14 @@ CAUSES = {
     "guessed_code": "A code was guessed instead of looked up", "alias_swap": "The wrong table alias was used",
     "dialect": "Syntax that SQLite does not have", "other": "Another reason",
 }
+STRAY_SPACES = " The reference query finds nothing here either, because this database stores codes and cities with a stray space."
+
+
+def for_visitors(note: str) -> str:
+    """The page says "reference query" and never "gold". Some notes begin with a name, which keeps its small letter."""
+    note = re.sub(r"\b([Gg])old\b", lambda m: "Reference" if m[1] == "G" else "reference", note)
+    first = note.split()[0]
+    return (note if re.search(r"[_.(]", first) else note[0].upper() + note[1:]) + ("" if note.endswith(".") else ".")
 
 
 def answers(run: str) -> dict[str, str | None]:
@@ -56,7 +66,8 @@ def scores(method: str, tuned: bool) -> list[dict]:
 def look(job: tuple[str, list[str | None], int, str | None, str | None, str, bool]) -> tuple[list[dict], bool, dict, dict | None]:
     """What came out of the attempts, whether the vote agrees, and the original model's answer; for large databases also the results."""
     db, written, winner, voted, baseline, gold, save = job
-    path, attempts, ran = db_path(db), [], {}
+    path, attempts = db_path(db), []
+    ran = {baseline: execute(path, baseline)}  # with the limit of the scoring, 30 s. The attempts have the 5 s of the method
 
     def outcome(sql):
         r = run_once(path, sql, ran)
@@ -75,16 +86,20 @@ def look(job: tuple[str, list[str | None], int, str | None, str | None, str, boo
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=DOCS)
+    out = parser.parse_args().out
     questions = load_split("dev")
     voters = [answers(f"dev_{name}{END}") for name in (
         "rag_none_0", "rag_none_0_tables5", "rag_none_0_tables3", "rag_random_3", "rag_embed_masked_3", *(f"ddl_inline_t0.5_s{s}" for s in (1, 2, 3, 4)))]
     assert len(voters) == len(VOTERS)
     final = {p["id"]: p for p in read_jsonl(folder("first_9", True) / "predictions.jsonl")}
     vote = {p["id"]: p for p in read_jsonl(folder("votefound_9", True) / "predictions.jsonl")}
-    right = {tuned: {s["id"]: bool(s["correct"]) for s in scores(m, tuned)} for m, tuned in (("one", False), ("first_9", True))}
+    scored = {tuned: {s["id"]: s for s in scores(m, tuned)} for m, tuned in (("one", False), ("first_9", True))}
     baseline = answers("dev_rag_none_0")
     labels = {r["id"]: r for r in read_jsonl(ROOT / "analysis" / "step6" / "labels.jsonl")}
-    luck = {(r["id"], r["answer"]): f"{r['note'][0].upper()}{r['note'][1:]}." for r in read_jsonl(ROOT / "analysis" / "step6" / "altered_labels.jsonl") if r["label"] == "luck"}
+    luck = {(r["id"], r["answer"]): for_visitors(r["note"]) + (STRAY_SPACES if r["db"] == "flight_2" else "")
+            for r in read_jsonl(ROOT / "analysis" / "step6" / "altered_labels.jsonl") if r["label"] == "luck"}
     orders = json.loads((ROOT / "data" / "retrieval" / "tables_dev.json").read_text(encoding="utf-8"))["hybrid_values"]
     databases = sorted({e.db_id for e in questions})
     tables = {db: read_schema(db_path(db)) for db in databases}
@@ -101,14 +116,16 @@ def main() -> None:
         f = final[e.id]
         if attempts[f["winner"]]["sql"] != f["pred_sql"]:
             raise SystemExit(f"{e.id}: the attempts do not lead to the saved answer")
+        now, then = (attempts[f["winner"]]["status"], first["status"]), (scored[True][e.id]["pred_status"], scored[False][e.id]["pred_status"])
+        if now != then:
+            raise SystemExit(f"{e.id}: the queries of the system and of the original model now end with {now}, in the final test with {then}. Is the computer busy?")
         saved |= results or {}
         reason, by_luck, first_by_luck = labels.get(e.id), luck.get((e.id, f["pred_sql"])), luck.get((e.id, baseline[e.id]))
         rows.append({
-            "id": e.id, "db": e.db_id, "q": e.question, "level": e.hardness, "gold": e.gold_sql, "right": right[True][e.id], "winner": f["winner"],
-            "attempts": attempts, "original": {**first, "right": right[False][e.id], **({"luck": first_by_luck} if first_by_luck else {})}, "agree": max(vote[e.id]["groups"], default=0), "voted": agrees,
+            "id": e.id, "db": e.db_id, "q": e.question, "level": e.hardness, "gold": e.gold_sql, "right": bool(scored[True][e.id]["correct"]), "winner": f["winner"],
+            "attempts": attempts, "original": {**first, "right": bool(scored[False][e.id]["correct"]), **({"luck": first_by_luck} if first_by_luck else {})}, "agree": max(vote[e.id]["groups"], default=0), "voted": agrees,
             "tables": [names[e.db_id][t.lower()] for t in orders[e.id]["tables"]], "used": sorted(used_tables(f["pred_sql"])) if f["pred_sql"] else [],
-            **({"why": CAUSES[reason["cause"]], "note": re.sub(r"\b([Gg])old\b", lambda m: "Reference" if m[1] == "G" else "reference", reason["note"])}
-               if reason else {"why": "Right only by luck", "note": by_luck} if by_luck else {}),  # the page says "reference query" and never "gold"
+            **({"why": CAUSES[reason["cause"]], "note": for_visitors(reason["note"])} if reason else {"why": "Right only by luck", "note": by_luck} if by_luck else {}),
         })
     results = []
     for m in SHOWN_METHODS:
@@ -128,13 +145,14 @@ def main() -> None:
     before, after = f"{share['one']['original'][0]:.1f}%", f"{share['first_9']['tuned'][0]:.1f}%"
     number = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
     wrong = sum(not r["right"] for r in rows)
-    lucky = sum(r["right"] and "why" in r for r in rows)
+    lucky, lucky_before = sum(r["right"] and "why" in r for r in rows), sum("luck" in r["original"] for r in rows)
     typed = (f"<span>{before}</span>", f"<strong>{after}</strong>", f"from {before} to {after}", f"{whole.estimate:.1f} points", f"{whole.low:.1f} to {whole.high:.1f}",
-             f"Fine-tuning alone brings {gain('one', True).estimate:.1f} points", f"The rule and asking again bring {gain('first_9', False).estimate:.1f} without",
-             f"the rule alone brings {gain('rule', False).estimate:.1f}, asking again alone {gain('again', False).estimate:.1f}.", f"by {min(widths):.0f} to {max(widths):.0f} points",
+             f"Fine-tuning alone brings {gain('one', True).estimate:.1f} points", f"The rule and asking again bring {gain('first_9', False).estimate:.1f} points without",
+             f"Alone, the rule brings {gain('rule', False).estimate:.1f} and asking again {gain('again', False).estimate:.1f}.", f"by {min(widths):.0f} to {max(widths):.0f} points",
              f"{number[len(related)].title()} of the {len(databases)} databases", f"The gain is {near.estimate:.1f} points there and {far.estimate:.1f} points on the others",
              f"{len(rows):,} questions about {len(databases)} databases", f"All {len(rows):,} test answers", f"For {faulty} of the {wrong} wrong answers", f"At least {lucky} of the {len(rows) - wrong} right answers",
-             f"one answer in {number[round(len(rows) / wrong)]} is wrong", f"{asked:.1f} on average", f"{len(load_split('train')):,} questions about other databases")
+             f"for the original model it is {lucky_before} of {sum(r['original']['right'] for r in rows)}",
+             f"one answer in {number[round(len(rows) / wrong)]} is wrong", f"At most {len(VOTERS)} answers, {asked:.1f} on average", f"{len(load_split('train')):,} questions about other databases")
     for text in typed:  # every result that is typed in the page
         if text not in html:
             raise SystemExit(f"docs/index.html does not say {text!r}")
@@ -144,24 +162,24 @@ def main() -> None:
         raise SystemExit(f"docs/index.html has numbers that no run gives: {sorted(unknown)}")
 
     for name in ("data", "db"):
-        shutil.rmtree(DOCS / name, ignore_errors=True)
-        (DOCS / name).mkdir()
+        shutil.rmtree(out / name, ignore_errors=True)
+        (out / name).mkdir(parents=True)
     for db in databases:
         if db not in large:
-            shutil.copyfile(db_path(db), DOCS / "db" / f"{db}.sqlite")
-    shutil.copyfile(ROOT / "app" / "static" / "style.css", DOCS / "style.css")
+            shutil.copyfile(db_path(db), out / "db" / f"{db}.sqlite")
+    shutil.copyfile(ROOT / "app" / "static" / "style.css", out / "style.css")
 
     def write(name: str, value) -> None:
         text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-        (DOCS / "data" / name).write_text(re.sub(r"[\ud800-\udfff]", "\ufffd", text), encoding="utf-8")
+        (out / "data" / name).write_text(re.sub(r"[\ud800-\udfff]", "\ufffd", text), encoding="utf-8")
 
     write("questions.json", {
         "voters": [label for label, *_ in VOTERS], "results": results, "questions": rows,
         "databases": {db: {"tables": {t.name: [c.name for c in t.columns] for t in tables[db]}, "saved": db in large} for db in databases},
     })
     write("results_large.json", saved)
-    size = sum(p.stat().st_size for p in DOCS.rglob("*") if p.is_file())
-    print(f"{len(rows)} questions, {len(databases) - len(large)} databases, {size / 1e6:.1f} MB in {DOCS}")
+    size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
+    print(f"{len(rows)} questions, {len(databases) - len(large)} databases, {size / 1e6:.1f} MB in {out}")
 
 
 if __name__ == "__main__":

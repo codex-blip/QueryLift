@@ -79,6 +79,8 @@ CASES = [
      "SELECT count(*) FROM student WHERE sex = 'M'", "SELECT count(CASE WHEN sex = 'M' THEN 1 END) + 1 FROM student"),
     ("wrong logic", "SELECT fname FROM student WHERE age > 21", "SELECT fname FROM student WHERE age < 21"),
     ("wrong logic", "SELECT max(age) FROM student", "SELECT min(age) FROM student"),
+    ("wrong logic",  # SQLite also takes a column name in single quotes
+     "SELECT max(age) FROM student", "SELECT min(T1.'age') FROM student AS T1"),
     ("wrong logic",  # the same value, once in double and once in single quotes
      "SELECT fname FROM student WHERE sex = \"M\"", "SELECT fname FROM student WHERE sex != 'M'"),
     ("wrong logic",  # names defined by WITH are not tables of the database

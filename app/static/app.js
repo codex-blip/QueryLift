@@ -149,6 +149,9 @@ $("ask").addEventListener("submit", async (event) => {
 
 $("run").addEventListener("click", async () => {
   const mine = ++newest, sql = $("sql").value;
+  $("table").replaceChildren(el("p", "Running …", "message"));  // the old result does not belong to this query
+  $("count").textContent = $("spoken").textContent = "";
+  label(["", "", ""]);
   try {
     const response = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sql, database: current }) });
     if (!response.ok) throw new Error(`the server answered with ${response.status}`);
@@ -157,7 +160,11 @@ $("run").addEventListener("click", async () => {
     showResult(result);
     label(sql.trim() === modelSql.trim() ? verdict : ["Your own query", "", ""]);  // the vote was about the query of the model
     if ($("status").className === "bad") $("status").className = $("status").textContent = "";
-  } catch (error) { if (mine === newest) fail(error.message); }
+  } catch (error) {
+    if (mine !== newest) return;
+    $("table").replaceChildren(el("p", "No result.", "message bad"));
+    fail(error.message);
+  }
 });
 $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("sql").value); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Not allowed"; }

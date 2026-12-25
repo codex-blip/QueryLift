@@ -116,7 +116,8 @@ def skeleton(sql: str) -> str:
         if isinstance(node, exp.Column) and isinstance(node.this, exp.Star):
             return exp.Star()
         if isinstance(node, exp.Column):
-            return exp.Placeholder() if node.this.quoted and not node.table else exp.column("_")
+            is_text = isinstance(node.this, exp.Identifier) and node.this.quoted and not node.table  # in `a.0` it is a number
+            return exp.Placeholder() if is_text else exp.column("_")
         if isinstance(node, exp.Table):
             return exp.to_table("_")
         if isinstance(node, exp.Literal):

@@ -11,7 +11,7 @@ from fractions import Fraction
 
 import numpy as np
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from querylift.data import RAW, SPLITS, Example, db_path, load_split
@@ -257,6 +257,7 @@ def test_skeleton_of_sql_that_cannot_be_parsed(sql, expected):
 
 @settings(deadline=None)
 @given(st.text(max_size=30) | st.lists(st.sampled_from("SELECT FROM ( ) ' \" a , * WHERE ; JOIN 1 --".split())).map(" ".join))
+@example("A.0")  # a number in the place of a column name
 def test_any_text_is_accepted(sql):
     assert isinstance(skeleton(sql), str) and isinstance(used_tables(sql), set)
 

@@ -1,6 +1,8 @@
 """The public website in docs/: what it shows must be what the saved runs say. Contract in SPEC.md. No browser needed."""
 import json
 import re
+import subprocess
+import sys
 
 import pytest
 
@@ -18,6 +20,16 @@ pytestmark = pytest.mark.skipif(not (DOCS / "data" / "questions.json").exists(),
 @pytest.fixture(scope="module")
 def site():
     return json.loads((DOCS / "data" / "questions.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.skipif(not all(db_path(db).exists() for db in ("flight_2", "wta_1")), reason="run scripts/open_dev.py first")
+def test_the_website_is_what_the_runs_give_now(tmp_path):
+    """Built again, every file is the same. The builder also stops if a number in the text of the page belongs to no run."""
+    done = subprocess.run([sys.executable, ROOT / "scripts" / "build_site.py", "--out", tmp_path], capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    built = {p.relative_to(tmp_path) for p in tmp_path.rglob("*") if p.is_file()}
+    assert built == {p.relative_to(DOCS) for folder in ("data", "db") for p in (DOCS / folder).iterdir()} | {(DOCS / "style.css").relative_to(DOCS)}
+    assert [p for p in built if (tmp_path / p).read_bytes() != (DOCS / p).read_bytes()] == []
 
 
 def by_id(run, file, key):

@@ -2,7 +2,7 @@
 
 Ask a database a question in English and get the SQL and its result. QueryLift measures how much three popular ideas improve one small open model (`Qwen2.5-Coder-1.5B-Instruct`): retrieval (RAG), asking again, and fine-tuning. Everything, including the training, ran on one laptop with 6 GB of video memory.
 
-**[Explore all 1,034 test answers in your browser](https://codex-blip.github.io/QueryLift/)**: the website shows what the system answered, right or wrong, and runs the SQL on the real databases. To ask your own questions, run the demo below on your own GPU.
+**[Explore all 1,034 test answers in your browser](https://codex-blip.github.io/QueryLift/)**: the website shows what the system answered, right or wrong, and runs the SQL on the real databases (one of the 20 is too large, so its results are saved). To ask your own questions, run the demo below on your own GPU.
 
 ![The demo answers a question about concerts](docs/demo.png)
 
@@ -100,7 +100,7 @@ uv run --no-sync --with playwright python -m pytest tests/test_browser.py -q -n 
 - A query that runs can still be wrong. In voting mode the page shows how many answers agree. When all of them did, 89% were right in the final test, where the right database was given; when fewer than 80% did, 51%. If the system has to find the database, it picks a wrong one for 16% of the questions.
 - The intervals are wide, because the test has only 20 databases. There was one training run.
 - We count stricter than the official Spider script, which ignores a missing or needless `DISTINCT`. By its rules the same answers score 66.3% and 80.6%.
-- Some right answers are luck: the query has a mistake that the small database hides. Altered copies of the databases show at least 23 such answers of the chosen system and 47 of the original model. Without them the scores are 77.0% and 61.0%, so the gain is not luck.
+- Some right answers are luck: the query has a mistake that the small database hides. Altered copies of the databases show at least 23 such answers of the chosen system and 47 of the original model. Without them the scores are 77.0% and 61.0%, so the gain does not come from luck. A second check looked for answers that repeat a mistake of the reference query: with both corrections it is 76.9% and 61.4%.
 - The original model may have seen Spider before. We cannot check that.
 - Five of the 20 test databases resemble a training database. The gain is +18.4 there and +11.0 [4.9, 17.4] on the others.
 - The demo is for one user on one computer. It has no login and should not be put on the internet as it is. Its 5 second limit cannot interrupt a single very long SQLite function call.

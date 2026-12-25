@@ -10,7 +10,7 @@ const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "
 const TIMEOUT = 5000;
 const NAMES = {
   one: "One answer", tables5: "RAG: only the 5 best tables", similar3: "RAG: 3 similar solved questions", rule: "Repair by a rule",
-  retry: "Repair, then retry with a hint", first_9: "Repair, ask again until something is found", votefound_9: "Repair, vote over 9 answers",
+  retry: "Repair, then up to 3 more tries after an error", first_9: "Repair, ask again until something is found", votefound_9: "Repair, vote over 9 answers",
 };
 let site, start, shown = null, matches = [], savedResults = null;
 
@@ -131,7 +131,8 @@ function drawChart() {
 
 // ---------- questions ----------
 const KINDS = {
-  "": () => true, right: (q) => q.right, wrong: (q) => !q.right, fixed: (q) => q.right && !q.original.right, broken: (q) => !q.right && q.original.right,
+  "": () => true, right: (q) => q.right, wrong: (q) => !q.right, lucky: (q) => q.right && q.why !== undefined,  // only a lucky right answer has a reason
+  fixed: (q) => q.right && !q.original.right, broken: (q) => !q.right && q.original.right,
 };
 const howMany = () => plural(matches.length, "question") + (matches.length > 200 ? ", the first 200 are listed" : "");
 function filter() {

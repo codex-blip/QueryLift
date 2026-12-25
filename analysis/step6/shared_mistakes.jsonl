@@ -1,0 +1,10 @@
+{"id": "dev-00161", "shared_by": ["final"], "note": "asks how many countries there are; the gold query lists the number of car makers of each country"}
+{"id": "dev-00162", "shared_by": ["final"], "note": "asks for the number of countries; the gold query lists the number of car makers of each country"}
+{"id": "dev-00469", "shared_by": ["final"], "note": "asks for each player; the gold query puts all players with the same first name together"}
+{"id": "dev-00471", "shared_by": ["baseline"], "note": "asks for each player; the gold query puts all players with the same first name together"}
+{"id": "dev-00533", "shared_by": ["final"], "note": "asks for 2 degree programs in one semester; the gold query counts the enrolments of all semesters"}
+{"id": "dev-00534", "shared_by": ["final"], "note": "asks for 2 degree programs in one semester; the gold query counts the enrolments of all semesters"}
+{"id": "dev-00641", "shared_by": ["final"], "note": "asks for the channels of these countries; the gold query groups by country and returns only one channel of each"}
+{"id": "dev-00687", "shared_by": ["baseline"], "note": "asks for the number of states; the gold query counts area codes, 305 and not 51"}
+{"id": "dev-00942", "shared_by": ["final"], "note": "asks for two types of treatments; the gold query counts treatments"}
+{"id": "dev-00943", "shared_by": ["baseline", "final"], "note": "asks for two types of treatments; the gold query counts treatments"}

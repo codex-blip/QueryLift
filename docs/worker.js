@@ -2,6 +2,7 @@
 // Runs one query on a fresh copy of a database, away from the page, so that the page can stop it.
 importScripts("vendor/sql-wasm.js");
 const ready = initSqlJs({ locateFile: (file) => `vendor/${file}` });
+ready.catch(() => {});  // every query reports it, see "unavailable"
 const files = {};
 const SHOWN = 200, MOST = 100000;
 let newest = 0;

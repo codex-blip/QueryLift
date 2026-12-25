@@ -349,8 +349,8 @@ def decided(groups: Sequence[int], left: int, leading: ExecResult) -> bool
 3. No query runs twice for one question.
 4. `as_table` fits into JSON for every result: blobs, broken text, integers above 2^53, infinite numbers. At most 200 rows, and at most the first 1,000 characters of a value, followed by a note about its full length.
 5. The server answers only if it is called by the names `127.0.0.1` or `localhost`, so that another website cannot reach it through a name of its own. SQL from the page runs with the limit of 5 seconds and at most 10,000 rows.
-6. Connections that are broken off do not stop the server from listening. With the usual event loop of Windows they do, so `SERVER` names another one.
-7. The page shows the result of the newest question or query. What arrives for an older one is ignored. How many answers agree, and how often such answers were right, is only shown for the query of the model. The shares are those in `analysis/step7/agreement.json`; if the system chose the database itself, the page says that they were measured with the right one.
+6. Connections that are broken off do not stop the server from listening. With the usual event loop of Windows, two of them at a moment when the server is busy are enough, so `SERVER` names another one.
+7. The page shows the result of the newest question or query. What arrives for an older one is ignored. While a query runs, no older result and no older verdict stays on the page, and none comes back if the query fails. How many answers agree, and how often such answers were right, is only shown for the query of the model. The shares are those in `analysis/step7/agreement.json`; if the system chose the database itself, the page says that they were measured with the right one.
 
 ## `querylift.training`
 
@@ -374,12 +374,12 @@ def subset(ids: Sequence[str], size: int, seed: int = 0) -> list[str]
 2. `load_split("test")` always raises `FinalTestLocked`.
 
 ## The public website in `docs/`
-`scripts/build_site.py` writes `docs/data/`, `docs/db/` and `docs/style.css`. The other files are written by hand.
-1. Every question of the final test is there once. The verdicts are those of `scores.jsonl` of the final system and of the original model, and the queries shown are the saved ones. No number comes from anywhere else.
+`scripts/build_site.py` writes `docs/data/`, `docs/db/` and `docs/style.css`, or the same files into another folder with `--out`. The other files are written by hand.
+1. Every question of the final test is there once. The verdicts are those of `scores.jsonl` of the final system and of the original model, and the queries shown are the saved ones. No number comes from anywhere else. The builder runs these queries again and stops if one ends differently than in the saved run. `tests/test_site.py` builds everything again and compares every file.
 2. The page needs no server: every file that it asks for is in `docs/`. All addresses are relative, because GitHub Pages serves it from a subfolder.
 3. Questions, queries, notes and results are inserted as text, never as HTML.
 4. Databases that are too large for a web page have the results of all shown queries saved instead.
 5. The tables of a question are named exactly like the tables of its database, so that the page finds their columns. The search writes names in lower case.
 6. The page shows the result of the newest query. It stops an older one that still runs, also one that still waits for its database, and an endless one after 5 seconds. Two statements in one query are refused, as in Python. If a file cannot be loaded, the page says so and loads it again for the next query.
-7. Every number that is typed in `docs/index.html` is checked by `scripts/build_site.py`. A decimal or a percentage that no run gives is an error.
-8. `tests/test_browser.py` opens this page and the page of the demo in a real browser, every question included.
+7. Every result that is typed in `docs/index.html` is checked by `scripts/build_site.py`. A decimal or a percentage that no run gives is an error. Other whole numbers, such as the size of the video memory, are not checked.
+8. `tests/test_browser.py` opens this page and the page of the demo in a real browser. For every question it compares what the page says with the saved runs: verdicts, notes, attempts, tables and result. It also checks the filters, the chart and the compare buttons.
