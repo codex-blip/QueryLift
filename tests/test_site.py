@@ -57,6 +57,12 @@ def test_every_database_can_be_loaded_or_has_all_results_saved(site):
             assert all(sql in saved for sql in (q["gold"], q["original"]["sql"], q["attempts"][q["winner"]]["sql"]) if sql)
 
 
+def test_the_tables_of_every_question_have_their_columns(site):
+    for q in site["questions"]:
+        tables = site["databases"][q["db"]]["tables"]
+        assert sorted(q["tables"]) == sorted(tables), q["id"]  # the page looks the columns up by exactly this name
+
+
 def test_addresses_are_relative_and_their_files_exist():
     html = (DOCS / "index.html").read_text(encoding="utf-8")
     script = (DOCS / "site.js").read_text(encoding="utf-8")

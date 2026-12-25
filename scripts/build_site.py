@@ -64,7 +64,7 @@ def look(job: tuple[str, list[str | None], str | None, str, bool]) -> tuple[list
         t = as_table(execute(path, sql))
         return {**t, "rows": t["rows"][:SAVED_ROWS]}
 
-    return attempts, outcome(baseline), {s: table(s) for s in {gold, baseline, *(a["sql"] for a in attempts)} if s} if save else None
+    return attempts, outcome(baseline), {s: table(s) for s in dict.fromkeys([gold, baseline, *(a["sql"] for a in attempts)]) if s} if save else None
 
 
 def main() -> None:
@@ -79,6 +79,8 @@ def main() -> None:
     labels = {r["id"]: r for r in read_jsonl(ROOT / "analysis" / "step6" / "labels.jsonl")}
     orders = json.loads((ROOT / "data" / "retrieval" / "tables_dev.json").read_text(encoding="utf-8"))["hybrid_values"]
     databases = sorted({e.db_id for e in questions})
+    tables = {db: read_schema(db_path(db)) for db in databases}
+    names = {db: {t.name.lower(): t.name for t in tables[db]} for db in databases}  # the search writes names in lower case
     large = {db for db in databases if db_path(db).stat().st_size > LARGEST_DB}
 
     jobs = [(e.db_id, [v[e.id] for v in voters[:final[e.id]["asked"]]], baseline[e.id], e.gold_sql, e.db_id in large) for e in questions]
@@ -95,7 +97,7 @@ def main() -> None:
         rows.append({
             "id": e.id, "db": e.db_id, "q": e.question, "level": e.hardness, "gold": e.gold_sql, "right": right[True][e.id], "winner": f["winner"],
             "attempts": attempts, "original": {**first, "right": right[False][e.id]}, "agree": max(vote[e.id], default=0),
-            "tables": orders[e.id]["tables"], "used": sorted(used_tables(f["pred_sql"])) if f["pred_sql"] else [],
+            "tables": [names[e.db_id][t.lower()] for t in orders[e.id]["tables"]], "used": sorted(used_tables(f["pred_sql"])) if f["pred_sql"] else [],
             **({"why": CAUSES[reason["cause"]], "note": re.sub(r"\b([Gg])old\b", lambda m: "Reference" if m[1] == "G" else "reference", reason["note"])}
                if reason else {}),  # the page says "reference query" and never "gold"
         })
@@ -128,7 +130,7 @@ def main() -> None:
 
     write("questions.json", {
         "voters": [label for label, *_ in VOTERS], "results": results, "questions": rows,
-        "databases": {db: {"tables": {t.name: [c.name for c in t.columns] for t in read_schema(db_path(db))}, "saved": db in large} for db in databases},
+        "databases": {db: {"tables": {t.name: [c.name for c in t.columns] for t in tables[db]}, "saved": db in large} for db in databases},
     })
     write("results_large.json", saved)
     size = sum(p.stat().st_size for p in DOCS.rglob("*") if p.is_file())
