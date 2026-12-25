@@ -1,8 +1,8 @@
 """How many voters are needed? Accuracy for the first n voters, and how often we could stop asking early.
 
-Early stop: ask one voter after another, and stop when the leading group can no longer be overtaken or tied. The
-answer is then the same as that of the full vote, so only the cost changes. (Exception: with vote_found, a group of
-empty results can lead for good and still lose to a later result. The accuracy printed is the one with the early stop.)
+Early stop: ask one voter after another, and stop when the leading group can no longer be overtaken or tied. With
+vote_found, a group of empty results never leads for sure, because one later answer that finds something beats it. The
+answer is then the same as that of the full vote, so only the cost changes.
 
 python analysis/step4/voters.py train_600_vote_t0.5_5_repair train_600_vote_prompts9_t0.5_repair
 """
@@ -10,7 +10,7 @@ import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
-from querylift.correct import repair, vote
+from querylift.correct import is_empty, repair, run_once, vote
 from querylift.data import ROOT, db_path, load_split
 from querylift.evaluator import score_prediction
 from querylift.runs import read_jsonl
@@ -22,15 +22,17 @@ def follow(job) -> tuple[list[bool], int, bool]:
     if with_repair:
         candidates = [repair(path, sql) for sql in candidates]
     score: dict = {}
+    ran: dict = {}
     right, stop, stopped_sql = [], None, None
     for n in range(1, len(candidates) + 1):
-        winner, groups = vote(path, candidates[:n], found_first)
+        winner, groups = vote(path, candidates[:n], found_first, ran)
         sql = candidates[winner]
         if sql not in score:
             score[sql] = score_prediction(path, e.gold_sql, sql).correct
         right.append(score[sql])
         lead = (groups[0] if groups else 0) - (groups[1] if len(groups) > 1 else 0)
-        if stop is None and (lead > len(candidates) - n or n == len(candidates)):
+        sure = lead > len(candidates) - n and not (found_first and is_empty(run_once(path, sql, ran)))
+        if stop is None and (sure or n == len(candidates)):
             stop, stopped_sql = n, sql
     return right, stop, score[stopped_sql]
 

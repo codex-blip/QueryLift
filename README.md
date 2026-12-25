@@ -13,22 +13,23 @@ Share of questions whose query returns the same result as the correct one, on th
 | | Original model | Fine-tuned |
 |---|---|---|
 | One answer | 65.6% | 75.3% |
-| + similar solved questions in the prompt (RAG) | 64.5% | 71.6% |
-| + only the 5 most relevant tables (RAG) | 65.8% | 74.7% |
-| + repair and retry after an error | 70.1% | 76.8% |
-| + ask again until something is found | 73.8% | **79.2%** |
-| + vote over 9 answers | 74.9% | 79.3% |
+| One answer, similar solved questions in the prompt (RAG) | 64.5% | 71.6% |
+| One answer, only the 5 most relevant tables in the prompt (RAG) | 65.8% | 74.7% |
+| One answer, wrong table aliases repaired by a rule | 68.4% | 76.1% |
+| Repair, then one more try after an error | 70.1% | 76.8% |
+| Repair, ask again until something is found | 73.8% | **79.2%** |
+| Repair, vote over 9 answers | 74.9% | 79.3% |
 
 **The chosen system gains 13.6 points, 95% interval [8.9, 17.9].** Queries that do not run fall from 16.7% to 1.7%.
 
 - **Fine-tuning helps:** +9.8 points [5.6, 13.8] at no extra time per question.
-- **Asking again helps about as much:** +8.2 points [4.8, 10.8] without any training. With the fine-tuned model, 1.8 answers on average are as accurate as a vote over 9.
-- **RAG did not improve a single answer.** On the validation set the original model copied table names and structures from the examples. The fine-tuned model was not trained with examples in its prompts. As other prompts for a second try, they are still part of the system.
-- **What still goes wrong:** questions that need a chain of several tables. The query runs and looks normal, but its result is wrong. We read all 215 failures one by one. In 28 of them the returned result is right and the reference query is wrong.
+- **Repairing and asking again help about as much:** +8.2 points [4.8, 10.8] without any training, 2.8 of them from the rule and 5.4 from asking again. With the fine-tuned model, 1.8 answers on average are as accurate as a vote over 9.
+- **RAG did not help when the model answers only once.** Showing only the 5 best tables changed +0.2 points for the original and −0.7 for the fine-tuned model, similar solved questions −1.1 and −3.8. On the validation set the original model copied table names and structures from the examples. The fine-tuned model was not trained with examples in its prompts. As other prompts for a second try, they are still part of the system.
+- **What still goes wrong:** many different things. The most frequent one is a missing table in a question that needs a chain of several, 29 of the 215 failures. Such a query runs and looks normal, but its result is wrong. An AI model read all 215 failures one by one. In 28 of them the returned result is right and the reference query is wrong.
 
-If nobody says which database is meant, the search finds the right one among 160 for 84% of the questions.
+If nobody says which database is meant, the search finds the right one among 160 for 84% of the questions. The fine-tuned model then answers 63% correctly with one answer, instead of 75%.
 
-Time per question on the laptop, measured on 50 validation questions one at a time: median 0.9 s, mean 2.2 s for the chosen system.
+Time per question on the laptop, measured on 50 validation questions one at a time: median 0.9 s, mean 2.2 s for the chosen system. The search for tables is not included and takes about a hundredth of a second.
 
 ## How it works
 
@@ -44,17 +45,17 @@ flowchart TD
     N --> M
 ```
 
-After at most 9 tries it returns the first query that at least runs. In voting mode it collects several answers, and the most frequent result wins.
+If none of 9 answers finds anything, it returns the first query that at least runs. In voting mode it collects several answers, and the most frequent result wins.
 
 | Folder | Content |
 |---|---|
 | `src/querylift/` | the parts: executor, evaluator, prompts, search, model, voting, statistics |
-| `scripts/` | one program per experiment, all can continue after a stop |
+| `scripts/` | one program per experiment; training and the long runs continue after a stop |
 | `app/` | the demo: FastAPI and one page without a build step |
 | `docs/` | the website with the saved answers, built by `scripts/build_site.py` |
 | `runs/` | every saved answer and score |
-| `analysis/` | small studies, and the cause of every failure that was read |
-| `tests/` | about 2,200 tests, contract in `tests/SPEC.md` |
+| `analysis/` | small studies, and the causes of the failures that were read |
+| `tests/` | about 2,300 tests, contract in `tests/SPEC.md` |
 
 ## Run it
 
@@ -66,6 +67,7 @@ cd QueryLift
 uv sync --python 3.12 --group gpu --group demo
 .venv/Scripts/python.exe scripts/download_spider.py     # training part of Spider, 206 MB
 .venv/Scripts/python.exe scripts/open_dev.py            # the dev databases
+.venv/Scripts/python.exe scripts/download_model.py      # the original model and the search model, 3.5 GB
 ```
 
 Then download the fine-tuned weights, `querylift-weights.zip` from the [latest release](https://github.com/codex-blip/QueryLift/releases/latest), and unpack the file in the project folder, so that `adapters/r16_all/step_11936/` exists. Start the demo:
@@ -74,7 +76,7 @@ Then download the fine-tuned weights, `querylift-weights.zip` from the [latest r
 .venv/Scripts/python.exe app/server.py                  # http://127.0.0.1:8000
 ```
 
-The first start downloads the original model from Hugging Face (3 GB). To train the weights yourself instead (about 3.7 hours):
+To train the weights yourself instead of downloading them (about 3.7 hours):
 
 ```
 .venv/Scripts/python.exe scripts/train_lora.py --name r16_all --rank 16 --visits 11942
@@ -91,10 +93,10 @@ Tests: `.venv/Scripts/python.exe -m pytest -q -n 6`
 ## Limits
 
 - Spider databases are small and clean. Expect lower accuracy on a real company database.
-- A query that runs can still be wrong. In voting mode the page shows how many answers agree: when the first 5 all agreed, 89% were right.
+- A query that runs can still be wrong. In voting mode the page shows how many answers agree. When all of them did, 89% were right in the final test; when fewer than 80% did, 51%.
 - The intervals are wide, because the test has only 20 databases. There was one training run.
 - Five of the 20 test databases resemble a training database. The gain is +18.4 there and +11.0 [4.9, 17.4] on the others.
-- The demo is for one user on one computer. It has no login and should not be put on the internet as it is.
+- The demo is for one user on one computer. It has no login and should not be put on the internet as it is. Its 5 second limit cannot interrupt a single very long SQLite function call.
 
 ## More
 

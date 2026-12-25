@@ -1,0 +1,15 @@
+{
+  "split": "dev",
+  "sample": null,
+  "format": "ddl_inline",
+  "tables": null,
+  "base": "dev_rag_none_0",
+  "feedback": "none",
+  "trigger": "invalid",
+  "rounds": 0,
+  "repair": true,
+  "style": "chat",
+  "attempt_timeout_s": 5.0,
+  "max_batch_tokens": 16000,
+  "max_batch_size": 32
+}

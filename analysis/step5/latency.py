@@ -5,6 +5,8 @@ another, and a second answer if the first one fails. From these times follows th
 answers half of the questions before and half after the fine-tuned one, so that a warming laptop slows both alike.
 Counted: tokenizing, generation, running and comparing the queries. Not counted: the search for tables and examples
 (some hundredths of a second, see step 3). Saved in runs/latency_methods.
+Where a vote may stop is computed from the saved queries. The field `stop` in the saved file is older and wrong: it also stopped when
+the first answers agreed on an empty result.
 
 python analysis/step5/latency.py           # about 15 min
 python analysis/step5/latency.py --show
@@ -19,7 +21,7 @@ from statistics import median
 import numpy as np
 
 from querylift.answers import extract_sql
-from querylift.correct import TIMEOUT_S, feedback, first_that_finds, needs_retry, repair, vote
+from querylift.correct import TIMEOUT_S, decided, feedback, first_that_finds, needs_retry, repair, vote
 from querylift.data import ROOT, db_path, load_split
 from querylift.executor import execute
 from querylift.prompts import build_rag_prompt
@@ -36,9 +38,11 @@ def seconds(work):
 
 
 def early_stop(path, candidates: list[str]) -> int:
+    """How many answers the vote needs until it is decided."""
+    results = {}
     for n in range(1, len(candidates) + 1):
-        groups = [*vote(path, candidates[:n], found_first=True)[1], 0, 0]
-        if groups[0] - groups[1] > len(candidates) - n:
+        winner, groups = vote(path, candidates[:n], found_first=True, results=results)
+        if groups and decided(groups, len(candidates) - n, results[candidates[winner]]):
             return n
     return len(candidates)
 
@@ -80,7 +84,7 @@ def block(job: tuple[str, int, int]) -> tuple[dict, list[dict]]:
         _, vote_s = seconds(lambda: vote(path, sqls, found_first=True))
         if n:
             rows.append({"model": model, "id": e.id, "model_s": model_s, "repair_s": repair_s, "retry_s": retry_s, "asked": asked,
-                         "first_s": first_s, "vote_s": vote_s, "stop": early_stop(path, sqls), "sql": sqls})
+                         "first_s": first_s, "vote_s": vote_s, "sql": sqls})
     return generator.settings(), rows
 
 
@@ -103,7 +107,9 @@ if __name__ == "__main__":
         run.mkdir()
         write_json(run / "config.json", config)
         write_jsonl(run / "answers.jsonl", rows)
-    rows = read_jsonl(run / "answers.jsonl")
+    rows, databases = read_jsonl(run / "answers.jsonl"), {e.id: e.db_id for e in load_split("val")}
+    for r in rows:
+        r["stop"] = early_stop(db_path(databases[r["id"]]), r["sql"])
     methods = {
         "one answer": lambda r: (r["model_s"][0], 1),
         "one answer, best 5 tables": lambda r: (r["model_s"][1], 1),

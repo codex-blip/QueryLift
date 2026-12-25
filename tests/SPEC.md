@@ -325,9 +325,11 @@ def needs_retry(trigger: str, result: ExecResult) -> bool       # "invalid" | "e
 def feedback(kind: str, db_path, sql: str | None, result: ExecResult) -> str   # "blind" | "error" | "hint"
 def choose_attempt(results: Sequence[ExecResult]) -> int
 def repair_aliases(sql: str, columns: dict[str, set[str]]) -> str | None
-def repair(db_path, sql: str | None) -> str | None
-def first_that_finds(db_path, candidates: Sequence[str | None]) -> tuple[int, int]
-def vote(db_path, candidates: Sequence[str | None], found_first: bool = False) -> tuple[int, list[int]]
+def run_once(db_path, sql: str | None, results: dict[str | None, ExecResult]) -> ExecResult
+def repair(db_path, sql: str | None, results=None) -> str | None
+def first_that_finds(db_path, candidates: Sequence[str | None], results=None) -> tuple[int, int]
+def vote(db_path, candidates: Sequence[str | None], found_first: bool = False, results=None) -> tuple[int, list[int]]
+def decided(groups: Sequence[int], left: int, leading: ExecResult) -> bool
 ```
 
 1. Nothing here takes a gold query, a gold result or an example id. All SQL runs through `execute` with a limit of `TIMEOUT_S`.
@@ -338,6 +340,15 @@ def vote(db_path, candidates: Sequence[str | None], found_first: bool = False) -
 6. `repair_aliases` changes `T2.name` to `T1.name` if the table of `T2` lacks the column and exactly one other table of the same FROM clause has it. A side of `a.x = b.x` is never changed. None if nothing changed or the SQL cannot be parsed. `repair` applies it only to a query that SQLite rejects, and keeps the result only if it runs.
 7. `vote`: queries with equal results form a group, by the rules of the evaluator (columns in any order; row order only if both queries have a top-level ORDER BY). Queries that do not run, run out of time or are cut off do not vote. The largest group wins, on a tie the one that began first; the answer is its first query. The second value is the sizes of the groups, largest first. If nothing runs: `(0, [])`. With `found_first`, groups whose result `is_empty` are left out (also from the sizes), unless all are.
 8. `first_that_finds`: the position of the first candidate that runs and is not `is_empty`, else of the first that runs, else 0. The second value is how many candidates had to be asked for: up to and including the one that found something, else all.
+9. `run_once` gives the result that `results` has for this query, or runs the query and adds its result. `repair`, `first_that_finds` and `vote` run every query through it. Several calls about the same database can share one `results`, so that no query runs twice. This changes no return value.
+10. `decided`: whether `left` more answers can no longer change the result of `vote` with `found_first`. `groups` are the sizes it returned, `leading` is the result of its winner. True only if the leading result is not empty and its group is ahead of the second one by more than `left`. While nothing was found, one more answer that finds something wins, so a lead of empty results decides nothing.
+
+## `querylift.assistant` and `app/server.py`
+1. `Assistant.ask` yields events in this order: one `context`, one `attempt` per answer of the model, `examples` before the first prompt that uses them, one `answer`. For the same answers of the model it returns the same query as the final test: `careful=False` like `first_that_finds`, `careful=True` like `vote` with `found_first` over all 9 voters, but it stops as soon as the vote is `decided`.
+2. Whoever stops listening in the middle of an answer blocks nobody. The lock on the GPU is held during one call of a model and never while the caller has the control.
+3. No query runs twice for one question.
+4. `as_table` fits into JSON for every result: blobs, broken text, integers above 2^53, infinite numbers. At most 200 rows, and at most 1,000 characters per value.
+5. The server answers only if it is called by the names `127.0.0.1` or `localhost`, so that another website cannot reach it through a name of its own. SQL from the page runs with the limit of 5 seconds and at most 10,000 rows.
 
 ## `querylift.training`
 
@@ -366,3 +377,5 @@ def subset(ids: Sequence[str], size: int, seed: int = 0) -> list[str]
 2. The page needs no server: every file that it asks for is in `docs/`. All addresses are relative, because GitHub Pages serves it from a subfolder.
 3. Questions, queries, notes and results are inserted as text, never as HTML.
 4. Databases that are too large for a web page have the results of all shown queries saved instead.
+5. The tables of a question are named exactly like the tables of its database, so that the page finds their columns. The search writes names in lower case.
+6. The page shows the result of the newest query. It stops an older one that still runs, and an endless one after 5 seconds. Two statements in one query are refused, as in Python. If a file cannot be loaded, the page says so and loads it again for the next query.

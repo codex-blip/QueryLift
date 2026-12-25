@@ -135,22 +135,33 @@ def repair_aliases(sql: str, columns: dict[str, set[str]]) -> str | None:
     return tree.sql("sqlite") if changed else None
 
 
-def repair(db_path: str | Path, sql: str | None) -> str | None:
+Results = dict[str | None, ExecResult]
+
+
+def run_once(db_path: str | Path, sql: str | None, results: Results) -> ExecResult:
+    """The result of a query. `results` remembers it, so that a slow query does not run again for every new answer."""
+    if sql not in results:
+        results[sql] = execute(db_path, sql, TIMEOUT_S)
+    return results[sql]
+
+
+def repair(db_path: str | Path, sql: str | None, results: Results | None = None) -> str | None:
     """The query with repaired aliases if it is invalid and the repaired one runs, else the query itself."""
-    if not sql or execute(db_path, sql, TIMEOUT_S).status != "error":
+    results = {} if results is None else results
+    if not sql or run_once(db_path, sql, results).status != "error":
         return sql
     fixed = repair_aliases(sql, {t.name.lower(): {c.name.lower() for c in t.columns} for t in read_schema(db_path)})
-    return fixed if fixed and execute(db_path, fixed, TIMEOUT_S).status == "ok" else sql
+    return fixed if fixed and run_once(db_path, fixed, results).status == "ok" else sql
 
 
-def first_that_finds(db_path: str | Path, candidates: Sequence[str | None]) -> tuple[int, int]:
+def first_that_finds(db_path: str | Path, candidates: Sequence[str | None], results: Results | None = None) -> tuple[int, int]:
     """The first candidate that finds something, else the first that runs, else the first; and how many were needed.
 
     The cheap alternative to a vote: the next answer is only asked for if none so far finds anything.
     """
-    runs = None
+    results, runs = {} if results is None else results, None
     for i, sql in enumerate(candidates):
-        result = execute(db_path, sql, TIMEOUT_S)
+        result = run_once(db_path, sql, results)
         if result.status == "ok" and not is_empty(result):
             return i, i + 1
         if result.status == "ok" and runs is None:
@@ -162,7 +173,9 @@ def _same(a: ExecResult, b: ExecResult, ordered: bool) -> bool:
     return compare_results(a.rows, b.rows, len(a.columns), len(b.columns), ordered).equal
 
 
-def vote(db_path: str | Path, candidates: Sequence[str | None], found_first: bool = False) -> tuple[int, list[int]]:
+def vote(
+    db_path: str | Path, candidates: Sequence[str | None], found_first: bool = False, results: Results | None = None
+) -> tuple[int, list[int]]:
     """The candidate whose result most candidates share, and the size of every group of equal results.
 
     Queries that do not run have no vote. The order of rows counts only between two queries that both end in ORDER BY.
@@ -170,14 +183,10 @@ def vote(db_path: str | Path, candidates: Sequence[str | None], found_first: boo
     `found_first`: queries that find nothing have a vote only if no query finds anything. Different mistakes often agree
     on an empty result.
     """
-    results: dict[str, ExecResult] = {}
+    results = {} if results is None else results
     groups: list[list[int]] = []
     for i, sql in enumerate(candidates):
-        if not sql:
-            continue
-        if sql not in results:
-            results[sql] = execute(db_path, sql, TIMEOUT_S)
-        if results[sql].status != "ok" or results[sql].truncated:
+        if not sql or run_once(db_path, sql, results).status != "ok" or results[sql].truncated:
             continue
         for group in groups:
             first = candidates[group[0]]
@@ -193,3 +202,12 @@ def vote(db_path: str | Path, candidates: Sequence[str | None], found_first: boo
     if found_first:
         groups = [g for g in groups if not is_empty(results[candidates[g[0]]])] or groups
     return max(groups, key=lambda g: (len(g), -g[0]))[0], sorted(map(len, groups), reverse=True)
+
+
+def decided(groups: Sequence[int], left: int, leading: ExecResult) -> bool:
+    """Whether `left` more answers can no longer change the winner of a vote with `found_first`.
+
+    `leading` is the result of the group that leads. If it is empty, a single answer that finds something still beats it.
+    """
+    first, second = [*groups, 0, 0][:2]
+    return not is_empty(leading) and first - second > left

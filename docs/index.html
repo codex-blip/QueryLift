@@ -6,7 +6,7 @@
 <title>QueryLift: questions in English, answers from a database</title>
 <meta name="description" content="How much do RAG, retries and fine-tuning improve a small open text-to-SQL model? All 1,034 test answers to explore, with SQL that runs in your browser.">
 <meta property="og:title" content="QueryLift">
-<meta property="og:description" content="A 1.5B model, fine-tuned on one laptop, turns English questions into SQL: 65.6% to 79.2% on Spider. Explore every answer.">
+<meta property="og:description" content="Fine-tuning and asking again lift a 1.5B model from 65.6% to 79.2% on Spider, on one laptop. Explore every answer.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 12h4V8h4V4h4' fill='none' stroke='%230b6e4f' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="site.css">
@@ -21,9 +21,12 @@
   <section aria-labelledby="result-title">
     <h2 id="result-title">Right answers on the final test</h2>
     <p class="hero"><span>65.6%</span> <span class="arrow" aria-label="to">→</span> <strong>79.2%</strong></p>
-    <p class="lead">Qwen2.5-Coder-1.5B on the 1,034 questions of the Spider dev set, before and after. The gain is 13.6 points (95% interval 8.9 to 17.9). The databases were not used for training or tuning, and the plan was fixed before the test was opened.</p>
+    <p class="lead">Before: Qwen2.5-Coder-1.5B, one answer per question. After: the same model, fine-tuned and asked again until a query finds something, with wrong table aliases repaired by a rule. The gain is 13.6 points (95% interval 8.9 to 17.9). Fine-tuning alone brings 9.8 points. Repair and asking again without fine-tuning bring 8.2, and 2.8 of these come from the rule.</p>
+    <p class="lead">The test is the Spider dev set: 1,034 questions about 20 databases that were not used for training or tuning. The plan was fixed before the test was opened.</p>
+    <noscript><p class="lead"><strong>This page needs JavaScript</strong> for the chart, the questions and the SQL.</p></noscript>
     <div class="legend"><span><i class="dot original"></i>original model</span><span><i class="dot tuned"></i>fine-tuned model</span></div>
     <div id="chart" role="group" aria-label="Accuracy per method for both models. The same numbers are in the table below."></div>
+    <p class="note">The scale starts at 60%. With only 20 databases, each score is uncertain by 8 to 10 points; the table has the intervals. The difference between two methods on the same questions is more certain than that.</p>
     <details><summary>Show as a table</summary><div class="scroll"><table id="numbers"></table></div></details>
   </section>
 
@@ -36,10 +39,10 @@
       <div class="field"><label for="kind">Answers</label><select id="kind">
         <option value="">All</option><option value="fixed">Fixed: the original model was wrong</option><option value="right">Right</option>
         <option value="wrong">Wrong</option><option value="broken">Broken: the original model was right</option></select></div>
-      <button type="button" id="random">Random</button>
+      <button type="button" id="random" disabled>Random</button>
     </div>
     <p id="matches" class="note" role="status"></p>
-    <ul id="list" class="scroll" aria-label="Questions"></ul>
+    <ul id="list" class="scroll" role="listbox" aria-label="Questions, move with the arrow keys"></ul>
   </section>
 
   <div id="detail" hidden>
@@ -50,8 +53,9 @@
       <div class="editor"><pre id="colours" aria-hidden="true"></pre><textarea id="sql" spellcheck="false" aria-label="SQL, you can edit it"></textarea></div>
       <div class="head actions"><p class="note" id="edit-note"></p><span><button type="button" id="run" class="quiet">Run</button><button type="button" id="reset" class="quiet" hidden>Back to the model's query</button></span></div>
       <h3 id="result-heading">Result</h3>
-      <div id="table" class="scroll" tabindex="0" aria-label="Result table"></div>
+      <div id="table" class="scroll" role="region" tabindex="0" aria-label="Result table"></div>
       <p id="count" class="note"></p>
+      <p id="spoken" role="status"></p>
     </section>
     <section>
       <h2>Compare</h2>
@@ -81,13 +85,14 @@
     <ul class="plain">
       <li>About one answer in five is wrong, and most of these look normal because the query runs.</li>
       <li>Some reference queries are wrong too. For 28 of the 215 wrong answers the returned result was right.</li>
+      <li>Five of the 20 databases resemble a training database. The gain is 18.4 points there and 11.0 points on the others.</li>
       <li>Spider databases are small and clean. Expect lower accuracy on a real company database.</li>
       <li>The reasons for wrong answers were written by an AI model that read them one by one.</li>
     </ul>
   </section>
 
   <footer>
-    <p>Questions, reference queries and databases: <a href="https://yale-lily.github.io/spider">Spider</a> (Yu et al., 2018), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Changed: put into one file, with the answers of the model, notes and scores added, which are under the same licence. SQL in the browser: <a href="https://github.com/sql-js/sql.js">sql.js</a>, <a href="vendor/LICENSE-sql.js">MIT</a>.</p>
+    <p>Questions, reference queries and databases: <a href="https://yale-lily.github.io/spider">Spider</a> (Yu et al., 2018), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Changed: the questions and reference queries are in one file, with the answers of the model, notes and scores added, under the same licence. The databases are unchanged copies, except that wta_1 is replaced by saved results. SQL in the browser: <a href="https://github.com/sql-js/sql.js">sql.js</a>, <a href="vendor/LICENSE-sql.js">MIT</a>.</p>
   </footer>
 </main>
 <div id="tip" role="tooltip" hidden></div>

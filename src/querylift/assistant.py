@@ -5,20 +5,23 @@ The parts are the ones measured in steps 2 to 5: same prompts, same model, same 
 """
 from __future__ import annotations
 
+import math
+import threading
 import time
 from collections.abc import Iterator
 
 from .answers import extract_sql
-from .correct import TIMEOUT_S, first_that_finds, is_empty, repair, vote
+from .correct import Results, decided, first_that_finds, is_empty, repair, run_once, vote
 from .data import ROOT, SPLITS, db_path, load_split
 from .evaluator import compare_results
-from .executor import ExecResult, execute
+from .executor import ExecResult
 from .prompts import build_rag_prompt, schema_text
 from .retrieval import BM25, fuse, load_pool, mask_question, ranking, table_text, used_tables
 from .schema import example_values, read_schema
 
 FORMAT = "ddl_inline"
 SHOWN_ROWS = 200
+SHOWN_CHARACTERS = 1000  # of one value
 SEARCH_BATCH = 8  # texts at once for the search model, which shares the 6 GB with the main model
 # The voters of step 4, in the same order: (what the page calls it, best tables or None for all, examples, seed or 0 for greedy)
 VOTERS = [
@@ -35,7 +38,10 @@ def as_table(result: ExecResult) -> dict:
         if isinstance(value, bytes):
             return f"<{len(value)} bytes>"
         if isinstance(value, str):
-            return value.encode("utf-8", "replace").decode("utf-8")
+            text = value.encode("utf-8", "replace").decode("utf-8")
+            return text if len(text) <= SHOWN_CHARACTERS else f"{text[:SHOWN_CHARACTERS]} … ({len(text):,} characters)"
+        if isinstance(value, float) and not math.isfinite(value):
+            return str(value)  # JSON has no infinity
         return str(value) if isinstance(value, int) and abs(value) > 2**53 else value  # JavaScript would round it
 
     return {"status": result.status, "error": result.error, "columns": result.columns, "n_rows": len(result.rows),
@@ -46,44 +52,44 @@ def same_result(a: ExecResult, b: ExecResult) -> bool:
     return a.status == b.status == "ok" and compare_results(a.rows, b.rows, len(a.columns), len(b.columns), False).equal
 
 
-def decided(groups: list[int], asked: int, voters: int) -> bool:
-    """Whether the leading group can no longer be overtaken or tied by the voters that were not asked yet."""
-    first, second = [*groups, 0, 0][:2]
-    return first - second > voters - asked
-
-
 class Assistant:
     def __init__(self, generator, embedder, databases: list[str]):
         """`generator` answers prompts, `embedder` turns texts into vectors (None: search by keywords only)."""
         self.generator, self.embedder, self.databases = generator, embedder, sorted(databases)
+        self.gpu = threading.Lock()  # one GPU: questions asked at the same time take turns, one answer of the model each
         self.schemas = {db: read_schema(db_path(db)) for db in self.databases}
         self.tables = [(db, t) for db in self.databases for t in self.schemas[db]]
         texts = [table_text(db, t, example_values(db_path(db), t)) for db, t in self.tables]
-        self.table_words, self.table_vectors = BM25(texts), embedder.encode(texts, SEARCH_BATCH) if embedder else None
+        self.table_words, self.table_vectors = BM25(texts), self._vectors(texts) if embedder else None
         self.pool = load_pool()
         schemas = {db: read_schema(db_path(db)) for db in {e.db_id for e in self.pool.examples}}
         stored = [mask_question(e.question, schemas[e.db_id]) for e in self.pool.examples]
-        self.example_words, self.example_vectors = BM25(stored), embedder.encode(stored, SEARCH_BATCH) if embedder else None
+        self.example_words, self.example_vectors = BM25(stored), self._vectors(stored) if embedder else None
+
+    def _vectors(self, texts: list[str]):
+        with self.gpu:
+            return self.embedder.encode(texts, SEARCH_BATCH)
 
     def rank_tables(self, question: str) -> list[tuple[str, str]]:
         """All tables of all databases, the best first, by the search `hybrid_values` of step 3."""
         orders = [ranking(self.table_words.scores(question))]
         if self.embedder:
             from .embed import QUERY_START
-            orders.append(ranking(self.table_vectors @ self.embedder.encode([QUERY_START + question])[0]))
+            orders.append(ranking(self.table_vectors @ self._vectors([QUERY_START + question])[0]))
         return [(self.tables[i][0], self.tables[i][1].name) for i in fuse(orders)]
 
     def similar_examples(self, question: str, db_id: str, n: int = 3) -> list:
         masked = mask_question(question, self.schemas[db_id])
-        scores = self.example_vectors @ self.embedder.encode([masked])[0] if self.embedder else self.example_words.scores(masked)
+        scores = self.example_vectors @ self._vectors([masked])[0] if self.embedder else self.example_words.scores(masked)
         return [self.pool.examples[i] for i in self.pool.pick(ranking(scores), db_id, n)]
 
     def random_examples(self, question: str, db_id: str, n: int = 3) -> list:
         return [self.pool.examples[i] for i in self.pool.pick(self.pool.random_order(db_id, question), db_id, n)]
 
     def _write(self, prompt, seed: int = 0) -> str | None:
-        self.generator.temperature, self.generator.seed = (TEMPERATURE, seed) if seed else (0.0, 0)
-        return extract_sql(self.generator.answer_start + self.generator.generate([prompt])[0].text)
+        with self.gpu:  # never held during a `yield`: a page that is closed in the middle would block all later questions
+            self.generator.temperature, self.generator.seed = (TEMPERATURE, seed) if seed else (0.0, 0)
+            return extract_sql(self.generator.answer_start + self.generator.generate([prompt])[0].text)
 
     def ask(self, question: str, db_id: str | None = None, careful: bool = True) -> Iterator[dict]:
         """`careful`: a vote over up to 9 answers. Otherwise the first answer that finds something, which is usually the first."""
@@ -105,7 +111,8 @@ class Assistant:
             "schema": schema_text(FORMAT, path), "seconds": time.perf_counter() - start}
 
         examples = {None: []}
-        attempts: list[tuple[str | None, ExecResult]] = []
+        results: Results = {}  # no query runs twice for one question
+        attempts: list[str | None] = []
         winner = 0
         for label, best, shown, seed in VOTERS:
             begun = time.perf_counter()
@@ -114,22 +121,21 @@ class Assistant:
                 yield {"type": "examples", "examples": [{"question": e.question, "sql": e.gold_sql, "database": e.db_id} for e in examples["similar"]]}
             tables = {t.lower() for t in order[:best]} if best else None
             written = self._write(build_rag_prompt(FORMAT, path, question, [(e.question, e.gold_sql) for e in examples[shown]], tables=tables), seed)
-            sql = repair(path, written)
-            result = execute(path, sql, TIMEOUT_S)
-            attempts.append((sql, result))
+            sql = repair(path, written, results)
+            result = run_once(path, sql, results)
+            attempts.append(sql)
             yield {"type": "attempt", "label": label, "sql": sql, "repaired_from": written if sql != written else None, "status": result.status,
                    "error": result.error, "n_rows": len(result.rows), "empty": is_empty(result), "seconds": time.perf_counter() - begun}
-            candidates = [s for s, _ in attempts]
             if careful:
-                winner, groups = vote(path, candidates, found_first=True)
-                if decided(groups, len(attempts), len(VOTERS)):
+                winner, groups = vote(path, attempts, found_first=True, results=results)
+                if decided(groups, len(VOTERS) - len(attempts), results[attempts[winner]]):
                     break
             else:
-                winner, _ = first_that_finds(path, candidates)
+                winner, _ = first_that_finds(path, attempts, results)
                 if result.status == "ok" and not is_empty(result):
                     break
-        sql, result = attempts[winner]
-        agree = [i for i, (_, r) in enumerate(attempts) if same_result(r, result)]
+        sql, result = attempts[winner], results[attempts[winner]]
+        agree = [i for i, other in enumerate(attempts) if same_result(results[other], result)]
         yield {"type": "answer", "sql": sql, "winner": winner, "agree": agree, "asked": len(attempts), "voters": len(VOTERS), "careful": careful,
                "used_tables": sorted(used_tables(sql)) if sql else [], "result": as_table(result), "seconds": time.perf_counter() - start}
 

@@ -1,13 +1,20 @@
 """The demo's engine, with a scripted model. Needs the data, no GPU."""
+import http.client
 import json
+import re
+import socket
+import threading
+import time
+from collections import Counter
 from types import SimpleNamespace
 
 import pytest
 
-from querylift.assistant import VOTERS, Assistant, as_table, decided
-from querylift.correct import vote
-from querylift.data import RAW, ROOT, db_path
+from querylift import correct
+from querylift.assistant import VOTERS, Assistant, as_table
+from querylift.data import RAW, ROOT, SPLITS, db_path, load_split
 from querylift.executor import ExecResult, execute
+from querylift.runs import read_jsonl
 
 pytestmark = pytest.mark.skipif(not (RAW / "database" / "ship_1").exists(), reason="run the data scripts first")
 
@@ -55,11 +62,42 @@ def test_all_voters_are_asked_in_the_measured_order(assistant):
     assert model.prompts[0] == model.prompts[5] == model.prompts[8]
 
 
-def test_empty_results_lose_against_a_result(assistant):
-    _, answer, _ = ask(assistant, [NOTHING, NOTHING, NOTHING, COUNT, NOTHING, NOTHING, NOTHING, NOTHING, NOTHING])
-    assert answer["winner"] in (0, 3)
-    if answer["asked"] > 3:
-        assert answer["winner"] == 3
+@pytest.mark.parametrize("answers, asked, winner", [
+    ([NOTHING] * 5 + [COUNT] + [NOTHING] * 3, 9, 5),  # five empty results lead, but one that finds something still wins
+    ([NOTHING] * 8 + [COUNT], 9, 8),
+    ([NOTHING] * 4 + [COUNT] * 5, 7, 4),  # 3 against 0 and two left; the empty results no longer count
+    ([NOTHING] * 9, 9, 0),
+])
+def test_empty_results_never_decide_the_vote(assistant, answers, asked, winner):
+    _, answer, _ = ask(assistant, answers)
+    assert (answer["asked"], answer["winner"]) == (asked, winner)
+
+
+def test_no_query_runs_twice(assistant, monkeypatch):
+    ran = Counter()
+
+    def count(path, sql, *limits):
+        ran[sql] += 1
+        return execute(path, sql, *limits)
+
+    monkeypatch.setattr(correct, "execute", count)
+    other = " max(Name) FROM Ship"
+    for careful in (True, False):
+        ran.clear()
+        _, answer, _ = ask(assistant, [NOTHING, BROKEN, NOTHING, BROKEN, COUNT, other, COUNT, other, COUNT], careful=careful)
+        assert answer["winner"] == 4 and set(ran.values()) == {1} and len(ran) == (4 if careful else 3)
+
+
+def test_a_question_that_nobody_waits_for_blocks_nobody(assistant):
+    assistant.generator = Scripted([BROKEN] * 9)
+    abandoned = assistant.ask("How many ships are there?", "ship_1")
+    assert [next(abandoned)["type"] for _ in range(3)] == ["context", "attempt", "attempt"]  # and then the page is closed
+    assert not assistant.gpu.locked()
+    done = []
+    thread = threading.Thread(target=lambda: done.append(ask(assistant, [COUNT], careful=False)[1]), daemon=True)
+    thread.start()
+    thread.join(20)
+    assert done and done[0]["type"] == "answer"
 
 
 def test_fast_mode_asks_again_only_if_nothing_is_found(assistant):
@@ -92,15 +130,42 @@ def test_examples_never_come_from_the_own_database(assistant):
 
 
 def test_every_value_fits_into_json():
-    result = as_table(ExecResult("ok", [(b"\x00\xff", None, 2**60, 1.5, "a\udcffb")] * 300, list("abcde")))
-    json.dumps(result)
-    assert result["n_rows"] == 300 and len(result["rows"]) == 200 and result["rows"][0][:4] == ["<2 bytes>", None, str(2**60), 1.5]
-    result["rows"][0][4].encode("utf-8")
+    result = as_table(ExecResult("ok", [(b"\x00\xff", None, 2**60, 1.5, "a\udcffb", float("inf"), -float("inf"), "x" * 5000)] * 300, list("abcdefgh")))
+    json.dumps(result, allow_nan=False)
+    row = result["rows"][0]
+    assert result["n_rows"] == 300 and len(result["rows"]) == 200 and row[:4] == ["<2 bytes>", None, str(2**60), 1.5]
+    row[4].encode("utf-8")
+    assert row[5:7] == ["inf", "-inf"] and len(row[7]) < 1100 and "5,000" in row[7]
 
 
-def test_decided():
-    assert decided([5], 5, 9) and decided([1], 1, 1)
-    assert not decided([4], 4, 9) and decided([5, 1], 6, 9) and not decided([4, 2], 7, 9) and not decided([], 9, 10)
+# ---------- the demo is the system that was measured ----------
+TUNED = "_ft-r16_all-11936"
+MEASURED = {"careful": f"dev_votefound_9{TUNED}", "fast": f"dev_first_9{TUNED}"}
+
+
+@pytest.fixture(scope="module")
+def replay():
+    """Gives the saved answers of the fine-tuned model to every tenth question of the final test, and to those with a close vote."""
+    if not (SPLITS / "dev.jsonl").exists() or not (RAW / "database" / "tvshow").exists():
+        pytest.skip("run scripts/open_dev.py first")
+    voters = json.loads((ROOT / "runs" / MEASURED["careful"] / "config.json").read_text(encoding="utf-8"))["voters"]
+    answers = [{p["id"]: p["answer"] for p in read_jsonl(ROOT / "runs" / v / "predictions.jsonl")} for v in voters]
+    saved = {mode: {p["id"]: p for p in read_jsonl(ROOT / "runs" / run / "predictions.jsonl")} for mode, run in MEASURED.items()}
+    close = {i for i, p in saved["careful"].items() if p["winner"] >= 5}
+    questions = [e for n, e in enumerate(load_split("dev")) if n % 10 == 0 or e.id in close]
+    return Assistant(None, None, sorted({e.db_id for e in questions})), questions, answers, saved
+
+
+@pytest.mark.parametrize("mode", MEASURED)
+def test_the_demo_gives_the_answers_of_the_final_test(replay, mode):
+    assistant, questions, answers, saved = replay
+    assert len(questions) > 100
+    for e in questions:
+        assistant.generator = Scripted([re.sub(r"^SELECT", "", a[e.id]) for a in answers])
+        *_, last = assistant.ask(e.question, e.db_id, careful=mode == "careful")
+        want = saved[mode][e.id]
+        assert (last["sql"], last["winner"]) == (want["pred_sql"], want["winner"]), e.id
+        assert mode == "careful" or last["asked"] == want["asked"], e.id
 
 
 @pytest.fixture(scope="module")
@@ -112,7 +177,7 @@ def client(assistant):
     import sys
     sys.modules["server"] = server
     spec.loader.exec_module(server)
-    return testclient.TestClient(server.create_app(assistant, ("val",)))
+    return testclient.TestClient(server.create_app(assistant, ("val",)), base_url="http://127.0.0.1")
 
 
 def test_server(client, assistant):
@@ -129,6 +194,64 @@ def test_server(client, assistant):
 def test_server_only_reads(client, sql):
     assert client.post("/api/run", json={"sql": sql, "database": "ship_1"}).json()["status"] == "forbidden"
     assert client.post("/api/run", json={"sql": "SELECT count(*) FROM Ship", "database": "ship_1"}).json()["status"] == "ok"
+
+
+def test_the_server_answers_only_to_its_own_name(client):
+    assert client.get("/", headers={"Host": "evil.example:8000"}).status_code == 400
+    assert client.get("/", headers={"Host": "localhost:8000"}).status_code == 200
+
+
+def test_odd_queries_of_the_user(client):
+    def run(sql, status=200):
+        # json.dumps writes half a character as \\ud800, as a browser does
+        response = client.post("/api/run", content=json.dumps({"sql": sql, "database": "ship_1"}), headers={"Content-Type": "application/json"})
+        assert response.status_code == status
+        return response.json()
+
+    assert run("SELECT 9e999, -9e999")["rows"] == [["inf", "-inf"]]
+    many = run("WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 50000) SELECT x FROM c")
+    assert many["truncated"] and many["n_rows"] == 10_000 and len(many["rows"]) == 200
+    assert run("")["status"] == "empty_query"
+    run("SELECT '\ud800'", 422), run("x" * 5001, 422)
+
+
+def test_a_closed_page_does_not_block_the_server(client, assistant):
+    """With a real server, because the test client always reads to the end."""
+    uvicorn = pytest.importorskip("uvicorn")
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+
+    class Slow(Scripted):
+        def generate(self, prompts):
+            time.sleep(0.2)
+            return super().generate(prompts)
+
+    server = uvicorn.Server(uvicorn.Config(client.app, host="127.0.0.1", port=port, log_level="error", timeout_graceful_shutdown=1))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    try:
+        while not server.started:
+            time.sleep(0.02)
+        assistant.generator = Slow([BROKEN] * 100)
+
+        def ask_server(**kw):
+            connection = http.client.HTTPConnection("127.0.0.1", port, timeout=20)
+            connection.request("POST", "/api/ask", json.dumps({"question": "How many ships?", "database": "ship_1", **kw}), {"Content-Type": "application/json"})
+            return connection, connection.getresponse()
+
+        for _ in range(3):
+            connection, response = ask_server()
+            assert json.loads(response.readline())["type"] == "context" and json.loads(response.readline())["type"] == "attempt"
+            response.close(), connection.close()  # the page is closed while the model writes
+        connection, response = ask_server(careful=False)
+        lines = response.read().splitlines()
+        assert json.loads(lines[-1])["type"] == "answer"
+        connection.close()
+    finally:
+        server.should_exit = True
+        thread.join(10)
+    assert not thread.is_alive()
 
 
 def test_a_crash_reaches_the_page(client, assistant):

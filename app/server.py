@@ -10,22 +10,24 @@ from __future__ import annotations
 import argparse
 import json
 import random
-import threading
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from querylift.assistant import Assistant, all_databases, as_table, load_assistant
 from querylift.correct import TIMEOUT_S
-from querylift.data import SPLITS, db_path, load_split
+from querylift.data import ROOT, SPLITS, db_path, load_split
 from querylift.executor import execute
 
 STATIC = Path(__file__).parent / "static"
 ADAPTER = "r16_all/step_11936"
 MAX_QUESTION = 500
+MAX_ROWS = 10_000  # of a query that the user wrote; the page shows 200
 
 
 class Question(BaseModel):
@@ -41,7 +43,13 @@ class Query(BaseModel):
 
 def create_app(assistant: Assistant, splits: tuple[str, ...]) -> FastAPI:
     app = FastAPI(title="QueryLift", docs_url=None, redoc_url=None, openapi_url=None)
-    one_at_a_time = threading.Lock()  # one GPU
+    # Another website could give its own name the address 127.0.0.1 and then read from here. Its name is refused.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+    @app.exception_handler(RequestValidationError)
+    def refuse(_request, _error):  # the usual message repeats the input, and crashes if that is broken text
+        return JSONResponse({"detail": "this request is not valid"}, 422)
+
     suggestions: dict[str, list[str]] = {}
     for e in (e for split in splits for e in load_split(split)):
         if not e.gold_empty:
@@ -66,12 +74,11 @@ def create_app(assistant: Assistant, splits: tuple[str, ...]) -> FastAPI:
             raise HTTPException(422, "empty question")
 
         def events():
-            with one_at_a_time:
-                try:
-                    for event in assistant.ask(q.question, q.database, q.careful):
-                        yield json.dumps(event) + "\n"
-                except Exception as error:  # the page shows it instead of waiting forever
-                    yield json.dumps({"type": "failed", "error": f"{type(error).__name__}: {error}"[:300]}) + "\n"
+            try:
+                for event in assistant.ask(q.question, q.database, q.careful):
+                    yield json.dumps(event) + "\n"
+            except Exception as error:  # the page shows it instead of waiting forever
+                yield json.dumps({"type": "failed", "error": f"{type(error).__name__}: {error}"[:300]}) + "\n"
 
         return StreamingResponse(events(), media_type="application/x-ndjson")
 
@@ -79,7 +86,7 @@ def create_app(assistant: Assistant, splits: tuple[str, ...]) -> FastAPI:
     def run(q: Query):
         if q.database not in assistant.schemas:
             raise HTTPException(404, "unknown database")
-        return as_table(execute(db_path(q.database), q.sql, TIMEOUT_S))
+        return as_table(execute(db_path(q.database), q.sql, TIMEOUT_S, MAX_ROWS))
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return app
@@ -107,15 +114,22 @@ def main() -> None:
     args = parser.parse_args()
     import uvicorn
 
+    if not args.fake and not (ROOT / "adapters" / args.adapter / "adapter_model.safetensors").is_file():
+        raise SystemExit(f"adapters/{args.adapter} is missing. Unpack querylift-weights.zip from the release page into {ROOT}, see README.md. "
+                         "To look at the page without a model: --fake")
     # Offered in the list: databases that the model was not trained on. The search looks at all of them.
     splits = ("val", "dev") if (SPLITS / "dev.jsonl").exists() else ("val",)
     print("loading, this takes about a minute …", flush=True)
     if args.fake:
         assistant = Assistant(FakeGenerator(), None, all_databases())
     else:
-        assistant = load_assistant(args.adapter)
+        try:
+            assistant = load_assistant(args.adapter)
+        except OSError as error:
+            raise SystemExit(f"A model could not be loaded. If it was never downloaded: scripts/download_model.py\n{error}") from None
     print(f"ready: http://127.0.0.1:{args.port}", flush=True)
-    uvicorn.run(create_app(assistant, splits), host="127.0.0.1", port=args.port, log_level="warning")
+    uvicorn.run(create_app(assistant, splits), host="127.0.0.1", port=args.port, log_level="warning",
+                timeout_graceful_shutdown=3)  # Ctrl+C does not wait for an answer that is being written
 
 
 if __name__ == "__main__":

@@ -7,7 +7,10 @@ const el = (tag, text, cls) => {
   return node;
 };
 const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
-let databases = [], current = null, attempts = [];
+let databases = [], current = null, attempts = [], modelSql = "";
+// Colour of a vote: from which share of equal answers on, and how many of such answers were right on the final test.
+// The limits were chosen on the validation questions, see analysis/step7/agreement.py.
+const LEVELS = [["high", 1, 89, "all agreed"], ["medium", 0.8, 68, "at least 80% agreed, but not all"], ["low", 0, 51, "fewer than 80% agreed"]];
 
 // ---------- SQL colours ----------
 const KEYWORDS = new Set(("select from where join inner left right outer cross natural on as group by order having limit offset distinct union all " +
@@ -88,16 +91,18 @@ const show = {
   },
   answer(e) {
     $("answer").hidden = false;
-    setSql(e.sql ? layout(e.sql) : "");
+    modelSql = e.sql ? layout(e.sql) : "";
+    setSql(modelSql);
     showResult(e.result);
     [...$("attempt-list").children].forEach((item, i) => item.classList.toggle("agrees", e.careful ? e.agree.includes(i) : i === e.winner && e.asked > 1));
-    const share = e.agree.length / e.asked, mark = $("confidence");
+    const share = e.agree.length / e.asked, mark = $("confidence"), [level, , right, when] = LEVELS.find(([, from]) => share >= from);
     if (e.careful) {
       mark.textContent = e.agree.length ? `${e.agree.length} of ${e.asked} answers agree` : "No answer runs";
-      mark.className = share >= 0.8 ? "high" : share >= 0.5 ? "medium" : "low";
+      mark.className = level;
+      $("trust").textContent = e.agree.length ? `In the final test, ${right}% of the answers were right when ${when}.` : "";
       $("progress").textContent = e.asked < e.voters ? `Stopped after ${e.asked} of ${e.voters}, because the result was decided` : `All ${e.voters} answers were needed`;
     } else {
-      mark.textContent = "";
+      mark.textContent = $("trust").textContent = "";
       $("progress").textContent = e.asked === 1 ? "The first answer found something" : `Asked ${e.asked} times, because earlier queries failed or found nothing`;
     }
     for (const card of $("tables").children) {
@@ -144,9 +149,13 @@ $("run").addEventListener("click", async () => {
   try {
     const response = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sql: $("sql").value, database: current }) });
     if (!response.ok) throw new Error(`the server answered with ${response.status}`);
-    showResult(await response.json());
-    $("confidence").textContent = "Your own query";
-    $("confidence").className = "";
+    const result = await response.json();
+    showResult(result);
+    if ($("sql").value.trim() !== modelSql.trim()) {  // the vote was about another query
+      $("confidence").textContent = "Your own query";
+      $("confidence").className = $("trust").textContent = "";
+    }
+    if ($("status").className === "bad") $("status").className = $("status").textContent = "";
   } catch (error) { fail(error.message); }
 });
 $("copy").addEventListener("click", async () => {

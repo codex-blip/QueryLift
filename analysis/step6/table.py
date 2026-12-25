@@ -24,6 +24,15 @@ METHODS = {
 }
 
 
+# One answer, the alias rule alone, first that finds something. The last one contains the rule too.
+SHARES = {
+    ("dev", "original"): ("dev_rag_none_0", "dev_rag_none_0_fix_repair", "dev_first_9"),
+    ("dev", "fine-tuned"): (f"dev_rag_none_0{END}", f"dev_rag_none_0{END}_fix_repair", f"dev_first_9{END}"),
+    ("val", "original"): ("val_ddl_inline", "val_ddl_inline_fix_repair", "val_first_prompts9_t0.5_repair"),
+    ("val", "fine-tuned"): (f"val_rag_none_0{END}", f"val_rag_none_0{END}_fix_repair", f"val_first_prompts9_t0.5_repair{END}"),
+}
+
+
 def folder(method: str, tuned: bool, split: str = "dev"):
     name, end = METHODS[method][1], END if tuned else ""
     return ROOT / "runs" / f"{split}_{name.format(end=end) if '{end}' in name else name + end}"
@@ -96,6 +105,18 @@ if __name__ == "__main__":
              for n, v in enumerate((("one", True), ("first_9", False))) for i, s in zip(ids, base)]
     d = difference(half, other)  # twice as many rows, so everything is half as big
     print(f"Interaction, first that finds something x fine-tuning: {2 * d.estimate:+.1f} [{2 * d.low:+.1f}, {2 * d.high:+.1f}]")
+
+    print("\nHow much of 'first that finds something' is the alias rule?\n| split | model | one answer | alias rule only | gain from the rule "
+          "| first that finds something | gain from asking again |\n|---|---|---|---|---|---|---|")
+    read = lambda run: read_jsonl(ROOT / "runs" / run / "scores.jsonl")
+    for (split, model), runs in SHARES.items():
+        one, rule, first = map(read, runs)
+        print(f"| {split} | {model} | {accuracy(one)} | {accuracy(rule)} | {show(difference(rule, one))} | {accuracy(first)} | {show(difference(first, rule))} |")
+    original, tuned = SHARES["dev", "original"], SHARES["dev", "fine-tuned"]
+    print(f"dev, fine-tuned model, one answer, minus original model with the rule: {show(difference(read(tuned[0]), read(original[1])))}, "
+          f"with the rule and asking again: {show(difference(read(tuned[0]), read(original[2])))}")
+    print("dev, vote of all 9, empty results last, minus the rule alone: " + ", ".join(
+        f"{model} {show(difference(scores['votefound_9', t], read(SHARES['dev', model][1])))}" for model, t in (("original", False), ("fine-tuned", True))))
 
     print("\nFine-tuned, vote of all 9, empty results last\n| voters that agree | questions | right |\n|---|---|---|")
     levels = defaultdict(list)

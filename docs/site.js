@@ -9,10 +9,10 @@ const el = (tag, text, cls) => {
 const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
 const TIMEOUT = 5000;
 const NAMES = {
-  one: "One answer", tables5: "RAG: only the 5 best tables", similar3: "RAG: 3 similar solved questions", retry: "Repair, then retry with a hint",
-  first_9: "Ask again until something is found", votefound_9: "Vote over 9 answers",
+  one: "One answer", tables5: "RAG: only the 5 best tables", similar3: "RAG: 3 similar solved questions", rule: "Repair by a rule",
+  retry: "Repair, then retry with a hint", first_9: "Repair, ask again until something is found", votefound_9: "Repair, vote over 9 answers",
 };
-let site, shown = null, matches = [], savedResults = null;
+let site, start, shown = null, matches = [], savedResults = null;
 
 // On <user>.github.io/<repository>/ the page can find its own repository
 const pages = location.hostname.match(/^([\w-]+)\.github\.io$/);
@@ -33,50 +33,43 @@ const layout = (sql) => sql.split(/('(?:[^']|'')*'|"(?:[^"]|"")*")/).map((part, 
   part.replace(/\s+/g, " ").replace(/ (FROM|WHERE|GROUP BY|ORDER BY|HAVING|LIMIT|UNION|INTERSECT|EXCEPT|(?:LEFT |INNER |CROSS )?JOIN)\b/gi, "\n$1")).join("");
 function setSql(sql) { $("sql").value = sql; colour(sql, $("colours")); }
 
-let worker, waiting = {}, number = 0;
+// The page shows one result, so only the newest query counts. A worker that is busy with an older one is replaced.
+let worker = null, job = null, number = 0;
+function stopWorker() { worker?.terminate(); worker = null; }
+function finish(result) { clearTimeout(job.clock); const { done } = job; job = null; done(result); }
+function send() { worker ??= startWorker(); worker.postMessage({ id: job.id, db: job.db, sql: job.sql }); }
 function startWorker() {
-  worker = new Worker("worker.js");
-  worker.onmessage = ({ data }) => {
-    const job = waiting[data.id];
-    if (!job) return;
+  const made = new Worker("worker.js");
+  made.onmessage = ({ data }) => {
+    if (made !== worker || !job) return;
+    if (data.id !== job.id) { if (data.started) { stopWorker(); send(); } return; }
     if (data.started) {  // the clock starts when the database is loaded
-      job.clock = setTimeout(() => {
-        worker.terminate();
-        const open = Object.values(waiting);
-        waiting = {};
-        startWorker();
-        open.forEach((j) => j.done({ status: "timeout", columns: [], rows: [], n_rows: 0 }));
-      }, TIMEOUT);
+      job.clock = setTimeout(() => { stopWorker(); finish({ status: "timeout" }); }, TIMEOUT);
       return;
     }
-    clearTimeout(job.clock);
-    delete waiting[data.id];
-    job.done(data.result);
+    if (data.result.status === "unavailable") stopWorker();  // the next query loads everything again
+    finish(data.result);
   };
-  worker.onerror = () => {
-    const open = Object.values(waiting);
-    waiting = {};
-    open.forEach((j) => j.done({ status: "error", error: "SQLite could not be loaded in this browser", columns: [], rows: [], n_rows: 0 }));
-  };
+  made.onerror = () => { stopWorker(); if (job) finish({ status: "unavailable" }); };
+  return made;
 }
 async function runSql(db, sql) {
   if (site.databases[db].saved) {
-    savedResults ??= fetch("data/results_large.json").then((r) => r.json());
-    return (await savedResults)[sql] || { status: "error", error: "no result was saved for this query", columns: [], rows: [], n_rows: 0 };
+    savedResults ??= fetch("data/results_large.json").then((r) => { if (!r.ok) throw new Error(); return r.json(); });
+    try { return (await savedResults)[sql] || { status: "error", error: "No result was saved for it." }; } catch { savedResults = null; return { status: "unavailable" }; }
   }
-  if (!worker) startWorker();
-  return new Promise((done) => { const id = ++number; waiting[id] = { done }; worker.postMessage({ id, db, sql }); });
+  if (job?.clock) stopWorker();
+  if (job) finish({ status: "replaced" });
+  return new Promise((done) => { job = { id: ++number, db, sql, done }; send(); });
 }
 
 function showResult(result) {
-  const box = $("table");
+  const box = $("table"), say = (text, cls) => { box.append(el("p", text, cls)); $("spoken").textContent = text; };
   box.replaceChildren();
   $("count").textContent = "";
-  if (result.status !== "ok") {
-    box.append(el("p", `This query does not run. ${result.status === "timeout" ? "It took longer than 5 seconds." : result.error || ""}`, "message bad"));
-    return;
-  }
-  if (!result.rows.length) { box.append(el("p", "The query runs, but finds nothing.", "message")); return; }
+  if (result.status === "unavailable") return say(`The data could not be loaded. Check your connection, then ${$("run").hidden ? "choose the question again" : "press Run"}.`, "message bad");
+  if (result.status !== "ok") return say(`This query does not run. ${result.status === "timeout" ? "It took longer than 5 seconds." : result.error || ""}`, "message bad");
+  if (!result.rows.length) return say("The query runs, but finds nothing.", "message");
   const table = el("table"), head = el("tr"), body = el("tbody");
   result.columns.forEach((name, i) => head.append(el("th", name, typeof result.rows[0][i] === "number" ? "num" : "")));
   result.rows.forEach((row) => {
@@ -89,16 +82,16 @@ function showResult(result) {
   table.append(top, body);
   box.append(table);
   box.scrollTop = 0;
-  $("count").textContent = plural(result.n_rows, "row") + (result.truncated ? " or more" : "") + (result.rows.length < result.n_rows ? `, the first ${result.rows.length} are shown` : "");
+  $("count").textContent = $("spoken").textContent = plural(result.n_rows, "row") + (result.truncated ? " or more" : "") +
+    (result.rows.length < result.n_rows ? `, the first ${result.rows.length} are shown` : "");
 }
 let latest = 0;
 async function show(sql, title) {
   const mine = ++latest;
   $("result-heading").textContent = title;
   $("table").replaceChildren(el("p", "Running …", "message"));
-  $("count").textContent = "";
-  let result;
-  try { result = await runSql(shown.db, sql); } catch { result = { status: "error", error: "The data could not be loaded.", rows: [] }; }
+  $("count").textContent = $("spoken").textContent = "";
+  const result = await runSql(shown.db, sql);
   if (mine === latest) showResult(result);
 }
 
@@ -145,28 +138,48 @@ function filter() {
   $("matches").textContent = plural(matches.length, "question") + (matches.length > 200 ? ", the first 200 are listed" : "");
   $("list").replaceChildren(...matches.slice(0, 200).map((q) => {
     const item = el("li"), button = el("button");
+    item.setAttribute("role", "presentation");
     button.type = "button";
     button.dataset.id = q.id;
+    button.setAttribute("role", "option");
     button.append(el("span", q.q), el("span", `${q.right ? "✓ right" : "✗ wrong"}`, q.right ? "tag" : "tag bad"));
-    button.setAttribute("aria-current", String(q === shown));
-    button.addEventListener("click", () => { open(q); $("question").focus({ preventScroll: true }); $("detail").scrollIntoView({ block: "start" }); });
+    button.addEventListener("click", () => choose(q));
     item.append(button);
     return item;
   }));
+  markList();
   $("list").hidden = !matches.length;
   $("random").disabled = !matches.length;
 }
+function markList() {  // the whole list is one stop of the Tab key; the arrow keys move inside it
+  const all = [...$("list").querySelectorAll("button")], current = all.find((b) => b.dataset.id === shown?.id);
+  for (const b of all) { b.setAttribute("aria-selected", String(b === current)); b.tabIndex = b === (current || all[0]) ? 0 : -1; }
+}
+$("list").addEventListener("keydown", (e) => {
+  const all = [...$("list").querySelectorAll("button")], i = all.indexOf(document.activeElement);
+  const next = all[{ ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[e.key]];
+  if (i < 0 || !next) return;
+  e.preventDefault();
+  all[i].tabIndex = -1;
+  next.tabIndex = 0;
+  next.focus();
+});
 const badge = (node, right, text) => { node.className = right ? "verdict" : "verdict bad"; node.textContent = text; return node; };
 const outcome = (a) => a.status !== "ok" ? (a.status === "timeout" ? "too slow" : "does not run") : a.empty ? "finds nothing" : plural(a.rows, "row");
 
+function choose(q) {
+  if (location.hash !== `#${q.id}`) history.pushState(null, "", `#${q.id}`);  // so that Back returns to the question before
+  open(q);
+  $("question").focus({ preventScroll: true });
+  $("detail").scrollIntoView({ block: "start" });
+}
 function open(q) {
   shown = q;
-  history.replaceState(null, "", `#${q.id}`);
   $("detail").hidden = false;
-  for (const b of $("list").querySelectorAll("button")) b.setAttribute("aria-current", String(b.dataset.id === q.id));
+  markList();
   $("question").textContent = q.q;
   $("where").textContent = `${q.db}, ${{ extra: "very hard" }[q.level] || q.level}`;
-  $("verdict").replaceChildren(badge(el("span"), q.right, q.right ? "✓ Same result as the reference" : "✗ Not the result of the reference"));
+  $("verdict").replaceChildren(badge(el("span"), q.right, q.right ? "✓ The system's answer has the same result as the reference" : "✗ The system's answer does not have the result of the reference"));
   $("why").hidden = !q.why;
   $("why").textContent = q.why ? `${q.why}. ${q.note}` : "";
   const saved = site.databases[q.db].saved, answer = q.attempts[q.winner].sql;
@@ -181,7 +194,8 @@ function open(q) {
   badge($("original-verdict"), q.original.right, q.original.right ? "✓ right" : "✗ wrong");
   $("original-note").textContent = q.original.error || outcome(q.original);
   const n = q.attempts.length;
-  $("progress").textContent = (n === 1 ? "The first answer found something" : `Asked ${n} times, because earlier queries failed or found nothing`) + `. In a vote of 9, the winning result had ${plural(q.agree, "vote")}`;
+  $("progress").textContent = (n === 1 ? "The first answer found something" : `Asked ${n} times, because earlier queries failed or found nothing`) + ". " +
+    (!q.agree ? "None of 9 answers runs." : q.voted ? `In a vote of 9 answers, this result gets ${plural(q.agree, "vote")}.` : `In a vote of 9 answers, another result wins with ${plural(q.agree, "vote")}.`);
   $("attempt-list").replaceChildren(...q.attempts.map((a, i) => {
     const bad = a.status !== "ok", item = el("li", undefined, i === q.winner && n > 1 ? "agrees" : "");
     item.append(el("span", site.voters[i]), el("code", a.sql || "no SQL"), el("span", outcome(a), bad ? "out bad" : "out"));
@@ -202,21 +216,24 @@ $("run").addEventListener("click", () => {
   const own = $("sql").value.trim(), model = shown.attempts[shown.winner].sql;
   show(own, own === (model ? layout(model) : "") ? "Result" : "Result of your query");
 });
-$("reset").addEventListener("click", () => open(shown));
+$("reset").addEventListener("click", () => { open(shown); $("sql").focus(); });
 $("run-original").addEventListener("click", () => { show(shown.original.sql || "", "Result of the original model's query"); $("result-heading").scrollIntoView({ block: "center" }); });
 $("run-gold").addEventListener("click", () => { show(shown.gold, "Result of the reference query"); $("result-heading").scrollIntoView({ block: "center" }); });
 for (const id of ["search", "database", "kind"]) $(id).addEventListener("input", filter);
-$("random").addEventListener("click", () => { open(matches[Math.floor(Math.random() * matches.length)]); $("detail").scrollIntoView({ block: "start" }); });
-const fromLink = () => site.questions.find((q) => `#${q.id}` === location.hash);
-addEventListener("hashchange", () => { const q = fromLink(); if (q) open(q); });
+$("random").addEventListener("click", () => choose(matches[Math.floor(Math.random() * matches.length)]));
+function followAddress() {  // index.html#dev-00042 opens that question
+  const id = location.hash.slice(1), linked = site.questions.find((q) => q.id === id);
+  if (id && !linked) $("matches").textContent = `There is no question “${id}”. ${$("matches").textContent}`;
+  open(linked || start);
+  return linked;
+}
+addEventListener("hashchange", () => { if (site) followAddress(); });
 
 fetch("data/questions.json").then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((data) => {
   site = data;
   drawChart();
   for (const db of Object.keys(site.databases)) { const o = el("option", db); o.value = db; $("database").append(o); }
+  start = site.questions.find((q) => KINDS.fixed(q));
   filter();
-  const linked = fromLink();
-  open(linked || site.questions.find((q) => KINDS.fixed(q)));
-  if (linked) $("detail").scrollIntoView({ block: "start" });
-  else history.replaceState(null, "", location.pathname + location.search);
+  if (followAddress()) $("detail").scrollIntoView({ block: "start" });
 }).catch(() => { $("matches").textContent = "The answers could not be loaded. Please reload the page."; });
