@@ -347,8 +347,10 @@ def decided(groups: Sequence[int], left: int, leading: ExecResult) -> bool
 1. `Assistant.ask` yields events in this order: one `context`, one `attempt` per answer of the model, `examples` before the first prompt that uses them, one `answer`. For the same answers of the model it returns the same query as the final test: `careful=False` like `first_that_finds`, `careful=True` like `vote` with `found_first` over all 9 voters, but it stops as soon as the vote is `decided`.
 2. Whoever stops listening in the middle of an answer blocks nobody. The lock on the GPU is held during one call of a model and never while the caller has the control.
 3. No query runs twice for one question.
-4. `as_table` fits into JSON for every result: blobs, broken text, integers above 2^53, infinite numbers. At most 200 rows, and at most 1,000 characters per value.
+4. `as_table` fits into JSON for every result: blobs, broken text, integers above 2^53, infinite numbers. At most 200 rows, and at most the first 1,000 characters of a value, followed by a note about its full length.
 5. The server answers only if it is called by the names `127.0.0.1` or `localhost`, so that another website cannot reach it through a name of its own. SQL from the page runs with the limit of 5 seconds and at most 10,000 rows.
+6. Connections that are broken off do not stop the server from listening. With the usual event loop of Windows they do, so `SERVER` names another one.
+7. The page shows the result of the newest question or query. What arrives for an older one is ignored. How many answers agree, and how often such answers were right, is only shown for the query of the model. The shares are those in `analysis/step7/agreement.json`; if the system chose the database itself, the page says that they were measured with the right one.
 
 ## `querylift.training`
 
@@ -378,4 +380,6 @@ def subset(ids: Sequence[str], size: int, seed: int = 0) -> list[str]
 3. Questions, queries, notes and results are inserted as text, never as HTML.
 4. Databases that are too large for a web page have the results of all shown queries saved instead.
 5. The tables of a question are named exactly like the tables of its database, so that the page finds their columns. The search writes names in lower case.
-6. The page shows the result of the newest query. It stops an older one that still runs, and an endless one after 5 seconds. Two statements in one query are refused, as in Python. If a file cannot be loaded, the page says so and loads it again for the next query.
+6. The page shows the result of the newest query. It stops an older one that still runs, also one that still waits for its database, and an endless one after 5 seconds. Two statements in one query are refused, as in Python. If a file cannot be loaded, the page says so and loads it again for the next query.
+7. Every number that is typed in `docs/index.html` is checked by `scripts/build_site.py`. A decimal or a percentage that no run gives is an error.
+8. `tests/test_browser.py` opens this page and the page of the demo in a real browser, every question included.

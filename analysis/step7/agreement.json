@@ -1,0 +1,30 @@
+{
+  "val": {
+    "high": {
+      "questions": 680,
+      "right": 633
+    },
+    "medium": {
+      "questions": 117,
+      "right": 96
+    },
+    "low": {
+      "questions": 218,
+      "right": 122
+    }
+  },
+  "dev": {
+    "high": {
+      "questions": 748,
+      "right": 669
+    },
+    "medium": {
+      "questions": 85,
+      "right": 58
+    },
+    "low": {
+      "questions": 183,
+      "right": 93
+    }
+  }
+}

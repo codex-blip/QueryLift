@@ -11,7 +11,7 @@ dependencies = ["sqlglot==30.41.0", "numpy>=2.2"]
 demo = [
     "fastapi>=0.115",
     "httpx>=0.28",
-    "uvicorn>=0.32",
+    "uvicorn>=0.36",
 ]
 dev = ["pytest>=9.2", "pytest-xdist>=3.8", "hypothesis>=6.177", "gdown>=7.0", "sqlparse>=0.6.1", "nltk>=3.10", "tqdm>=4.70"]
 gpu = ["torch==2.14.1", "transformers==5.27.1", "peft==0.22.0", "bitsandbytes==0.51.0", "accelerate==1.16.0"]

@@ -28,6 +28,9 @@ STATIC = Path(__file__).parent / "static"
 ADAPTER = "r16_all/step_11936"
 MAX_QUESTION = 500
 MAX_ROWS = 10_000  # of a query that the user wrote; the page shows 200
+# Only this computer can connect. With its usual event loop on Windows, the server stops listening for good as soon as a
+# connection is broken off while it is being accepted.
+SERVER = {"host": "127.0.0.1", "loop": "asyncio:SelectorEventLoop"}
 
 
 class Question(BaseModel):
@@ -128,7 +131,7 @@ def main() -> None:
         except OSError as error:
             raise SystemExit(f"A model could not be loaded. If it was never downloaded: scripts/download_model.py\n{error}") from None
     print(f"ready: http://127.0.0.1:{args.port}", flush=True)
-    uvicorn.run(create_app(assistant, splits), host="127.0.0.1", port=args.port, log_level="warning",
+    uvicorn.run(create_app(assistant, splits), port=args.port, log_level="warning", **SERVER,
                 timeout_graceful_shutdown=3)  # Ctrl+C does not wait for an answer that is being written
 
 

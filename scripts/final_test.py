@@ -1,6 +1,9 @@
 """Step 6: run every variant of data/splits/final_plan.json once on the Spider dev set. The same command continues after a stop.
 
-python scripts/final_test.py                 # about 2 hours on the GPU
+It also makes the two variants that were added after the plan, from the same answers: the alias rule alone, and asking again
+without the rule.
+
+python scripts/final_test.py                 # about 1.5 hours on the GPU
 """
 from __future__ import annotations
 
@@ -39,12 +42,15 @@ def main() -> None:
         one = f"dev_rag_none_0{end}"
         if not (runs / f"{one}_fix_repair_hint_3" / "summary.json").exists():
             python("scripts/self_correct.py", one, "--feedback", "hint", "--repair")
+        if not (runs / f"{one}_fix_repair" / "summary.json").exists():
+            python("scripts/self_correct.py", one, "--rounds", "0", "--repair")
         prompts = [one, *(f"dev_rag_{m}{end}" for m in ("none_0_tables5", "none_0_tables3", "random_3", "embed_masked_3"))]
         voters = [*prompts, *(f"dev_ddl_inline_t0.5_s{seed}{end}" for seed in (1, 2, 3, 4))]
         for pick, among, name in (("first", voters, "first_9"), ("vote", voters, "vote_9"), ("vote_found", voters, "votefound_9"),
-                                  ("vote_found", prompts, "votefound_5")):
+                                  ("vote_found", prompts, "votefound_5"), ("first", voters, "first_9_norule")):
             if not (runs / f"dev_{name}{end}" / "summary.json").exists():
-                python("scripts/vote.py", "--repair", "--pick", pick, "--name", f"dev_{name}{end}", *among)
+                rule = [] if name.endswith("norule") else ["--repair"]
+                python("scripts/vote.py", *rule, "--pick", pick, "--name", f"dev_{name}{end}", *among)
     print("\nall variants are finished")
 
 

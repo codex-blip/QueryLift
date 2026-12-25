@@ -24,7 +24,7 @@ from querylift.schema import read_schema
 from querylift.stats import accuracy, difference
 
 sys.path.insert(0, str(ROOT / "analysis" / "step6"))
-from table import SHARES, folder  # noqa: E402
+from table import NO_RULE, SHARES, folder  # noqa: E402
 
 DOCS = ROOT / "docs"
 END = "_ft-r16_all-11936"
@@ -48,8 +48,9 @@ def answers(run: str) -> dict[str, str | None]:
 
 
 def scores(method: str, tuned: bool) -> list[dict]:
-    run = ROOT / "runs" / SHARES["dev", "fine-tuned" if tuned else "original"][1] if method == "rule" else folder(method, tuned)
-    return read_jsonl(run / "scores.jsonl")
+    model = "dev", "fine-tuned" if tuned else "original"
+    single = {"rule": SHARES[model][1], "again": NO_RULE[model]}
+    return read_jsonl((ROOT / "runs" / single[method] if method in single else folder(method, tuned)) / "scores.jsonl")
 
 
 def look(job: tuple[str, list[str | None], int, str | None, str | None, str, bool]) -> tuple[list[dict], bool, dict, dict | None]:
@@ -83,6 +84,7 @@ def main() -> None:
     right = {tuned: {s["id"]: bool(s["correct"]) for s in scores(m, tuned)} for m, tuned in (("one", False), ("first_9", True))}
     baseline = answers("dev_rag_none_0")
     labels = {r["id"]: r for r in read_jsonl(ROOT / "analysis" / "step6" / "labels.jsonl")}
+    luck = {(r["id"], r["answer"]): f"{r['note'][0].upper()}{r['note'][1:]}." for r in read_jsonl(ROOT / "analysis" / "step6" / "altered_labels.jsonl") if r["label"] == "luck"}
     orders = json.loads((ROOT / "data" / "retrieval" / "tables_dev.json").read_text(encoding="utf-8"))["hybrid_values"]
     databases = sorted({e.db_id for e in questions})
     tables = {db: read_schema(db_path(db)) for db in databases}
@@ -100,13 +102,13 @@ def main() -> None:
         if attempts[f["winner"]]["sql"] != f["pred_sql"]:
             raise SystemExit(f"{e.id}: the attempts do not lead to the saved answer")
         saved |= results or {}
-        reason = labels.get(e.id)
+        reason, by_luck, first_by_luck = labels.get(e.id), luck.get((e.id, f["pred_sql"])), luck.get((e.id, baseline[e.id]))
         rows.append({
             "id": e.id, "db": e.db_id, "q": e.question, "level": e.hardness, "gold": e.gold_sql, "right": right[True][e.id], "winner": f["winner"],
-            "attempts": attempts, "original": {**first, "right": right[False][e.id]}, "agree": max(vote[e.id]["groups"], default=0), "voted": agrees,
+            "attempts": attempts, "original": {**first, "right": right[False][e.id], **({"luck": first_by_luck} if first_by_luck else {})}, "agree": max(vote[e.id]["groups"], default=0), "voted": agrees,
             "tables": [names[e.db_id][t.lower()] for t in orders[e.id]["tables"]], "used": sorted(used_tables(f["pred_sql"])) if f["pred_sql"] else [],
             **({"why": CAUSES[reason["cause"]], "note": re.sub(r"\b([Gg])old\b", lambda m: "Reference" if m[1] == "G" else "reference", reason["note"])}
-               if reason else {}),  # the page says "reference query" and never "gold"
+               if reason else {"why": "Right only by luck", "note": by_luck} if by_luck else {}),  # the page says "reference query" and never "gold"
         })
     results = []
     for m in SHOWN_METHODS:
@@ -123,14 +125,23 @@ def main() -> None:
     html = (DOCS / "index.html").read_text(encoding="utf-8")
     faulty = sum(labels[r["id"]]["cause"] == "gold_wrong" for r in rows if not r["right"])
     asked = sum(len(r["attempts"]) for r in rows) / len(rows)
-    for text in (f"{share['one']['original'][0]:.1f}%", f"{share['first_9']['tuned'][0]:.1f}%", f"{whole.estimate:.1f} points", f"{whole.low:.1f} to {whole.high:.1f}",
-                 f"Fine-tuning alone brings {gain('one', True).estimate:.1f} points", f"asking again without fine-tuning bring {gain('first_9', False).estimate:.1f}, "
-                 f"and {gain('rule', False).estimate:.1f} of these come from the rule", f"by {min(widths):.0f} to {max(widths):.0f} points",
-                 f"The gain is {near.estimate:.1f} points there and {far.estimate:.1f} points on the others",
-                 f"{len(rows):,} questions about {len(databases)} databases", f"For {faulty} of the {sum(not r['right'] for r in rows)} wrong answers", f"{asked:.1f} on average",
-                 f"{len(load_split('train')):,} questions about other databases"):  # all numbers that are typed in the page
+    before, after = f"{share['one']['original'][0]:.1f}%", f"{share['first_9']['tuned'][0]:.1f}%"
+    number = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+    wrong = sum(not r["right"] for r in rows)
+    lucky = sum(r["right"] and "why" in r for r in rows)
+    typed = (f"<span>{before}</span>", f"<strong>{after}</strong>", f"from {before} to {after}", f"{whole.estimate:.1f} points", f"{whole.low:.1f} to {whole.high:.1f}",
+             f"Fine-tuning alone brings {gain('one', True).estimate:.1f} points", f"The rule and asking again bring {gain('first_9', False).estimate:.1f} without",
+             f"the rule alone brings {gain('rule', False).estimate:.1f}, asking again alone {gain('again', False).estimate:.1f}.", f"by {min(widths):.0f} to {max(widths):.0f} points",
+             f"{number[len(related)].title()} of the {len(databases)} databases", f"The gain is {near.estimate:.1f} points there and {far.estimate:.1f} points on the others",
+             f"{len(rows):,} questions about {len(databases)} databases", f"All {len(rows):,} test answers", f"For {faulty} of the {wrong} wrong answers", f"At least {lucky} of the {len(rows) - wrong} right answers",
+             f"one answer in {number[round(len(rows) / wrong)]} is wrong", f"{asked:.1f} on average", f"{len(load_split('train')):,} questions about other databases")
+    for text in typed:  # every result that is typed in the page
         if text not in html:
             raise SystemExit(f"docs/index.html does not say {text!r}")
+    decimals = r"\d[\d,]*\.\d+%?|\d+%"  # and no other: names (Qwen2.5-Coder-1.5B, CC BY-SA 4.0), the scale (60%), the level of the intervals (95%)
+    unknown = set(re.findall(decimals, re.sub(r"<link[^>]*>", "", html))) - set(re.findall(decimals, " ".join(typed))) - {"2.5", "1.5", "4.0", "60%", "95%"}
+    if unknown:
+        raise SystemExit(f"docs/index.html has numbers that no run gives: {sorted(unknown)}")
 
     for name in ("data", "db"):
         shutil.rmtree(DOCS / name, ignore_errors=True)

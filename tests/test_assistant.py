@@ -3,12 +3,17 @@ import http.client
 import json
 import re
 import socket
+import struct
+import sys
 import threading
 import time
+import zlib
 from collections import Counter
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
+from serving import load_server, running
 
 from querylift import correct
 from querylift.assistant import VOTERS, Assistant, as_table
@@ -44,6 +49,7 @@ def ask(assistant, answers, **kw):
     return events, events[-1], assistant.generator
 
 
+ENDLESS = "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) SELECT count(*) FROM c"
 COUNT, NOTHING, BROKEN = " count(*) FROM Ship", " Name FROM Ship WHERE Name = 'x'", " nothing FROM Ship"
 
 
@@ -98,6 +104,45 @@ def test_a_question_that_nobody_waits_for_blocks_nobody(assistant):
     thread.start()
     thread.join(20)
     assert done and done[0]["type"] == "answer"
+
+
+def test_questions_at_the_same_time_take_turns_at_the_gpu():
+    """Never two calls of a model at once, and a random answer keeps its own seed. So the answers are the same as one by one."""
+    inside, most = [], []
+
+    def work():
+        inside.append(1)
+        most.append(len(inside))
+        time.sleep(0.003)
+        inside.pop()
+
+    class Model:  # finds nothing, so that all 9 answers are asked for
+        answer_start, temperature, seed = "SELECT", 0.0, 0
+
+        def generate(self, prompts):
+            work()
+            return [SimpleNamespace(text=f" Name FROM Ship WHERE Name = '{self.temperature} {self.seed} {zlib.crc32(prompts[0].encode())}'")]
+
+    class Search:
+        def encode(self, texts, _size):
+            work()
+            return np.array([[zlib.crc32(f"{k} {t}".encode()) % 1000 - 500 for k in range(4)] for t in texts])
+
+    assistant = Assistant(Model(), Search(), ["ship_1", "swimming"])
+
+    def events(question):
+        return [{k: v for k, v in e.items() if k != "seconds"} for e in assistant.ask(question, "ship_1")]
+
+    questions = [f"How many ships are heavier than {n}?" for n in range(6)]
+    alone = {q: events(q) for q in questions}
+    assert max(most) == 1 and all(e[-1]["asked"] == 9 for e in alone.values())
+    together = {}
+    threads = [threading.Thread(target=lambda q=q: together.update({q: events(q)})) for q in questions]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(30)
+    assert together == alone and max(most) == 1
 
 
 def test_fast_mode_asks_again_only_if_nothing_is_found(assistant):
@@ -171,13 +216,7 @@ def test_the_demo_gives_the_answers_of_the_final_test(replay, mode):
 @pytest.fixture(scope="module")
 def client(assistant):
     testclient = pytest.importorskip("fastapi.testclient")
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("server", ROOT / "app" / "server.py")
-    server = importlib.util.module_from_spec(spec)
-    import sys
-    sys.modules["server"] = server
-    spec.loader.exec_module(server)
-    return testclient.TestClient(server.create_app(assistant, ("val",)), base_url="http://127.0.0.1")
+    return testclient.TestClient(load_server().create_app(assistant, ("val",)), base_url="http://127.0.0.1")
 
 
 def test_server(client, assistant):
@@ -215,24 +254,39 @@ def test_odd_queries_of_the_user(client):
     run("SELECT '\ud800'", 422), run("x" * 5001, 422)
 
 
+def test_a_long_query_of_the_user_is_stopped(client, monkeypatch):
+    server = sys.modules["server"]
+    assert server.TIMEOUT_S == 5  # the page says so
+    monkeypatch.setattr(server, "TIMEOUT_S", 0.3)
+    begun = time.perf_counter()
+    assert client.post("/api/run", json={"sql": ENDLESS, "database": "ship_1"}).json()["status"] == "timeout"
+    assert time.perf_counter() - begun < 3
+
+
+def test_broken_connections_do_not_stop_the_server(client):
+    """With the usual event loop of Windows, the server never accepted a connection again after such a burst."""
+    with running(client.app) as port:
+        for _ in range(5):
+            connections = [socket.create_connection(("127.0.0.1", port)) for _ in range(10)]
+            for c in connections:  # closing it now breaks it off instead of saying goodbye
+                c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh" if sys.platform == "win32" else "ii", 1, 0))
+            for c in connections:
+                c.close()
+            time.sleep(0.02)
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        connection.request("GET", "/")
+        assert connection.getresponse().status == 200
+        connection.close()
+
+
 def test_a_closed_page_does_not_block_the_server(client, assistant):
     """With a real server, because the test client always reads to the end."""
-    uvicorn = pytest.importorskip("uvicorn")
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-
     class Slow(Scripted):
         def generate(self, prompts):
             time.sleep(0.2)
             return super().generate(prompts)
 
-    server = uvicorn.Server(uvicorn.Config(client.app, host="127.0.0.1", port=port, log_level="error", timeout_graceful_shutdown=1))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    try:
-        while not server.started:
-            time.sleep(0.02)
+    with running(client.app) as port:
         assistant.generator = Slow([BROKEN] * 100)
 
         def ask_server(**kw):
@@ -248,10 +302,6 @@ def test_a_closed_page_does_not_block_the_server(client, assistant):
         lines = response.read().splitlines()
         assert json.loads(lines[-1])["type"] == "answer"
         connection.close()
-    finally:
-        server.should_exit = True
-        thread.join(10)
-    assert not thread.is_alive()
 
 
 def test_a_crash_reaches_the_page(client, assistant):

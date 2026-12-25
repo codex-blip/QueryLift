@@ -1452,7 +1452,7 @@ requires-dist = [
 demo = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "httpx", specifier = ">=0.28" },
-    { name = "uvicorn", specifier = ">=0.32" },
+    { name = "uvicorn", specifier = ">=0.36" },
 ]
 dev = [
     { name = "gdown", specifier = ">=7.0" },

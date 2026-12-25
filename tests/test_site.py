@@ -4,11 +4,13 @@ import re
 
 import pytest
 
-from querylift.data import ROOT
+from querylift.assistant import same_result
+from querylift.data import ROOT, db_path
+from querylift.executor import execute
 from querylift.runs import read_jsonl
 
 DOCS = ROOT / "docs"
-FINAL, ORIGINAL = "dev_first_9_ft-r16_all-11936", "dev_rag_none_0"
+FINAL, VOTE, ORIGINAL = "dev_first_9_ft-r16_all-11936", "dev_votefound_9_ft-r16_all-11936", "dev_rag_none_0"
 
 pytestmark = pytest.mark.skipif(not (DOCS / "data" / "questions.json").exists(), reason="run scripts/build_site.py first")
 
@@ -35,8 +37,38 @@ def test_the_queries_shown_are_the_saved_ones(site):
     assert {q["id"]: len(q["attempts"]) for q in site["questions"]} == by_id(FINAL, "predictions.jsonl", "asked")
 
 
-def test_only_wrong_answers_have_a_reason_and_all_of_them_do(site):
-    assert all(("why" in q) != q["right"] for q in site["questions"])
+def test_what_the_page_says_about_the_vote(site):
+    votes = {p["id"]: p for p in read_jsonl(ROOT / "runs" / VOTE / "predictions.jsonl")}
+    compared = 0
+    for q in site["questions"]:
+        vote, shown = votes[q["id"]], q["attempts"][q["winner"]]
+        assert q["agree"] == max(vote["groups"], default=0), q["id"]
+        if shown["sql"] == vote["pred_sql"]:
+            assert q["voted"] == (shown["status"] == "ok"), q["id"]
+            continue
+        copy = DOCS / "db" / f"{q['db']}.sqlite"
+        path = copy if copy.exists() else db_path(q["db"])
+        if path.exists():
+            assert q["voted"] == same_result(execute(path, vote["pred_sql"]), execute(path, shown["sql"])), q["id"]
+            compared += 1
+    assert compared and 0 < sum(not q["voted"] for q in site["questions"]) < 100
+
+
+def test_the_demo_shows_the_measured_shares():
+    script = (ROOT / "app" / "static" / "app.js").read_text(encoding="utf-8")
+    levels = json.loads(re.search(r"const LEVELS = (\[.+\]);", script)[1])
+    counts = json.loads((ROOT / "analysis" / "step7" / "agreement.json").read_text(encoding="utf-8"))["dev"]
+    assert [(name, start) for name, start, *_ in levels] == [("high", 1), ("medium", 0.8), ("low", 0)]
+    assert {name: right for name, _, right, _ in levels} == {name: round(100 * c["right"] / c["questions"]) for name, c in counts.items()}
+
+
+def test_wrong_and_lucky_answers_have_a_reason(site):
+    lucky = {(r["id"], r["answer"]) for r in read_jsonl(ROOT / "analysis" / "step6" / "altered_labels.jsonl") if r["label"] == "luck"}
+    for q in site["questions"]:
+        by_luck = (q["id"], q["attempts"][q["winner"]]["sql"]) in lucky
+        assert q["right"] or not by_luck
+        assert ("why" in q) == (by_luck or not q["right"]) and (q.get("why") == "Right only by luck") == by_luck, q["id"]
+        assert ("luck" in q["original"]) == ((q["id"], q["original"]["sql"]) in lucky) and (q["original"]["right"] or "luck" not in q["original"]), q["id"]
 
 
 def test_chart_numbers_are_the_shares_of_right_answers(site):

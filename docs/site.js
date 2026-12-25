@@ -54,12 +54,13 @@ function startWorker() {
   return made;
 }
 async function runSql(db, sql) {
-  if (site.databases[db].saved) {
+  const { saved } = site.databases[db];
+  if (job?.clock || (job && saved)) stopWorker();  // with saved results nobody would notice that an old query starts late
+  if (job) finish({ status: "replaced" });
+  if (saved) {
     savedResults ??= fetch("data/results_large.json").then((r) => { if (!r.ok) throw new Error(); return r.json(); });
     try { return (await savedResults)[sql] || { status: "error", error: "No result was saved for it." }; } catch { savedResults = null; return { status: "unavailable" }; }
   }
-  if (job?.clock) stopWorker();
-  if (job) finish({ status: "replaced" });
   return new Promise((done) => { job = { id: ++number, db, sql, done }; send(); });
 }
 
@@ -132,10 +133,11 @@ function drawChart() {
 const KINDS = {
   "": () => true, right: (q) => q.right, wrong: (q) => !q.right, fixed: (q) => q.right && !q.original.right, broken: (q) => !q.right && q.original.right,
 };
+const howMany = () => plural(matches.length, "question") + (matches.length > 200 ? ", the first 200 are listed" : "");
 function filter() {
   const words = $("search").value.toLowerCase().split(/\s+/).filter(Boolean), db = $("database").value, kind = KINDS[$("kind").value];
   matches = site.questions.filter((q) => (!db || q.db === db) && kind(q) && words.every((w) => q.q.toLowerCase().includes(w) || q.db.toLowerCase().includes(w)));
-  $("matches").textContent = plural(matches.length, "question") + (matches.length > 200 ? ", the first 200 are listed" : "");
+  $("matches").textContent = howMany();
   $("list").replaceChildren(...matches.slice(0, 200).map((q) => {
     const item = el("li"), button = el("button");
     item.setAttribute("role", "presentation");
@@ -192,7 +194,7 @@ function open(q) {
   colour(q.original.sql ? layout(q.original.sql) : "no SQL", $("original"));
   colour(layout(q.gold), $("gold"));
   badge($("original-verdict"), q.original.right, q.original.right ? "✓ right" : "✗ wrong");
-  $("original-note").textContent = q.original.error || outcome(q.original);
+  $("original-note").textContent = (q.original.error || outcome(q.original)) + (q.original.luck ? `. Right only by luck. ${q.original.luck}` : "");
   const n = q.attempts.length;
   $("progress").textContent = (n === 1 ? "The first answer found something" : `Asked ${n} times, because earlier queries failed or found nothing`) + ". " +
     (!q.agree ? "None of 9 answers runs." : q.voted ? `In a vote of 9 answers, this result gets ${plural(q.agree, "vote")}.` : `In a vote of 9 answers, another result wins with ${plural(q.agree, "vote")}.`);
@@ -223,7 +225,7 @@ for (const id of ["search", "database", "kind"]) $(id).addEventListener("input",
 $("random").addEventListener("click", () => choose(matches[Math.floor(Math.random() * matches.length)]));
 function followAddress() {  // index.html#dev-00042 opens that question
   const id = location.hash.slice(1), linked = site.questions.find((q) => q.id === id);
-  if (id && !linked) $("matches").textContent = `There is no question “${id}”. ${$("matches").textContent}`;
+  $("matches").textContent = (id && !linked ? `There is no question “${id}”. ` : "") + howMany();
   open(linked || start);
   return linked;
 }

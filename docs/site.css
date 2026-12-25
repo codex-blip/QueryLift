@@ -8,7 +8,6 @@ header p { max-width: 720px; }
 .hero strong { font-weight: 600; }
 
 .lead + .lead { margin-top: -8px; }
-#spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }  /* for screen readers only */
 .legend { display: flex; gap: 20px; font-size: 14px; color: var(--soft); margin-bottom: 6px; }
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); vertical-align: -1px; margin-right: 7px; }
 .dot.original { background: var(--card); border: 2.5px solid var(--accent); }

@@ -10,7 +10,8 @@ import json
 from collections import defaultdict
 
 from querylift.data import ROOT, SPLITS, load_split
-from querylift.runs import read_jsonl
+from querylift.retrieval import used_tables
+from querylift.runs import INVALID, read_jsonl
 from querylift.stats import accuracy, difference
 
 END = "_ft-r16_all-11936"
@@ -30,6 +31,10 @@ SHARES = {
     ("dev", "fine-tuned"): (f"dev_rag_none_0{END}", f"dev_rag_none_0{END}_fix_repair", f"dev_first_9{END}"),
     ("val", "original"): ("val_ddl_inline", "val_ddl_inline_fix_repair", "val_first_prompts9_t0.5_repair"),
     ("val", "fine-tuned"): (f"val_rag_none_0{END}", f"val_rag_none_0{END}_fix_repair", f"val_first_prompts9_t0.5_repair{END}"),
+}
+NO_RULE = {  # first that finds something, but no answer is repaired
+    ("dev", "original"): "dev_first_9_norule", ("dev", "fine-tuned"): f"dev_first_9_norule{END}",
+    ("val", "original"): "val_first_prompts9_t0.5", ("val", "fine-tuned"): f"val_first_prompts9_t0.5{END}",
 }
 
 
@@ -61,7 +66,7 @@ if __name__ == "__main__":
             better = sum(s["correct"] and not right[s["id"]] for s in mine)
             worse = sum(right[s["id"]] and not s["correct"] for s in mine)
             print(f"| {'fine-tuned' if tuned else 'original'} | {label} | {accuracy(mine)} | {show(difference(mine, base))} | "
-                  f"{show(difference(mine, scores['one', tuned]))} | {better} / {worse} | {summary['invalid_sql_percent']:.1f}% | "
+                  f"{show(difference(mine, scores['one', tuned]))} | {better} / {worse} | {100 * sum(s['pred_status'] in INVALID for s in mine) / len(mine):.1f}% | "
                   f"{answers_per_question(m, tuned):.2f} | {summary['gold_not_empty']['percent']:.1f} | {summary['gold_not_ambiguous']['percent']:.1f} |")
 
     print("\nFine-tuned minus original, same method")
@@ -80,7 +85,10 @@ if __name__ == "__main__":
                   f"{len(far)} | {accuracy(far)} | {show(difference(far, base_far))} |")
 
     main = [("one", False), ("first_9", False), ("one", True), ("first_9", True)]
-    for key in ("hardness", "db_id"):
+    needed = {e.id: len({t.lower() for t in used_tables(e.gold_sql)}) for e in load_split("dev")}
+    for s in [s for v in main for s in scores[v]]:
+        s["tables in the gold query"] = needed[s["id"]]
+    for key in ("hardness", "db_id", "tables in the gold query"):
         print(f"\n| {key} | questions | " + " | ".join(f"{'fine-tuned' if t else 'original'}, {METHODS[m][0]}" for m, t in main) + " |\n|" + "---|" * 6)
         for value in sorted({s[key] for s in base}):
             cells = [[s["correct"] for s in scores[v] if s[key] == value] for v in main]
@@ -106,12 +114,15 @@ if __name__ == "__main__":
     d = difference(half, other)  # twice as many rows, so everything is half as big
     print(f"Interaction, first that finds something x fine-tuning: {2 * d.estimate:+.1f} [{2 * d.low:+.1f}, {2 * d.high:+.1f}]")
 
-    print("\nHow much of 'first that finds something' is the alias rule?\n| split | model | one answer | alias rule only | gain from the rule "
-          "| first that finds something | gain from asking again |\n|---|---|---|---|---|---|---|")
+    print("\n'First that finds something' is two things: the alias rule and asking again. They repair many of the same failures\n"
+          "| split | model | one answer | rule only | asking again only | both | the rule after asking again | asking again after the rule | answers without / with the rule |\n|" + "---|" * 9)
     read = lambda run: read_jsonl(ROOT / "runs" / run / "scores.jsonl")
+    asked = lambda run: sum(r["asked"] for r in read_jsonl(ROOT / "runs" / run / "predictions.jsonl")) / len(read(run))
     for (split, model), runs in SHARES.items():
-        one, rule, first = map(read, runs)
-        print(f"| {split} | {model} | {accuracy(one)} | {accuracy(rule)} | {show(difference(rule, one))} | {accuracy(first)} | {show(difference(first, rule))} |")
+        one, rule, both = map(read, runs)
+        again = read(NO_RULE[split, model])
+        print(f"| {split} | {model} | {accuracy(one)} | " + " | ".join(f"{accuracy(r)}, {show(difference(r, one))}" for r in (rule, again, both))
+              + f" | {show(difference(both, again))} | {show(difference(both, rule))} | {asked(NO_RULE[split, model]):.2f} / {asked(runs[2]):.2f} |")
     original, tuned = SHARES["dev", "original"], SHARES["dev", "fine-tuned"]
     print(f"dev, fine-tuned model, one answer, minus original model with the rule: {show(difference(read(tuned[0]), read(original[1])))}, "
           f"with the rule and asking again: {show(difference(read(tuned[0]), read(original[2])))}")

@@ -7,7 +7,8 @@ const el = (tag, text, cls) => {
   return node;
 };
 const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
-let databases = [], current = null, attempts = [], modelSql = "";
+let databases = [], current = null, given = true, attempts = [], modelSql = "", verdict = null;
+let newest = 0;  // number of the last question or query. The page shows one result, so what arrives for an older one is ignored
 // Colour of a vote: from which share of equal answers on, and how many of such answers were right on the final test.
 // The limits were chosen on the validation questions, see analysis/step7/agreement.py.
 const LEVELS = [["high", 1, 89, "all agreed"], ["medium", 0.8, 68, "at least 80% agreed, but not all"], ["low", 0, 51, "fewer than 80% agreed"]];
@@ -31,15 +32,14 @@ function setSql(sql) { $("sql").value = sql; colour(sql, $("colours")); }
 
 // ---------- result table ----------
 function showResult(result) {
-  const box = $("table");
+  const box = $("table"), say = (text, cls) => { box.append(el("p", text, cls)); $("spoken").textContent = text; };
   box.replaceChildren();
-  $("count").textContent = "";
+  $("count").textContent = $("spoken").textContent = "";
   if (result.status !== "ok") {
     const why = result.status === "timeout" ? "The query took longer than 5 seconds." : result.error || "There is no query to run.";
-    box.append(el("p", `This query does not run. ${why}`, "message bad"));
-    return;
+    return say(`This query does not run. ${why}`, "message bad");
   }
-  if (!result.rows.length) { box.append(el("p", "The query runs, but finds nothing.", "message")); return; }
+  if (!result.rows.length) return say("The query runs, but finds nothing.", "message");
   const table = el("table"), head = el("tr"), body = el("tbody");
   result.columns.forEach((name, i) => head.append(el("th", name, typeof result.rows[0][i] === "number" ? "num" : "")));
   result.rows.forEach((row) => {
@@ -51,14 +51,14 @@ function showResult(result) {
   table.tHead.append(head);
   box.append(table);
   box.scrollTop = 0;
-  $("count").textContent = plural(result.n_rows, "row") + (result.truncated ? " or more" : "") +
+  $("count").textContent = $("spoken").textContent = plural(result.n_rows, "row") + (result.truncated ? " or more" : "") +
     (result.rows.length < result.n_rows ? `, the first ${result.rows.length} are shown` : "");
 }
 
 // ---------- events from the server ----------
 const show = {
   context(e) {
-    current = e.database;
+    [current, given] = [e.database, e.given];
     $("context").hidden = false;
     $("found").textContent = e.given ? e.database : `Chose ${e.database}. Next best: ${e.found.filter((d) => d !== e.database).slice(0, 3).join(", ")}`;
     $("tables").replaceChildren(...e.tables.map((t) => {
@@ -95,16 +95,16 @@ const show = {
     setSql(modelSql);
     showResult(e.result);
     [...$("attempt-list").children].forEach((item, i) => item.classList.toggle("agrees", e.careful ? e.agree.includes(i) : i === e.winner && e.asked > 1));
-    const share = e.agree.length / e.asked, mark = $("confidence"), [level, , right, when] = LEVELS.find(([, from]) => share >= from);
+    const share = e.agree.length / e.asked, [level, , right, when] = LEVELS.find(([, from]) => share >= from);
+    verdict = ["", "", ""];
     if (e.careful) {
-      mark.textContent = e.agree.length ? `${e.agree.length} of ${e.asked} answers agree` : "No answer runs";
-      mark.className = level;
-      $("trust").textContent = e.agree.length ? `In the final test, ${right}% of the answers were right when ${when}.` : "";
+      verdict = [e.agree.length ? `${e.agree.length} of ${e.asked} answers agree` : "No answer runs", level,
+        e.agree.length ? `In the final test${given ? "" : ", where the database was always given"}, ${right}% of the answers were right when ${when}.` : ""];
       $("progress").textContent = e.asked < e.voters ? `Stopped after ${e.asked} of ${e.voters}, because the result was decided` : `All ${e.voters} answers were needed`;
     } else {
-      mark.textContent = $("trust").textContent = "";
       $("progress").textContent = e.asked === 1 ? "The first answer found something" : `Asked ${e.asked} times, because earlier queries failed or found nothing`;
     }
+    label(verdict);
     for (const card of $("tables").children) {
       if (!e.used_tables.includes(card.dataset.name)) continue;
       card.classList.add("used");
@@ -114,6 +114,7 @@ const show = {
   },
   failed(e) { fail(e.error); },
 };
+function label([text, level, trust]) { $("confidence").textContent = text; $("confidence").className = level; $("trust").textContent = trust; }
 function fail(text) { $("status").textContent = `Something went wrong: ${text}`; $("status").className = "bad"; }
 
 $("ask").addEventListener("submit", async (event) => {
@@ -121,6 +122,7 @@ $("ask").addEventListener("submit", async (event) => {
   const question = $("question").value.trim();
   if (!question || $("go").disabled) return;
   $("go").disabled = true;
+  newest++;
   $("status").className = "";
   $("status").textContent = "Looking for the right tables …";
   attempts = [];
@@ -146,17 +148,16 @@ $("ask").addEventListener("submit", async (event) => {
 });
 
 $("run").addEventListener("click", async () => {
+  const mine = ++newest, sql = $("sql").value;
   try {
-    const response = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sql: $("sql").value, database: current }) });
+    const response = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sql, database: current }) });
     if (!response.ok) throw new Error(`the server answered with ${response.status}`);
     const result = await response.json();
+    if (mine !== newest) return;
     showResult(result);
-    if ($("sql").value.trim() !== modelSql.trim()) {  // the vote was about another query
-      $("confidence").textContent = "Your own query";
-      $("confidence").className = $("trust").textContent = "";
-    }
+    label(sql.trim() === modelSql.trim() ? verdict : ["Your own query", "", ""]);  // the vote was about the query of the model
     if ($("status").className === "bad") $("status").className = $("status").textContent = "";
-  } catch (error) { fail(error.message); }
+  } catch (error) { if (mine === newest) fail(error.message); }
 });
 $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("sql").value); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Not allowed"; }

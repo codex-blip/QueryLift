@@ -2,7 +2,7 @@
 
 How much do RAG, self-correction and fine-tuning each improve a small open text-to-SQL model? This file records decisions, rejected options, results, review findings and failures, step by step.
 
-**Status:** all 7 steps are done. On the final test (Spider dev, 1,034 questions that nothing was tuned on) the original model answers 65.6% correctly and the final system 79.2%, +13.6 points [8.9, 17.9]. Fine-tuning alone brings +9.8. Without fine-tuning, a rule that repairs table aliases brings +2.8, and asking again when nothing is found another +5.4. Retrieved examples in the prompt do not make a single answer more accurate. The numbers of steps 2 to 5 come from our validation set `val`.
+**Status:** all 7 steps are done. On the final test (Spider dev, 1,034 questions that nothing was tuned on) the original model answers 65.6% correctly and the final system 79.2%, +13.6 points [8.9, 17.9]. Fine-tuning alone brings +9.8. Without fine-tuning, a rule that repairs table aliases and asking again when nothing is found bring +8.2 together. The rule alone brings +2.8 and asking again alone +7.5, because they repair many of the same failures. Retrieved examples in the prompt do not make a single answer more accurate. The numbers of steps 2 to 5 come from our validation set `val`.
 
 ## Step 1: data, splits, executor, evaluator
 
@@ -68,7 +68,7 @@ What to keep in mind when reading validation scores:
 
 **Our numbers are not directly comparable with published ones**, mainly because of `DISTINCT`. For a comparison in step 6, we will also run the official script on the saved predictions.
 
-**One database cannot prove that a query is right.** In the cross-check below, deleting the whole `WHERE` clause still gave the correct result in 105 of 1,674 cases (6.3%). Execution accuracy is therefore slightly generous, for every method alike. Test-suite accuracy in step 6 would show by how much.
+**One database cannot prove that a query is right.** In the cross-check below, deleting the whole `WHERE` clause still gave the correct result in 105 of 1,674 cases (6.3%). Execution accuracy is therefore slightly generous. Step 6 shows by how much, and that it is not equally generous to every method.
 
 ### Checks
 - **Unit tests:** 1,094 pass and 2 are skipped (file names that Windows does not allow). Two subagents wrote most of the executor and evaluator tests from `tests/SPEC.md` without reading the code.
@@ -535,9 +535,9 @@ Fresh subagents reviewed the code and this report. The report reviewer recompute
 - **Voter:** one answer in a vote.
 
 ### Result in short
-- **Voting is the first method that clearly helps: 75.6% on `val`, +10.0 points [5.7, 14.3].** It needs 9 answers per question, or about 6 with an early stop. The plain vote, which was fixed before we saw any result on `val`, scores 75.1% (+9.6 [5.2, 13.9]). Every voter goes through a rule that repairs aliases. The rule alone brings 2.1 of these points.
+- **Voting is the first method that clearly helps: 75.6% on `val`, +10.0 points [5.7, 14.3].** It needs 9 answers per question, or about 6 with an early stop. The plain vote, which was fixed before we saw any result on `val`, scores 75.1% (+9.6 [5.2, 13.9]). Every voter goes through a rule that repairs aliases. The rule alone brings 2.1 points.
 - **Letting the model correct itself helps little: 68.9%, +3.3 [1.2, 5.4].** Two of these 3.3 points come from a simple rule that needs no model.
-- **A cheap alternative:** ask again only when no answer so far finds anything. 73.3%, +7.7 [4.1, 11.3], with 1.66 answers per question. 2.1 of these points come from the rule and 5.6 [2.9, 8.3] from asking again.
+- **A cheap alternative:** ask again only when no answer so far finds anything. 73.3%, +7.7 [4.1, 11.3], with 1.66 answers per question. Asking again without the rule does as well: 73.7%, +8.1 [4.4, 11.7], with 1.84 answers. So the rule adds nothing to the accuracy of this method on `val`. It saves answers.
 
 ### Decisions
 | Question | Choice | Rejected |
@@ -584,7 +584,7 @@ Each voter is an answer that we already had or sampled. The first is always the 
 | first of the 9 that finds something | 73.7 | +10.3 [7.6, 13.2] | 2.7% | 1.93 |
 
 - **Different prompts or random samples?** On train both kinds of voters are equal (72.5 and 73.0 with 5 voters). On `val` the 5 prompts are better: 74.0 against 72.1, or 75.0 against 72.4 with empty results last, a difference of 2.6 [0.9, 4.7]. So the prompts of step 3, none of which helped alone, are good voters.
-- **How much is the majority worth?** "The first answer that finds something" is the control: the same answers, no majority. The final vote beats it by 2.2 points on train [1.1, 3.4] and 2.3 on `val` [1.0, 3.9]. So the +10.0 points on `val` consist of 2.1 from the alias rule, 5.6 from replacing answers that fail or find nothing, and 2.3 from the majority.
+- **How much is the majority worth?** "The first answer that finds something" is the control: the same answers, no majority. The final vote beats it by 2.2 points on train [1.1, 3.4] and 2.3 on `val` [1.0, 3.9]. So of the +10.0 points on `val`, 2.3 come from the majority and 7.7 from the rule and asking again together. Alone, the rule brings 2.1 and asking again 8.1: they repair many of the same failures, so their gains do not add up.
 - **Empty results mislead a vote.** Different wrong queries often agree on finding nothing. We noticed this while reading failures on `val`, and then tested the change on train, where it adds 1.3 points [0.2, 2.7]. On `val` it adds 0.5 [0.0, 1.2].
 - **The choice depends on an idea that came from `val`.** With the plain vote, the first-that-finds method was only 0.8 points behind on train [−1.0, 2.6], and our rule would have picked it, because it is much cheaper. With "empty results last" the gap became 2.2 points, and the vote wins. We thought of this change after seeing failures on `val`, so the 75.6% are slightly too optimistic. We take all three methods to the final test in step 6.
 
@@ -810,9 +810,10 @@ A fresh subagent recounted every number, rescored the fine-tuned run with its ow
 
 ### Result in short
 - **From 65.6 to 79.2% on questions that nothing was tuned on: +13.6 points [8.9, 17.9].** This compares the fine-tuned model with "first answer that finds something" to one answer of the original model. Invalid SQL falls from 16.7 to 1.7%.
-- **Fine-tuning (+9.8 [5.6, 13.8]) and second chances (+8.2 [4.8, 10.8]) help about equally.** Their difference is within the noise: 1.5 [−2.2, 5.4]. Second chances have two parts: a rule that repairs table aliases brings +2.8 [1.8, 3.7], and asking again another +5.4 [2.4, 7.7]. Fine-tuning needs only one answer for its gain. Together they bring less than the sum, because they partly fix the same questions.
+- **Fine-tuning (+9.8 [5.6, 13.8]) and second chances (+8.2 [4.8, 10.8]) help about equally.** Their difference is within the noise: 1.5 [−2.2, 5.4]. Second chances have two parts that overlap: a rule that repairs table aliases brings +2.8 [1.8, 3.7] alone, and asking again +7.5 [4.2, 10.3] alone. Fine-tuning needs only one answer for its gain. Together they bring less than the sum, because they partly fix the same questions.
 - **RAG does not raise the accuracy of a single answer.** Similar examples: −1.1 [−4.7, 2.0] for the original model, −3.8 [−8.1, −0.3] for the fine-tuned one, which never saw examples in its training prompts. Only the best 5 tables: +0.2 [−1.2, 2.5] and −0.7 [−1.2, −0.3]. As *other* prompts for a second try they are still part of the chosen system.
 - **The gain on dev is smaller than on `val`** (+13.6 instead of +17.3).
+- **Some right answers are luck, but the gain is not.** At least 47 right answers of the baseline and 23 of the final system come from a wrong query. Without them the scores are 61.0 and 77.0.
 
 ### Decisions
 | Question | Choice | Rejected |
@@ -838,7 +839,7 @@ Every variant ran once, in one go of about 1.5 hours, without a crash. Nothing w
 | original | vote, 5 prompts, empty results last | 72.5 [63.3, 81.5] | +7.0 [4.0, 9.5] | +7.0 [4.0, 9.5] | 6.1% | 5 |
 | fine-tuned | one answer | 75.3 [65.2, 85.6] | +9.8 [5.6, 13.8] | | 9.2% | 1 |
 | fine-tuned | only the 5 best tables | 74.7 [64.6, 84.9] | +9.1 [4.7, 13.2] | −0.7 [−1.2, −0.3] | 9.4% | 1 |
-| fine-tuned | 3 random examples | 73.1 [64.2, 82.0] | +7.5 [3.4, 11.7] | −2.2 [−4.9, 0.3] | 10.2% | 1 |
+| fine-tuned | 3 random examples | 73.1 [64.2, 82.0] | +7.5 [3.4, 11.7] | −2.2 [−4.9, 0.3] | 10.3% | 1 |
 | fine-tuned | 3 similar examples | 71.6 [63.2, 80.7] | +6.0 [0.5, 10.7] | −3.8 [−8.1, −0.3] | 11.9% | 1 |
 | fine-tuned | alias rule, then retry with hint | 76.8 [67.4, 86.5] | +11.2 [6.7, 15.5] | +1.5 [0.4, 2.7] | 5.0% | 1.17 |
 | fine-tuned | **first that finds something (chosen)** | **79.2** [70.8, 87.5] | **+13.6** [8.9, 17.9] | +3.9 [1.0, 6.8] | 1.7% | 1.84 |
@@ -846,7 +847,7 @@ Every variant ran once, in one go of about 1.5 hours, without a crash. Nothing w
 | fine-tuned | vote, all 9, empty results last | 79.3 [70.9, 87.5] | +13.7 [8.8, 18.1] | +4.0 [0.9, 6.7] | 1.7% | 9 |
 | fine-tuned | vote, 5 prompts, empty results last | 78.2 [69.9, 86.3] | +12.7 [7.8, 17.0] | +2.9 [−0.1, 5.6] | 3.1% | 5 |
 
-The methods from "alias rule" on repair the aliases of every answer. Intervals come from a bootstrap over the 20 databases. They are wide for a single score, because databases differ much in difficulty, and narrower for differences on the same questions. With 18 variants, one interval may miss 0 by luck. The main question was fixed before. Not in the plan, added after the results: how much the methods overlap, the alias rule on its own, the scores without seen questions, agreement as a signal, and the error analysis.
+The methods from "alias rule" on repair the aliases of every answer. Intervals come from a bootstrap over the 20 databases. They are wide for a single score, because databases differ much in difficulty, and narrower for differences on the same questions. With 18 variants, one interval may miss 0 by luck. The main question was fixed before. Not in the plan, added after the results: how much the methods overlap, the alias rule and asking again on their own, the scores without seen questions, agreement as a signal, the altered copies, and the error analysis.
 
 ### The ablation: what does each part bring?
 | | one answer | first that finds something | gain |
@@ -855,14 +856,14 @@ The methods from "alias rule" on repair the aliases of every answer. Intervals c
 | fine-tuned model | 75.3 | 79.2 | +3.9 [1.0, 6.8] |
 | gain from fine-tuning | +9.8 [5.6, 13.8] | +5.4 [2.7, 8.4] | **both: +13.6** [8.9, 17.9] |
 
-**"First that finds something" contains two ideas: the alias rule and asking again.** The plan had no variant with the rule alone, so at first we gave the whole gain to asking again. The review of step 7 noticed it. The rule needs no model, so its share can be computed from the saved answers:
+**"First that finds something" contains two ideas: the alias rule and asking again.** The plan had only both together, so at first we gave the whole gain to asking again. A review noticed it. We then gave the rule its 2.8 points and asking again the rest, 5.4. The next review showed that this is wrong too: the rest depends on which part you count first. So here are both alone, computed from the saved answers:
 
-| | one answer | alias rule only | alias rule and asking again |
-|---|---|---|---|
-| original model | 65.6 | 68.4 [58.7, 78.4], +2.8 [1.8, 3.7] | 73.8, another +5.4 [2.4, 7.7] |
-| fine-tuned model | 75.3 | 76.1 [66.6, 85.8], +0.8 [0.0, 1.8] | 79.2, another +3.1 [0.6, 5.9] |
+| | one answer | alias rule only | asking again only | both |
+|---|---|---|---|---|
+| original model | 65.6 | 68.4, +2.8 [1.8, 3.7] | 73.1, +7.5 [4.2, 10.3] | 73.8, +8.2 [4.8, 10.8] |
+| fine-tuned model | 75.3 | 76.1, +0.8 [0.0, 1.8] | 78.9, +3.6 [0.7, 6.5] | 79.2, +3.9 [1.0, 6.8] |
 
-The rule brings the fine-tuned model less. This fits step 5, where wrong aliases fell from 34 failures to 7. Fine-tuning beats the original model with the rule alone by 7.0 points [3.0, 10.8].
+They overlap because a query with a wrong alias does not run: the rule repairs it, or the next answer replaces it. If answers are asked again anyway, the rule adds 0.7 [−0.1, 1.5] and 0.3 [0.0, 1.0] points. It mainly saves answers, 2.11 instead of 2.31 per question. The rule brings the fine-tuned model less. This fits step 5, where wrong aliases fell from 34 failures to 7. Fine-tuning beats the original model with the rule alone by 7.0 points [3.0, 10.8].
 
 - **The two overlap by 4.4 points [1.6, 6.9].** Of the 156 baseline failures that fine-tuning fixes, second chances also fix 70. In 59 of these 70 the baseline's query did not run.
 - **Every method also breaks something.** Fine-tuning breaks 55 answers that were right. The final system fixes 189 and breaks 48.
@@ -904,6 +905,36 @@ The big conclusions hold: fine-tuning helps, second chances help, examples do no
 
 **Database not given.** The search among 160 databases finds the right one for 84.3% [78.0, 90.5] of the questions. Right database and right answer: 55.3% for the original model, 63.4% for the fine-tuned one, with one answer.
 
+### How many right answers are luck?
+Added after the test. It changes no answer and no score.
+
+On one small database a wrong query can return the right result. So we made 60 altered copies of each of the 20 databases: a random part of the rows, keys that still fit together, and mixed-up values, including those that the gold queries look for. Every right answer ran again on the copies and was compared with the gold query there (`analysis/step6/altered.py`). The idea is that of test-suite accuracy ([Zhong et al., 2020](https://arxiv.org/abs/2010.02840)). Its official databases were not available: the download said "quota exceeded" on every attempt on 2026-12-25, and we did not want an unchecked copy.
+
+**Would the copies notice a wrong query?** We tested them with changed gold queries that the real database does not notice. The copies noticed 18 of 24 without the `WHERE` clause, 28 of 30 without `ORDER BY`, all 6 with the opposite order and all 4 without `LIMIT`. They raised no false alarm for 746 queries that only look different.
+
+**Another result on a copy is not yet a mistake.** 197 different answers differ on at least one copy. Two readers read all of them by written rules (`altered_codebook.md`), without knowing which system an answer came from. They agree on 193 (kappa 0.97). We decided the other 4 in favour of the answer, because the question allows both meanings.
+
+| Label | Answers | Example |
+|---|---|---|
+| right by luck | 89 | the total of all visits, although the question asks for the most tickets "at once" |
+| only treats equal names or repeated rows differently | 78 | grouped by name and not by id |
+| the same thing in other words | 16 | the country code `ABW` for Aruba |
+| another reading that the question allows | 8 | the "likes that Kyle has": given or received? |
+| the gold query is the wrong one | 6 | "at least 10" tested as `> 10` |
+
+| | Right | of these by luck, at least | Right without luck | Difference to the baseline |
+|---|---|---|---|---|
+| original, one answer (baseline) | 678 (65.6%) | 47 | 61.0 [52.0, 70.7] | |
+| original, first that finds something | 763 (73.8%) | 55 | 68.5 [60.0, 77.4] | +7.4 [4.4, 9.9] |
+| fine-tuned, one answer | 779 (75.3%) | 24 | 73.0 [63.3, 83.0] | +12.0 [7.6, 16.3] |
+| fine-tuned, first that finds something | 819 (79.2%) | 23 | 77.0 [68.5, 85.7] | **+16.0** [11.6, 19.9] |
+
+- **The gain is not luck.** The baseline is lucky twice as often as the final system. Without the lucky answers the gain is larger, +16.0 instead of +13.6.
+- **28 of the baseline's 47 come from `flight_2`** (final system: 9 of 23). Its codes and city names are stored with a stray space, so many gold queries find nothing there, and any other query that finds nothing counts as right. Without this database the gain is +14.8 with and +15.3 without the lucky answers.
+- **Without luck, fine-tuning is ahead of second chances** by 4.5 points [0.5, 9.6]. By the normal score the difference is within the noise. We looked at this only afterwards, so it is a hint and not a result.
+- **For the final system, luck and faulty gold queries roughly balance:** at least 23 right answers are luck, and 28 right results count as wrong because the gold query is wrong.
+- **What this cannot tell:** the numbers are minimums, because the copies do not notice every wrong query. Both readers are the same AI model as the author, so they may share blind spots.
+
 ### By difficulty
 | | Questions | Original, one answer | Original, first that finds | Fine-tuned, one answer | Fine-tuned, first that finds |
 |---|---|---|---|---|---|
@@ -911,6 +942,8 @@ The big conclusions hold: fine-tuning helps, second chances help, examples do no
 | medium | 446 | 69.5 | 79.4 | 80.5 | 83.4 |
 | hard | 174 | 49.4 | 63.2 | 63.2 | 70.1 |
 | extra | 166 | 41.6 | 48.2 | 51.8 | 57.2 |
+
+The number of tables that the gold query needs matters as much. With the final system the answer is wrong for 12% of the 575 questions with one table, 28% of the 393 with two, 50% of the 60 with three, and for all 6 with four.
 
 Databases differ even more: 100% in `singer`, 55.4% in `car_1` and 55.0% in `world_1`. These last two hold 20% of the questions and 44% of the failures. The gain is not equal everywhere either: 16 databases improve, `flight_2` and `network_1` stay the same, and two get worse, `orchestra` by 1 of 40 questions and `museum_visit` by 3 of 18.
 
@@ -932,9 +965,9 @@ Four readers, one part each, with the rules of step 2 (`analysis/step6/labels.js
 | wrong join columns | 9 | the wrong side of a friendship |
 | other causes | 18 | |
 
-- **45 of the 215 are acceptable answers** (faulty gold or ambiguous question). In 6 of the 28 with a faulty gold the result is right but the query is not quite. We do not add them to the score. There are surely also wrong answers that a faulty gold counts as right, and nobody read the 819 correct ones.
+- **45 of the 215 are acceptable answers** (faulty gold or ambiguous question). In 6 of the 28 with a faulty gold the result is right but the query is not quite. We do not add them to the score. Of the 819 right answers only the 69 that differ on an altered copy were read (see above).
 - **59 failures (27%) have a faulty gold query**, nearly half of them in `car_1` and `world_1`. In `car_1`, `Horsepower` is stored as text: the "maximum" is the word `null` and the "minimum" is 100 instead of 46. Our model fails there as well, for reasons of its own.
-- **Long chains of tables are the main weakness.** `car_1` needs four tables in a row for many questions. The model skips the middle ones and joins ids that have nothing to do with each other. The query runs and looks normal.
+- **Long chains of tables are the main weakness in `car_1`:** 16 of the 29 failures with a missing table are there. Its tables form a chain, from the country over the maker and the model to the single car. The model skips the middle ones and joins ids that have nothing to do with each other. Such a query runs, and most return rows that look normal. In the other databases no single cause stands out.
 - **SQLite hides one mistake.** In 6 `world_1` answers a subquery names a column that its own table does not have. SQLite then takes the column of the outer query, the filter does nothing, and there is no error. The alias rule and the retry cannot notice this.
 - **"Finds something" is a weak test.** In 10 failures the answer is a single 0, which counts as found. We did not change the rule: that idea comes from dev, and 23 of the 33 answers with a single 0 are right.
 
@@ -957,13 +990,13 @@ The demo stops a vote as soon as it is decided, usually after 5 answers. Its pag
 | at least 80% agree, but not all | 117 | 82% | 85 | 68% |
 | fewer agree | 218 | 56% | 183 | 51% |
 
-On dev it matters whether the common result is empty: 90% are right if all answers find the same rows (709 questions), but only 74% if all find nothing (39). On `val` both shares were 93%, so the page does not treat these cases differently.
+On dev it matters whether the common result is empty: 90% are right if all answers find the same rows (709 questions), but only 74% if all find nothing (39). On `val` both shares were 93%, and 6 of the 10 wrong empty results on dev come from one database (`world_1`), so this may be chance. The page does not treat these cases differently.
 
 ### Limits
 - One model, one benchmark, one training run with one seed. Another seed would give a slightly different score.
 - Spider databases are small and clean, and the questions often use the names of the columns. Real company databases are harder.
 - "RAG does not help" holds for a single answer of this model, these prompts and Spider's rules, where no example comes from the same database. With solved questions about the *same* database it could be different.
-- Not run: test-suite accuracy, which runs each query on many versions of a database and catches more lucky hits. These make our scores too high, faulty gold queries make them too low. We do not know which effect is bigger.
+- Test-suite accuracy with the official databases was not run, because they could not be downloaded. Our own altered copies show at least 23 lucky answers of the final system. The official ones could show more.
 - Time was measured on `val` only (step 5).
 
 ### Review findings
@@ -993,7 +1026,7 @@ A fresh subagent rescored the four main runs with its own comparison: the same v
 - **The app uses the same code as the measurements** (`src/querylift/assistant.py`). With the saved answers of the model it returns the same final query as the final test, for all 1,034 questions, both models and both methods; a test repeats this for a sample. One difference is left: questions are answered one at a time and not in batches, so rounding can change an answer now and then.
 - **Without a given database it is less accurate** than 79.2%, because the search has to find the right one first.
 - **Safety:** the server only listens on this computer, and only to the names `127.0.0.1` and `localhost`. Every query, also one typed by the user, goes through the read-only executor with a limit of 5 seconds. `DELETE` and `DROP` are refused. One gap remains: SQLite cannot be interrupted inside a single function call, so a query that searches through a text of millions of characters can run for minutes. It cannot write anything either.
-- **Checked in a browser** with the real model: finding the database, both methods, an own query, a refused `DELETE`, a question without a result, a phone screen, dark mode. No script errors.
+- **Checked in a browser** with the real model: finding the database, both methods, an own query, a refused `DELETE`, a question without a result, a phone screen, dark mode. No script errors. `tests/test_browser.py` repeats most of this with a model that gives fixed answers.
 
 ### The public website
 The demo needs a GPU, so it cannot simply be put on a free web host. `docs/` holds a website that can.
@@ -1005,9 +1038,10 @@ The demo needs a GPU, so it cannot simply be put on a free web host. `docs/` hol
 | The model in the visitor's browser | Every visitor would have to download the model first, 3 GB in 16 bits |
 | A tunnel to the laptop | Own questions at full speed, but only while the laptop is on, and it opens the laptop to the internet |
 
-- **The numbers cannot drift away from the results.** `scripts/build_site.py` takes answers, scores and notes from the saved runs, and stops if a number in the page's text does not match them. Tests compare the website with the runs again (`tests/test_site.py`).
-- **The browser agrees with our evaluation.** We ran every different query of the website in the browser: all attempts of the system, the original model's answers and the reference queries, 2,056 in total. 1,745 return the same rows in the same order as in Python, and the same 311 do not run. This covers 19 of the 20 databases. The last one, `wta_1`, has 100 MB, so its results are saved in the page.
+- **The numbers cannot drift away from the results.** `scripts/build_site.py` takes answers, scores and notes from the saved runs. It stops if a number in the page's text does not match them, or if the text has a decimal or a percentage that no run gives. Tests compare the website with the runs again (`tests/test_site.py`).
+- **The browser agrees with our evaluation.** We ran every different query of the website in the browser: all attempts of the system, the original model's answers and the reference queries, 2,056 in total for the 19 databases that run there. 1,745 return the same rows in the same order as in Python, and the same 311 do not run. The last database, `wta_1`, has 100 MB, so the results of its 107 queries are saved in the page.
 - Edited queries work on a copy in the visitor's own browser and are stopped after 5 seconds. A new query also stops the one before.
+- **Tested in Edge, Firefox and WebKit** (the engine of Safari) with `tests/test_browser.py`: all 1,034 questions open and show their saved result. Endless queries are stopped, and files that did not load are loaded again. The Back button, the keyboard, a page 320 px wide and a browser without JavaScript work too. We had no real iPhone and no screen reader.
 
 ### Review findings
 Two fresh subagents: one read and attacked the demo, `README.md` and the explanations, the other the website. They confirmed the prompts of all 9 voters, the numbers in `README.md`, the data of the website and that no query can write. They also found real mistakes:
@@ -1024,8 +1058,21 @@ Two fresh subagents: one read and attacked the demo, `README.md` and the explana
 | Sentences that said too much or too little: "stops after 5 seconds", "RAG did not improve a single answer", "we read all failures" (an AI model did), why rank 16 is best | corrected |
 | Keyboard, screen reader, weak borders, infinite numbers, messages when a file does not load | corrected |
 
+**Second round.** Two more fresh subagents checked these corrections: one the demo and the website, the other every claim in the texts. All main numbers held. They found:
+
+| Finding | What we did |
+|---|---|
+| **"2.8 points from the rule and 5.4 from asking again" depends on which of the two is counted first** | both also measured alone, steps 4 and 6 corrected |
+| "Long chains of tables are the main weakness" is only true for `car_1` | corrected, and accuracy by number of tables added |
+| The 89, 68 and 51% for agreement hold only if the right database is given | said in `README.md` and by the demo |
+| After a repetition of the final test, `table.py` would have failed: two runs were never made | `final_test.py` makes them. In a copy it rebuilt the 12 runs that need no GPU, with the same answer and verdict for every question |
+| Demo: the late result of an older query replaced a newer one | only the newest counts, as on the website |
+| Demo: several connections broken off at once stopped the server from listening, a fault of the usual event loop on Windows | another event loop |
+| 10 of 25 mistakes that the reviewer built into a copy passed all tests | tests added, also in a real browser. Of 27 mistakes that we then built in, every one was noticed, two of them only after we had sharpened the tests |
+
 ### What failed along the way
-- **The website was broken for almost half of the questions, and our checks had passed.** We had compared all 2,056 queries with Python, but never opened every question on the page. The test looked at the part that seemed difficult, not at what a visitor does.
+- **The website was broken for 41% of the questions, and our checks had passed.** We had compared all 2,056 queries with Python, but never opened every question on the page. The test looked at the part that seemed difficult, not at what a visitor does. A browser test now opens all 1,034.
+- **We corrected one claim twice.** First the whole gain went to asking again, then the rule got its share and asking again the rest. Both were wrong, because the two overlap. Only measuring each part alone settled it.
 - The search model ran out of memory next to the main model, because it embedded all solved questions at once. It now takes 8 at a time.
 - The code font drew `>=` as `≥`, which is not SQL. The page now switches such signs off.
 - **Six tests failed on a fresh copy of the project** instead of being skipped, because they looked for the wrong file to see whether the data is there. We found it by running the tests in a copy without the downloaded data.

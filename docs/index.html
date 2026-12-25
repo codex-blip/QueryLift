@@ -6,7 +6,7 @@
 <title>QueryLift: questions in English, answers from a database</title>
 <meta name="description" content="How much do RAG, retries and fine-tuning improve a small open text-to-SQL model? All 1,034 test answers to explore, with SQL that runs in your browser.">
 <meta property="og:title" content="QueryLift">
-<meta property="og:description" content="Fine-tuning and asking again lift a 1.5B model from 65.6% to 79.2% on Spider, on one laptop. Explore every answer.">
+<meta property="og:description" content="Fine-tuning, asking again and a small repair rule lift a 1.5B model from 65.6% to 79.2% on Spider, on one laptop. Explore every answer.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 12h4V8h4V4h4' fill='none' stroke='%230b6e4f' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="site.css">
@@ -21,7 +21,7 @@
   <section aria-labelledby="result-title">
     <h2 id="result-title">Right answers on the final test</h2>
     <p class="hero"><span>65.6%</span> <span class="arrow" aria-label="to">→</span> <strong>79.2%</strong></p>
-    <p class="lead">Before: Qwen2.5-Coder-1.5B, one answer per question. After: the same model, fine-tuned and asked again until a query finds something, with wrong table aliases repaired by a rule. The gain is 13.6 points (95% interval 8.9 to 17.9). Fine-tuning alone brings 9.8 points. Repair and asking again without fine-tuning bring 8.2, and 2.8 of these come from the rule.</p>
+    <p class="lead">Before: Qwen2.5-Coder-1.5B, one answer per question. After: the same model, fine-tuned and asked again until a query finds something, with wrong table aliases repaired by a rule. The gain is 13.6 points (95% interval 8.9 to 17.9). Fine-tuning alone brings 9.8 points. The rule and asking again bring 8.2 without fine-tuning. They overlap: the rule alone brings 2.8, asking again alone 7.5.</p>
     <p class="lead">The test is the Spider dev set: 1,034 questions about 20 databases that were not used for training or tuning. The plan was fixed before the test was opened.</p>
     <noscript><p class="lead"><strong>This page needs JavaScript</strong> for the chart, the questions and the SQL.</p></noscript>
     <div class="legend"><span><i class="dot original"></i>original model</span><span><i class="dot tuned"></i>fine-tuned model</span></div>
@@ -85,9 +85,10 @@
     <ul class="plain">
       <li>About one answer in five is wrong, and most of these look normal because the query runs.</li>
       <li>Some reference queries are wrong too. For 28 of the 215 wrong answers the returned result was right.</li>
+      <li>At least 23 of the 819 right answers are right only by luck: the query has a mistake that this database hides. The page says so below such an answer.</li>
       <li>Five of the 20 databases resemble a training database. The gain is 18.4 points there and 11.0 points on the others.</li>
       <li>Spider databases are small and clean. Expect lower accuracy on a real company database.</li>
-      <li>The reasons for wrong answers were written by an AI model that read them one by one.</li>
+      <li>The reasons for wrong and lucky answers were written by an AI model that read them one by one.</li>
     </ul>
   </section>
 
